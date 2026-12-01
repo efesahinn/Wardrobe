@@ -30,7 +30,7 @@ class ManagedPhotoStore {
     try {
       return await created;
     } catch (_) {
-      if (identical(_directoryFuture, created)) _directoryFuture = null;
+      _directoryFuture = null;
       rethrow;
     }
   }

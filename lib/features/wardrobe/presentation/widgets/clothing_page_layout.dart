@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../domain/clothing_metadata.dart';
+
 /// Keeps actions at the bottom when content fits, without flex children inside
 /// an unbounded scroll view. All form fields stay mounted for validation.
 class ClothingPageLayout extends StatelessWidget {
@@ -47,3 +49,39 @@ class ClothingPageLayout extends StatelessWidget {
     );
   }
 }
+
+Widget clothingDropdown<T>({
+  required String label,
+  required T? value,
+  required Iterable<T> options,
+  required String Function(T) optionLabel,
+  required ValueChanged<T?>? onChanged,
+  required String requiredMessage,
+}) => DropdownButtonFormField<T>(
+  initialValue: value,
+  isExpanded: true,
+  decoration: InputDecoration(labelText: label),
+  items: [
+    for (final option in options)
+      DropdownMenuItem(value: option, child: Text(optionLabel(option))),
+  ],
+  onChanged: onChanged,
+  validator: (value) => value == null ? requiredMessage : null,
+);
+
+Widget clothingOptionalTextField({
+  required TextEditingController controller,
+  required String label,
+  String? hint,
+  bool enabled = true,
+  TextCapitalization capitalization = TextCapitalization.none,
+}) => TextFormField(
+  controller: controller,
+  enabled: enabled,
+  maxLength: ClothingMetadataRules.maxOptionalTextLength,
+  textInputAction: TextInputAction.next,
+  decoration: InputDecoration(labelText: '$label (optional)', hintText: hint),
+  textCapitalization: capitalization,
+  validator: (value) =>
+      ClothingMetadataRules.validateOptionalText(value, label),
+);

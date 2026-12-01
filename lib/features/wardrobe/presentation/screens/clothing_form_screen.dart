@@ -72,12 +72,12 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     super.dispose();
   }
 
-  void _setCategory(ClothingCategory? category) {
+  void _updateCategory(ClothingCategory? category) {
     if (category != null &&
         ClothingMetadataRules.validateSize(category, _size.text) != null) {
       _size.clear();
     }
-    setState(() => _category = category);
+    _category = category;
   }
 
   Widget _buildSizeField(bool busy) {
@@ -177,10 +177,8 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     ),
   );
 
-  Future<void> _selectImage(
-    PickClothingImage picker, {
-    required bool fromCamera,
-  }) async {
+  Future<void> _selectImage({required bool fromCamera}) async {
+    final picker = fromCamera ? widget.takePhoto : widget.pickImage;
     setState(() {
       _picking = true;
       _error = null;
@@ -190,30 +188,29 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
         final path = await picker();
         if (!mounted || path == null) return;
 
-        final ImageQualityReport report;
+        ImageQualityReport? report;
         try {
           report = await widget.checkImageQuality(path);
         } catch (_) {
-          final confirmed = await _reviewPhoto(path, const []);
-          if (confirmed && mounted) {
-            setState(
-              () => _error = 'Photo selected, but its quality could not be checked locally.',
-            );
-          }
-          return;
+          // Let the user review the photo when the local check fails.
         }
-        if (!report.hasWarnings) {
-          await _reviewPhoto(path, const []);
-          return;
+        if (!mounted) return;
+        if (report != null && report.hasWarnings) {
+          final choice = await _showQualityWarnings(
+            report,
+            fromCamera: fromCamera,
+          );
+          if (!mounted || choice == _PhotoQualityChoice.cancel) return;
+          if (choice == _PhotoQualityChoice.retry) continue;
         }
 
-        final choice = await _showQualityWarnings(
-          report,
-          fromCamera: fromCamera,
-        );
-        if (!mounted || choice == _PhotoQualityChoice.cancel) return;
-        if (choice == _PhotoQualityChoice.retry) continue;
-        await _reviewPhoto(path, report.issues);
+        final confirmed = await _reviewPhoto(path, report?.issues ?? const []);
+        if (confirmed && mounted && report == null) {
+          setState(() {
+            _error =
+                'Photo selected, but its quality could not be checked locally.';
+          });
+        }
         return;
       }
     } catch (_) {
@@ -234,12 +231,10 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     List<ImageQualityIssue> qualityWarnings,
   ) async {
     ClothingAnalysisSuggestion? suggestion;
-    var analysisUnavailable = false;
     try {
       suggestion = await widget.analysisService.analyze(path);
-      analysisUnavailable = suggestion == null;
     } catch (_) {
-      analysisUnavailable = true;
+      // The review screen allows manual entry when analysis fails.
     }
     if (!mounted) return false;
     final confirmed = await Navigator.of(context)
@@ -248,7 +243,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
             builder: (_) => ClothingMetadataReviewScreen(
               imagePath: path,
               suggestion: suggestion,
-              analysisUnavailable: analysisUnavailable,
+              analysisUnavailable: suggestion == null,
               developmentStub: widget.analysisService.isDevelopmentStub,
               currentCategory: _category,
               currentSubcategory: _subcategory.text,
@@ -259,14 +254,10 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
           ),
         );
     if (!mounted || confirmed == null) return false;
-    if (ClothingMetadataRules.validateSize(confirmed.category, _size.text) !=
-        null) {
-      _size.clear();
-    }
     setState(() {
+      _updateCategory(confirmed.category);
       _image = path;
       _imageQualityWarnings = qualityWarnings;
-      _category = confirmed.category;
       _subcategory.text = confirmed.subcategory ?? '';
       _color.text = confirmed.color;
       _style.text = confirmed.style ?? '';
@@ -338,15 +329,9 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
             content: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 180),
-                  child: AspectRatio(
-                    aspectRatio: 2,
-                    child: ClothingImage(
-                      reference: _image,
-                      label: 'Clothing photo preview',
-                    ),
-                  ),
+                ClothingImage.preview(
+                  reference: _image,
+                  label: 'Clothing photo preview',
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -356,20 +341,14 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                     OutlinedButton.icon(
                       onPressed: busy
                           ? null
-                          : () => _selectImage(
-                              widget.takePhoto,
-                              fromCamera: true,
-                            ),
+                          : () => _selectImage(fromCamera: true),
                       icon: const Icon(Icons.photo_camera_outlined),
                       label: const Text('Take photo'),
                     ),
                     OutlinedButton.icon(
                       onPressed: busy
                           ? null
-                          : () => _selectImage(
-                              widget.pickImage,
-                              fromCamera: false,
-                            ),
+                          : () => _selectImage(fromCamera: false),
                       icon: const Icon(Icons.photo_library_outlined),
                       label: const Text('Choose gallery image'),
                     ),
@@ -418,7 +397,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                   controller: _name,
                   textInputAction: TextInputAction.next,
                   enabled: !busy,
-                  maxLength: 80,
+                  maxLength: ClothingMetadataRules.maxNameLength,
                   decoration: const InputDecoration(labelText: 'Name'),
                   textCapitalization: TextCapitalization.sentences,
                   validator: (value) => value == null || value.trim().isEmpty
@@ -426,54 +405,31 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                       : null,
                 ),
                 const SizedBox(height: 16),
-                DropdownButtonFormField<ClothingCategory>(
-                  initialValue: _category,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                  items: [
-                    for (final category in ClothingCategory.values)
-                      DropdownMenuItem(
-                        value: category,
-                        child: Text(category.label),
-                      ),
-                  ],
-                  onChanged: busy ? null : _setCategory,
-                  validator: (value) =>
-                      value == null ? 'Choose a category.' : null,
+                clothingDropdown<ClothingCategory>(
+                  label: 'Category',
+                  value: _category,
+                  options: ClothingCategory.values,
+                  optionLabel: (category) => category.label,
+                  onChanged: busy
+                      ? null
+                      : (value) => setState(() => _updateCategory(value)),
+                  requiredMessage: 'Choose a category.',
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
+                clothingOptionalTextField(
                   controller: _subcategory,
+                  label: 'Subcategory',
+                  hint: 'For example, T-shirt or chinos',
                   enabled: !busy,
-                  maxLength: ClothingMetadataRules.maxOptionalTextLength,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Subcategory (optional)',
-                    hintText: 'For example, T-shirt or chinos',
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                  validator: (value) =>
-                      ClothingMetadataRules.validateOptionalText(
-                        value,
-                        'Subcategory',
-                      ),
+                  capitalization: TextCapitalization.words,
                 ),
                 const SizedBox(height: 16),
-                TextFormField(
+                clothingOptionalTextField(
                   controller: _style,
+                  label: 'Style',
+                  hint: 'For example, Casual or Business',
                   enabled: !busy,
-                  maxLength: ClothingMetadataRules.maxOptionalTextLength,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Style (optional)',
-                    hintText: 'For example, Casual or Business',
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                  validator: (value) =>
-                      ClothingMetadataRules.validateOptionalText(
-                        value,
-                        'Style',
-                      ),
+                  capitalization: TextCapitalization.words,
                 ),
                 const SizedBox(height: 16),
                 _buildSizeField(busy),
@@ -482,7 +438,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                   controller: _color,
                   textInputAction: TextInputAction.next,
                   enabled: !busy,
-                  maxLength: 40,
+                  maxLength: ClothingMetadataRules.maxColorLength,
                   decoration: const InputDecoration(labelText: 'Color'),
                   textCapitalization: TextCapitalization.words,
                   validator: (value) => value == null || value.trim().isEmpty
@@ -490,22 +446,15 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                       : null,
                 ),
                 const SizedBox(height: 16),
-                DropdownButtonFormField<ClothingSeason>(
-                  initialValue: _season,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Season'),
-                  items: [
-                    for (final season in ClothingSeason.values)
-                      DropdownMenuItem(
-                        value: season,
-                        child: Text(season.label),
-                      ),
-                  ],
+                clothingDropdown<ClothingSeason>(
+                  label: 'Season',
+                  value: _season,
+                  options: ClothingSeason.values,
+                  optionLabel: (season) => season.label,
                   onChanged: busy
                       ? null
                       : (value) => setState(() => _season = value),
-                  validator: (value) =>
-                      value == null ? 'Choose a season.' : null,
+                  requiredMessage: 'Choose a season.',
                 ),
               ],
             ),

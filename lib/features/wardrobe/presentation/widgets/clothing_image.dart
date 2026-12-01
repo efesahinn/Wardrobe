@@ -12,6 +12,19 @@ class ClothingImage extends StatelessWidget {
   final String? reference;
   final String label;
 
+  static Widget preview({
+    required String? reference,
+    required String label,
+    double maxHeight = 180,
+    double aspectRatio = 2,
+  }) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: maxHeight),
+    child: AspectRatio(
+      aspectRatio: aspectRatio,
+      child: ClothingImage(reference: reference, label: label),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final placeholder = const Center(
