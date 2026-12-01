@@ -1,0 +1,23 @@
+name = "wardrobe-clothing-analysis"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+  [observability.logs]
+  enabled = true
+  invocation_logs = true
+  head_sampling_rate = 1
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+[[ratelimits]]
+name = "ANALYSIS_RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
