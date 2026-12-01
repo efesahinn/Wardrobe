@@ -19,10 +19,10 @@ The model is configured through `GEMINI_MODEL` in `worker/wrangler.toml`; it is 
 1. The app runs the existing local image-quality checks.
 2. Before any remote request, the app explains that the photo will be sent to the Wardrobe+ demo Worker and Google Gemini and asks for explicit consent.
 3. If consent is granted, the app sends the image and MIME type over HTTPS to the Worker.
-4. The Worker validates authorization, request size, image type, and its rate limit before calling Gemini with inline image data and a strict JSON schema.
+4. The Worker validates authorization, request size, declared image type, actual image signature, and its rate limit before calling Gemini with inline image data, `store: false`, and a strict JSON schema.
 5. The app validates the returned values again and displays an editable review screen. Saving still requires explicit confirmation.
 
-The Worker has no database or object-storage binding and contains no photo logging. It processes the image only in request memory. Google API data handling is governed by the terms of the selected Gemini account/tier and must be reviewed before a real deployment.
+The Worker has no database or object-storage binding and contains no photo logging. It processes the image only in request memory. Every Gemini Interactions API request explicitly sets `store: false`, opting out of storing the Interaction resource for server-side state. Google still processes the request to produce the result, and its API terms must be reviewed before a real deployment.
 
 ## Worker setup
 
@@ -65,5 +65,6 @@ Only HTTPS endpoints are accepted, except `http://localhost` and `http://127.0.0
 - Accepted types: JPEG, PNG, WebP, HEIC, and HEIF.
 - Worker-to-Gemini timeout: 12 seconds; app request timeout: 15 seconds.
 - Unsupported, oversized, timed-out, unauthorized, rate-limited, malformed, or out-of-contract responses fall back to manual metadata entry.
+- The Worker parses the documented raw REST `steps` response and does not rely on SDK-only `output_text` convenience properties.
 - Existing metadata is shown unchanged while editing. The user must select **Apply AI suggestions** and then **Confirm metadata** before suggested replacements can be saved.
 - No live deployment, paid request, Firebase integration, or cloud photo persistence is included in this change.

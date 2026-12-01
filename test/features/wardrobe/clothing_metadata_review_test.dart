@@ -251,4 +251,66 @@ void main() {
       expect(find.widgetWithText(TextFormField, 'Olive'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'editing preserves empty optional metadata without applying suggestions',
+    (tester) async {
+      final repository = InMemoryWardrobeRepository();
+      final item = await repository.create(
+        name: 'Plain shirt',
+        category: ClothingCategory.tops,
+        color: 'White',
+        season: ClothingSeason.allSeasons,
+        size: 'M',
+      );
+      final service = RecordingUploadAnalysisService(
+        suggestion: const ClothingAnalysisSuggestion(
+          category: ClothingCategory.outerwear,
+          subcategory: 'Rain jacket',
+          color: 'Olive',
+          style: 'Outdoor',
+          season: ClothingSeason.autumn,
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ClothingFormScreen(
+            repository: repository,
+            item: item,
+            pickImage: () async => '/replacement.jpg',
+            checkImageQuality: cleanPhoto,
+            analysisService: service,
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Choose gallery image'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Allow upload'));
+      await tester.pumpAndSettle();
+
+      TextFormField field(String label) => tester.widget<TextFormField>(
+        find.widgetWithText(TextFormField, label),
+      );
+      expect(field('Subcategory (optional)').controller!.text, isEmpty);
+      expect(field('Color').controller!.text, 'White');
+      expect(field('Style (optional)').controller!.text, isEmpty);
+      expect(find.text('Rain jacket'), findsNothing);
+      expect(find.text('Outdoor'), findsNothing);
+
+      await confirmMetadata(tester);
+      final save = find.text('Save clothing');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      final saved = (await repository.getAll()).single;
+      expect(saved.category, ClothingCategory.tops);
+      expect(saved.subcategory, isNull);
+      expect(saved.color, 'White');
+      expect(saved.style, isNull);
+      expect(saved.season, ClothingSeason.allSeasons);
+      expect(saved.size, 'M');
+    },
+  );
 }

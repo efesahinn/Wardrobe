@@ -149,26 +149,79 @@ function validateImageRequest(value) {
   ) {
     throw new RequestError(400, 'invalid_image');
   }
-  const padding = encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0;
-  const decodedBytes = (encoded.length * 3) / 4 - padding;
-  if (decodedBytes <= 0 || decodedBytes > MAX_IMAGE_BYTES) {
-    throw new RequestError(413, 'image_too_large');
-  }
+  let decoded;
   try {
-    atob(encoded);
+    decoded = atob(encoded);
   } catch {
     throw new RequestError(400, 'invalid_image');
+  }
+  if (decoded.length === 0 || decoded.length > MAX_IMAGE_BYTES) {
+    throw new RequestError(413, 'image_too_large');
+  }
+  const signature = Uint8Array.from(
+    decoded.slice(0, 64),
+    (character) => character.charCodeAt(0),
+  );
+  if (!matchesImageSignature(signature, value.mimeType)) {
+    throw new RequestError(400, 'image_signature_mismatch');
   }
   return {imageBase64: encoded, mimeType: value.mimeType};
 }
 
-function extractOutputText(value) {
-  if (typeof value?.output_text === 'string') return value.output_text;
-  if (typeof value?.interaction?.output_text === 'string') {
-    return value.interaction.output_text;
+function matchesBytes(bytes, expected, offset = 0) {
+  return (
+    bytes.length >= offset + expected.length &&
+    expected.every((byte, index) => bytes[offset + index] === byte)
+  );
+}
+
+function fourCharacterCode(bytes, offset) {
+  if (bytes.length < offset + 4) return '';
+  return String.fromCharCode(...bytes.slice(offset, offset + 4));
+}
+
+function isoBaseMediaBrands(bytes) {
+  if (fourCharacterCode(bytes, 4) !== 'ftyp') return [];
+  const brands = [fourCharacterCode(bytes, 8)];
+  for (let offset = 16; offset + 4 <= bytes.length; offset += 4) {
+    brands.push(fourCharacterCode(bytes, offset));
   }
-  if (typeof value?.interaction?.outputText === 'string') {
-    return value.interaction.outputText;
+  return brands;
+}
+
+function matchesImageSignature(bytes, mimeType) {
+  if (mimeType === 'image/jpeg') {
+    return matchesBytes(bytes, [0xff, 0xd8, 0xff]);
+  }
+  if (mimeType === 'image/png') {
+    return matchesBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  }
+  if (mimeType === 'image/webp') {
+    return (
+      fourCharacterCode(bytes, 0) === 'RIFF' &&
+      fourCharacterCode(bytes, 8) === 'WEBP'
+    );
+  }
+  const brands = isoBaseMediaBrands(bytes);
+  if (mimeType === 'image/heic') {
+    return brands.some((brand) => ['heic', 'heix', 'hevc', 'hevx'].includes(brand));
+  }
+  if (mimeType === 'image/heif') {
+    return brands.some((brand) => ['mif1', 'msf1', 'heif', 'heis'].includes(brand));
+  }
+  return false;
+}
+
+function extractOutputText(value) {
+  if (value?.status !== 'completed' || !Array.isArray(value.steps)) return null;
+  for (let index = value.steps.length - 1; index >= 0; index--) {
+    const step = value.steps[index];
+    if (step?.type !== 'model_output' || !Array.isArray(step.content)) continue;
+    const text = step.content
+      .filter((block) => block?.type === 'text' && typeof block.text === 'string')
+      .map((block) => block.text)
+      .join('');
+    if (text.length > 0) return text;
   }
   return null;
 }
@@ -215,6 +268,7 @@ async function analyzeWithGemini(image, env) {
       },
       body: JSON.stringify({
         model: env.GEMINI_MODEL || DEFAULT_MODEL,
+        store: false,
         input: [
           {
             type: 'text',

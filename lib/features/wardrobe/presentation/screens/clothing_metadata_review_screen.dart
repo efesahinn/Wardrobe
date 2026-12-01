@@ -62,8 +62,10 @@ class _ClothingMetadataReviewScreenState
   late ClothingCategory? _category;
   late ClothingSeason? _season;
 
-  String? _preferredText(String? current, String? suggested) =>
-      ClothingMetadataRules.normalizedOptionalText(current) ?? suggested;
+  String? _preferredText(String? current, String? suggested) {
+    if (widget.editingExistingItem) return current;
+    return ClothingMetadataRules.normalizedOptionalText(current) ?? suggested;
+  }
 
   @override
   void initState() {

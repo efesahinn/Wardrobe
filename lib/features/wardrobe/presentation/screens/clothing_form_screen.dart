@@ -284,7 +284,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
         builder: (context) => AlertDialog(
           title: const Text('Upload photo for analysis?'),
           content: const Text(
-            'If you allow it, this clothing photo will be sent to the Wardrobe+ demo service and Google Gemini for one-time metadata analysis. The service does not store the photo. You can continue with manual entry instead.',
+            'If you allow it, this clothing photo will be sent to the Wardrobe+ demo service and Google Gemini for one-time metadata analysis. The Wardrobe+ Worker does not store the photo. You can continue with manual entry instead.',
           ),
           actions: [
             TextButton(
