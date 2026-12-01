@@ -28,6 +28,7 @@ class ClothingMetadataReviewScreen extends StatefulWidget {
     required this.imagePath,
     required this.analysisUnavailable,
     required this.developmentStub,
+    this.editingExistingItem = false,
     this.suggestion,
     this.currentCategory,
     this.currentSubcategory,
@@ -40,6 +41,7 @@ class ClothingMetadataReviewScreen extends StatefulWidget {
   final ClothingAnalysisSuggestion? suggestion;
   final bool analysisUnavailable;
   final bool developmentStub;
+  final bool editingExistingItem;
   final ClothingCategory? currentCategory;
   final String? currentSubcategory;
   final String? currentColor;
@@ -60,8 +62,10 @@ class _ClothingMetadataReviewScreenState
   late ClothingCategory? _category;
   late ClothingSeason? _season;
 
-  String? _preferredText(String? current, String? suggested) =>
-      ClothingMetadataRules.normalizedOptionalText(current) ?? suggested;
+  String? _preferredText(String? current, String? suggested) {
+    if (widget.editingExistingItem) return current;
+    return ClothingMetadataRules.normalizedOptionalText(current) ?? suggested;
+  }
 
   @override
   void initState() {
@@ -99,6 +103,18 @@ class _ClothingMetadataReviewScreenState
         style: _style.text,
       ),
     );
+  }
+
+  void _applySuggestion() {
+    final suggestion = widget.suggestion;
+    if (suggestion == null) return;
+    setState(() {
+      _category = suggestion.category ?? _category;
+      _season = suggestion.season ?? _season;
+      _subcategory.text = suggestion.subcategory ?? _subcategory.text;
+      _color.text = suggestion.color ?? _color.text;
+      _style.text = suggestion.style ?? _style.text;
+    });
   }
 
   @override
@@ -146,7 +162,14 @@ class _ClothingMetadataReviewScreenState
                   ],
                 ),
               ),
+              if (widget.editingExistingItem && widget.suggestion != null)
+                OutlinedButton.icon(
+                  onPressed: _applySuggestion,
+                  icon: const Icon(Icons.auto_fix_high_outlined),
+                  label: const Text('Apply AI suggestions'),
+                ),
               clothingDropdown<ClothingCategory>(
+                key: ValueKey('review-category-${_category?.name}'),
                 label: 'Category',
                 value: _category,
                 options: ClothingCategory.values,
@@ -174,6 +197,7 @@ class _ClothingMetadataReviewScreenState
               ),
               clothingOptionalTextField(controller: _style, label: 'Style'),
               clothingDropdown<ClothingSeason>(
+                key: ValueKey('review-season-${_season?.name}'),
                 label: 'Season',
                 value: _season,
                 options: ClothingSeason.values,

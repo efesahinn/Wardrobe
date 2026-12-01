@@ -51,6 +51,7 @@ class ClothingPageLayout extends StatelessWidget {
 }
 
 Widget clothingDropdown<T>({
+  Key? key,
   required String label,
   required T? value,
   required Iterable<T> options,
@@ -58,6 +59,7 @@ Widget clothingDropdown<T>({
   required ValueChanged<T?>? onChanged,
   required String requiredMessage,
 }) => DropdownButtonFormField<T>(
+  key: key,
   initialValue: value,
   isExpanded: true,
   decoration: InputDecoration(labelText: label),

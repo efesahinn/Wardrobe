@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Cloudflare Worker local secrets
+worker/.dev.vars
+worker/.dev.vars.*

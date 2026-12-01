@@ -10,6 +10,9 @@ class DevelopmentClothingAnalysisService implements ClothingAnalysisService {
   bool get isDevelopmentStub => true;
 
   @override
+  bool get requiresPhotoUploadConsent => false;
+
+  @override
   Future<ClothingAnalysisSuggestion> analyze(String imagePath) async =>
       suggestion;
 }

@@ -26,6 +26,8 @@ Advanced analytics and optional calendar integration are planned for a later pha
 
 See the full [Project Proposal](docs/PROJECT_PROPOSAL.md) for requirements, user flow, architecture candidates, feasibility, milestones, risks, deliverables, and evaluation criteria. A formatted [PDF version](docs/Wardrobe_Plus_Project_Proposal.pdf) is also available for submission and download.
 
+See [Live Clothing Analysis](docs/LIVE_CLOTHING_ANALYSIS.md) for the optional Cloudflare Worker architecture, privacy boundary, mocked tests, deployment steps, and Flutter runtime configuration.
+
 ## Technology status
 
 - **Confirmed:** Flutter and Dart mobile client
@@ -35,10 +37,7 @@ See the full [Project Proposal](docs/PROJECT_PROPOSAL.md) for requirements, user
 
 ## Digital Wardrobe development status
 
-The Wardrobe tab supports sample clothing, category filtering, gallery images,
-manual add/edit forms, details, and deletion with confirmation. Changes exist
-only in memory and reset to three sample items when the app restarts. Images
-remain local and are not uploaded. Other tabs remain placeholders.
+The Wardrobe tab supports durable local clothing storage, camera/gallery photo intake, local image-quality guidance, category-appropriate optional sizes, editable metadata review, filtering, details, editing, and deletion. Live clothing analysis is optional and disabled unless a separately deployed Worker endpoint is supplied at build time. Photos are uploaded only after explicit consent; manual entry remains available. Other tabs remain placeholders.
 
 Run from the project root with Flutter installed:
 
