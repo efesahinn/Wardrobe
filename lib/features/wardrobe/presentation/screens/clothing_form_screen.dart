@@ -12,6 +12,8 @@ import 'clothing_metadata_review_screen.dart';
 
 enum _PhotoQualityChoice { retry, useAnyway, cancel }
 
+enum _PhotoUploadChoice { allow, manual }
+
 class ClothingFormScreen extends StatefulWidget {
   const ClothingFormScreen({
     super.key,
@@ -231,10 +233,18 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     List<ImageQualityIssue> qualityWarnings,
   ) async {
     ClothingAnalysisSuggestion? suggestion;
-    try {
-      suggestion = await widget.analysisService.analyze(path);
-    } catch (_) {
-      // The review screen allows manual entry when analysis fails.
+    var mayAnalyze = true;
+    if (widget.analysisService.requiresPhotoUploadConsent) {
+      final choice = await _showPhotoUploadConsent();
+      if (!mounted) return false;
+      mayAnalyze = choice == _PhotoUploadChoice.allow;
+    }
+    if (mayAnalyze) {
+      try {
+        suggestion = await widget.analysisService.analyze(path);
+      } catch (_) {
+        // The review screen allows manual entry when analysis fails.
+      }
     }
     if (!mounted) return false;
     final confirmed = await Navigator.of(context)
@@ -245,6 +255,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
               suggestion: suggestion,
               analysisUnavailable: suggestion == null,
               developmentStub: widget.analysisService.isDevelopmentStub,
+              editingExistingItem: widget.item != null,
               currentCategory: _category,
               currentSubcategory: _subcategory.text,
               currentColor: _color.text,
@@ -265,6 +276,29 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     });
     return true;
   }
+
+  Future<_PhotoUploadChoice?> _showPhotoUploadConsent() =>
+      showDialog<_PhotoUploadChoice>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('Upload photo for analysis?'),
+          content: const Text(
+            'If you allow it, this clothing photo will be sent to the Wardrobe+ demo service and Google Gemini for one-time metadata analysis. The service does not store the photo. You can continue with manual entry instead.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, _PhotoUploadChoice.manual),
+              child: const Text('Use manual entry'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, _PhotoUploadChoice.allow),
+              child: const Text('Allow upload'),
+            ),
+          ],
+        ),
+      );
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;

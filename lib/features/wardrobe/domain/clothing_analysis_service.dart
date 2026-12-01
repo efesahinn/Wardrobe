@@ -19,6 +19,9 @@ class ClothingAnalysisSuggestion {
 abstract interface class ClothingAnalysisService {
   bool get isDevelopmentStub;
 
+  /// Whether [analyze] sends the selected photo off the device.
+  bool get requiresPhotoUploadConsent;
+
   Future<ClothingAnalysisSuggestion?> analyze(String imagePath);
 }
 
@@ -27,6 +30,9 @@ class UnavailableClothingAnalysisService implements ClothingAnalysisService {
 
   @override
   bool get isDevelopmentStub => false;
+
+  @override
+  bool get requiresPhotoUploadConsent => false;
 
   @override
   Future<ClothingAnalysisSuggestion?> analyze(String imagePath) async => null;
