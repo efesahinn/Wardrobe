@@ -95,15 +95,11 @@ class _ClothingDetailScreenState extends State<ClothingDetailScreen> {
         content: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 260),
-              child: AspectRatio(
-                aspectRatio: 1.6,
-                child: ClothingImage(
-                  reference: _item.imageReference,
-                  label: 'Photo of ${_item.name}',
-                ),
-              ),
+            ClothingImage.preview(
+              reference: _item.imageReference,
+              label: 'Photo of ${_item.name}',
+              maxHeight: 260,
+              aspectRatio: 1.6,
             ),
             const SizedBox(height: 16),
             Semantics(

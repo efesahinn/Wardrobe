@@ -103,11 +103,9 @@ class LocalImageQualityService {
       }
     }
     final mean = luminanceSum / sampleCount;
-    final variance = math.max(
-      0,
-      (luminanceSquaredSum / sampleCount) - (mean * mean),
+    final deviation = math.sqrt(
+      _variance(mean, luminanceSquaredSum / sampleCount),
     );
-    final deviation = math.sqrt(variance);
     if (mean < darkLuminanceThreshold) {
       issues.add(ImageQualityIssue.tooDark);
     } else if (mean > overexposedLuminanceThreshold &&
@@ -133,11 +131,9 @@ class LocalImageQualityService {
       }
     }
     if (laplacianCount > 0) {
-      final laplacianMean = laplacianSum / laplacianCount;
-      final laplacianVariance = math.max(
-        0,
-        (laplacianSquaredSum / laplacianCount) -
-            (laplacianMean * laplacianMean),
+      final laplacianVariance = _variance(
+        laplacianSum / laplacianCount,
+        laplacianSquaredSum / laplacianCount,
       );
       if (laplacianVariance < blurVarianceThreshold) {
         issues.add(ImageQualityIssue.potentiallyBlurry);
@@ -146,6 +142,9 @@ class LocalImageQualityService {
 
     return ImageQualityReport(width: width, height: height, issues: issues);
   }
+
+  double _variance(double mean, double meanSquare) =>
+      math.max(0, meanSquare - (mean * mean));
 
   double _luminanceAt(Uint8List rgba, int width, int x, int y) {
     final offset = ((y * width) + x) * 4;

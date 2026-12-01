@@ -60,12 +60,8 @@ class _ClothingMetadataReviewScreenState
   late ClothingCategory? _category;
   late ClothingSeason? _season;
 
-  String? _preferredText(String? current, String? suggested) {
-    final normalizedCurrent = ClothingMetadataRules.normalizedOptionalText(
-      current,
-    );
-    return normalizedCurrent ?? suggested;
-  }
+  String? _preferredText(String? current, String? suggested) =>
+      ClothingMetadataRules.normalizedOptionalText(current) ?? suggested;
 
   @override
   void initState() {
@@ -128,19 +124,14 @@ class _ClothingMetadataReviewScreenState
         child: ClothingPageLayout(
           content: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 180),
-                child: AspectRatio(
-                  aspectRatio: 2,
-                  child: ClothingImage(
-                    reference: widget.imagePath,
-                    label: 'Selected clothing photo',
-                  ),
-                ),
+              ClothingImage.preview(
+                reference: widget.imagePath,
+                label: 'Selected clothing photo',
               ),
-              const SizedBox(height: 12),
               Container(
+                margin: const EdgeInsets.only(bottom: 4),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.secondaryContainer,
@@ -155,75 +146,41 @@ class _ClothingMetadataReviewScreenState
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<ClothingCategory>(
-                initialValue: _category,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Category'),
-                items: [
-                  for (final category in ClothingCategory.values)
-                    DropdownMenuItem(
-                      value: category,
-                      child: Text(category.label),
-                    ),
-                ],
+              clothingDropdown<ClothingCategory>(
+                label: 'Category',
+                value: _category,
+                options: ClothingCategory.values,
+                optionLabel: (category) => category.label,
                 onChanged: (value) => setState(() => _category = value),
-                validator: (value) =>
-                    value == null ? 'Choose a category.' : null,
+                requiredMessage: 'Choose a category.',
               ),
-              const SizedBox(height: 12),
-              TextFormField(
+              clothingOptionalTextField(
                 controller: _subcategory,
-                maxLength: ClothingMetadataRules.maxOptionalTextLength,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Subcategory (optional)',
-                ),
-                validator: (value) =>
-                    ClothingMetadataRules.validateOptionalText(
-                      value,
-                      'Subcategory',
-                    ),
+                label: 'Subcategory',
               ),
-              const SizedBox(height: 12),
               TextFormField(
                 controller: _color,
-                maxLength: 40,
+                maxLength: ClothingMetadataRules.maxColorLength,
                 textInputAction: TextInputAction.next,
                 decoration: const InputDecoration(labelText: 'Color'),
                 validator: (value) {
                   final color = value?.trim() ?? '';
                   if (color.isEmpty) return 'Enter a color.';
-                  if (color.length > 40) {
-                    return 'Color must be 40 characters or fewer.';
+                  if (color.length > ClothingMetadataRules.maxColorLength) {
+                    return 'Color must be ${ClothingMetadataRules.maxColorLength} characters or fewer.';
                   }
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _style,
-                maxLength: ClothingMetadataRules.maxOptionalTextLength,
-                textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Style (optional)',
-                ),
-                validator: (value) =>
-                    ClothingMetadataRules.validateOptionalText(value, 'Style'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<ClothingSeason>(
-                initialValue: _season,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Season'),
-                items: [
-                  for (final season in ClothingSeason.values)
-                    DropdownMenuItem(value: season, child: Text(season.label)),
-                ],
+              clothingOptionalTextField(controller: _style, label: 'Style'),
+              clothingDropdown<ClothingSeason>(
+                label: 'Season',
+                value: _season,
+                options: ClothingSeason.values,
+                optionLabel: (season) => season.label,
                 onChanged: (value) => setState(() => _season = value),
-                validator: (value) => value == null ? 'Choose a season.' : null,
+                requiredMessage: 'Choose a season.',
               ),
-              const SizedBox(height: 12),
               const Text(
                 'Size is never inferred from a photo. Enter it manually on the clothing form.',
               ),

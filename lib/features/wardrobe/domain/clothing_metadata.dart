@@ -13,6 +13,8 @@ extension ClothingCategorySizeInput on ClothingCategory {
 
 abstract final class ClothingMetadataRules {
   static const topSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  static const maxNameLength = 80;
+  static const maxColorLength = 40;
   static const maxSizeLength = 20;
   static const maxOptionalTextLength = 40;
 
@@ -21,6 +23,32 @@ abstract final class ClothingMetadataRules {
     r'^(?:W\s*)?\d{1,3}\s*[/x-]\s*(?:L\s*)?\d{1,3}$',
     caseSensitive: false,
   );
+
+  static ClothingItem validateItem(ClothingItem item) {
+    final name = item.name.trim();
+    final color = item.color.trim();
+    if (item.id.trim().isEmpty ||
+        name.isEmpty ||
+        name.length > maxNameLength ||
+        color.isEmpty ||
+        color.length > maxColorLength ||
+        validateSize(item.category, item.size) != null ||
+        validateOptionalText(item.subcategory, 'Subcategory') != null ||
+        validateOptionalText(item.style, 'Style') != null) {
+      throw ArgumentError('A valid ID, name, and color are required.');
+    }
+    return ClothingItem(
+      id: item.id,
+      name: name,
+      category: item.category,
+      color: color,
+      season: item.season,
+      size: normalizedSize(item.category, item.size),
+      subcategory: normalizedOptionalText(item.subcategory),
+      style: normalizedOptionalText(item.style),
+      imageReference: item.imageReference,
+    );
+  }
 
   static String? normalizedOptionalText(String? value) {
     final trimmed = value?.trim();

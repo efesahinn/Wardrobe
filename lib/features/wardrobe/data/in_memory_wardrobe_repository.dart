@@ -8,7 +8,7 @@ class InMemoryWardrobeRepository implements WardrobeRepository {
       if (_items.containsKey(item.id)) {
         throw ArgumentError('Duplicate clothing ID.');
       }
-      _items[item.id] = _validated(item);
+      _items[item.id] = ClothingMetadataRules.validateItem(item);
     }
   }
 
@@ -41,44 +41,6 @@ class InMemoryWardrobeRepository implements WardrobeRepository {
   final Map<String, ClothingItem> _items = {};
   int _nextId = 0;
 
-  ClothingItem _validated(ClothingItem item) {
-    final sizeError = ClothingMetadataRules.validateSize(
-      item.category,
-      item.size,
-    );
-    final subcategoryError = ClothingMetadataRules.validateOptionalText(
-      item.subcategory,
-      'Subcategory',
-    );
-    final styleError = ClothingMetadataRules.validateOptionalText(
-      item.style,
-      'Style',
-    );
-    if (item.id.trim().isEmpty ||
-        item.name.trim().isEmpty ||
-        item.name.trim().length > 80 ||
-        item.color.trim().isEmpty ||
-        item.color.trim().length > 40 ||
-        sizeError != null ||
-        subcategoryError != null ||
-        styleError != null) {
-      throw ArgumentError('A valid ID, name, and color are required.');
-    }
-    return ClothingItem(
-      id: item.id,
-      name: item.name.trim(),
-      category: item.category,
-      color: item.color.trim(),
-      season: item.season,
-      size: ClothingMetadataRules.normalizedSize(item.category, item.size),
-      subcategory: ClothingMetadataRules.normalizedOptionalText(
-        item.subcategory,
-      ),
-      style: ClothingMetadataRules.normalizedOptionalText(item.style),
-      imageReference: item.imageReference,
-    );
-  }
-
   @override
   Future<List<ClothingItem>> getAll() async => List.unmodifiable(_items.values);
 
@@ -100,7 +62,7 @@ class InMemoryWardrobeRepository implements WardrobeRepository {
     do {
       id = 'clothing-${++_nextId}';
     } while (_items.containsKey(id));
-    final item = _validated(
+    final item = ClothingMetadataRules.validateItem(
       ClothingItem(
         id: id,
         name: name,
@@ -122,7 +84,7 @@ class InMemoryWardrobeRepository implements WardrobeRepository {
     if (!_items.containsKey(item.id)) {
       throw StateError('Clothing item not found.');
     }
-    _items[item.id] = _validated(item);
+    _items[item.id] = ClothingMetadataRules.validateItem(item);
   }
 
   @override

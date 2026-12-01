@@ -91,7 +91,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
     String? style,
     String? imageReference,
   }) async {
-    final normalized = _validated(
+    final normalized = ClothingMetadataRules.validateItem(
       ClothingItem(
         id: 'pending',
         name: name,
@@ -130,14 +130,13 @@ class SqliteWardrobeRepository implements WardrobeRepository {
 
   @override
   Future<void> update(ClothingItem item) async {
-    final normalized = _validated(item);
+    final normalized = ClothingMetadataRules.validateItem(item);
     final previous = await getById(item.id);
     if (previous == null) throw StateError('Clothing item not found.');
     final imageChanged = normalized.imageReference != previous.imageReference;
-    String? managedPhoto = previous.imageReference;
-    if (imageChanged) {
-      managedPhoto = await _copyPhoto(normalized.imageReference);
-    }
+    final managedPhoto = imageChanged
+        ? await _copyPhoto(normalized.imageReference)
+        : previous.imageReference;
     try {
       final changed = await (await _database()).update(
         _table,
@@ -150,9 +149,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
       if (imageChanged) await _deletePhotoBestEffort(managedPhoto);
       rethrow;
     }
-    if (imageChanged) {
-      await _deletePhotoBestEffort(previous.imageReference);
-    }
+    if (imageChanged) await _deletePhotoBestEffort(previous.imageReference);
   }
 
   @override
@@ -185,44 +182,6 @@ class SqliteWardrobeRepository implements WardrobeRepository {
     } catch (_) {
       // Database mutations remain successful if orphan cleanup is unavailable.
     }
-  }
-
-  ClothingItem _validated(ClothingItem item) {
-    final sizeError = ClothingMetadataRules.validateSize(
-      item.category,
-      item.size,
-    );
-    final subcategoryError = ClothingMetadataRules.validateOptionalText(
-      item.subcategory,
-      'Subcategory',
-    );
-    final styleError = ClothingMetadataRules.validateOptionalText(
-      item.style,
-      'Style',
-    );
-    if (item.id.trim().isEmpty ||
-        item.name.trim().isEmpty ||
-        item.name.trim().length > 80 ||
-        item.color.trim().isEmpty ||
-        item.color.trim().length > 40 ||
-        sizeError != null ||
-        subcategoryError != null ||
-        styleError != null) {
-      throw ArgumentError('A valid ID, name, and color are required.');
-    }
-    return ClothingItem(
-      id: item.id,
-      name: item.name.trim(),
-      category: item.category,
-      color: item.color.trim(),
-      season: item.season,
-      size: ClothingMetadataRules.normalizedSize(item.category, item.size),
-      subcategory: ClothingMetadataRules.normalizedOptionalText(
-        item.subcategory,
-      ),
-      style: ClothingMetadataRules.normalizedOptionalText(item.style),
-      imageReference: item.imageReference,
-    );
   }
 
   Map<String, Object?> _values(
