@@ -1,6 +1,7 @@
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_REQUEST_BYTES = 5_700_000;
 const MAX_BASE64_LENGTH = Math.ceil(MAX_IMAGE_BYTES / 3) * 4;
+const GEMINI_TIMEOUT_MS = 12_000;
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -67,6 +68,38 @@ class RequestError extends Error {
     this.status = status;
     this.code = code;
   }
+}
+
+class AnalysisError extends Error {
+  constructor(status, code, stage, diagnostics = {}) {
+    super(code);
+    this.status = status;
+    this.code = code;
+    this.stage = stage;
+    this.upstreamStatus = diagnostics.upstreamStatus;
+    this.timeoutMs = diagnostics.timeoutMs;
+  }
+}
+
+function requestId() {
+  return crypto.randomUUID();
+}
+
+function logFailure(id, stage, code, status, diagnostics = {}) {
+  const entry = {
+    event: 'clothing_analysis_failure',
+    requestId: id,
+    stage,
+    code,
+    status,
+  };
+  if (Number.isInteger(diagnostics.upstreamStatus)) {
+    entry.upstreamStatus = diagnostics.upstreamStatus;
+  }
+  if (Number.isInteger(diagnostics.timeoutMs)) {
+    entry.timeoutMs = diagnostics.timeoutMs;
+  }
+  console.error(JSON.stringify(entry));
 }
 
 function jsonResponse(value, status = 200) {
@@ -256,48 +289,113 @@ function validateMetadata(value) {
 
 async function analyzeWithGemini(image, env) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12_000);
+  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
   try {
-    const response = await fetch(GEMINI_URL, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': env.GEMINI_API_KEY,
-        'Api-Revision': '2026-05-20',
-      },
-      body: JSON.stringify({
-        model: env.GEMINI_MODEL || DEFAULT_MODEL,
-        store: false,
-        input: [
-          {
-            type: 'text',
-            text: 'Analyze the single clothing item in this photo. Return only the requested metadata. Choose only from the provided category and season values. Use an empty string for an uncertain subcategory or style. Do not infer, mention, or return clothing size.',
-          },
-          {
-            type: 'image',
-            data: image.imageBase64,
-            mime_type: image.mimeType,
-          },
-        ],
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: metadataSchema,
+    let response;
+    try {
+      response = await fetch(GEMINI_URL, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': env.GEMINI_API_KEY,
+          'Api-Revision': '2026-05-20',
         },
-      }),
-    });
-    if (!response.ok) throw new Error('upstream_error');
-    const payload = await response.json();
+        body: JSON.stringify({
+          model: env.GEMINI_MODEL || DEFAULT_MODEL,
+          store: false,
+          input: [
+            {
+              type: 'text',
+              text: 'Analyze the single clothing item in this photo. Return only the requested metadata. Choose only from the provided category and season values. Use an empty string for an uncertain subcategory or style. Do not infer, mention, or return clothing size.',
+            },
+            {
+              type: 'image',
+              data: image.imageBase64,
+              mime_type: image.mimeType,
+            },
+          ],
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: metadataSchema,
+          },
+        }),
+      });
+    } catch (error) {
+      if (controller.signal.aborted || error?.name === 'AbortError') {
+        throw new AnalysisError(504, 'upstream_timeout', 'gemini_timeout', {
+          timeoutMs: GEMINI_TIMEOUT_MS,
+        });
+      }
+      throw new AnalysisError(502, 'upstream_unavailable', 'gemini_transport');
+    }
+    if (!response.ok) {
+      const upstreamStatus = response.status;
+      if (upstreamStatus === 401 || upstreamStatus === 403) {
+        throw new AnalysisError(
+          502,
+          'upstream_authentication_failed',
+          'gemini_authentication',
+          {upstreamStatus},
+        );
+      }
+      if (upstreamStatus === 429) {
+        throw new AnalysisError(
+          503,
+          'upstream_quota_exceeded',
+          'gemini_quota',
+          {upstreamStatus},
+        );
+      }
+      throw new AnalysisError(502, 'upstream_request_failed', 'gemini_http', {
+        upstreamStatus,
+      });
+    }
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new AnalysisError(
+        502,
+        'upstream_response_invalid',
+        'gemini_response_parse',
+      );
+    }
     const outputText = extractOutputText(payload);
-    if (outputText == null) throw new Error('invalid_upstream_response');
-    return validateMetadata(JSON.parse(outputText));
+    if (outputText == null) {
+      throw new AnalysisError(
+        502,
+        'upstream_response_invalid',
+        'gemini_response_parse',
+      );
+    }
+    let metadata;
+    try {
+      metadata = JSON.parse(outputText);
+    } catch {
+      throw new AnalysisError(
+        502,
+        'upstream_response_invalid',
+        'gemini_response_parse',
+      );
+    }
+    try {
+      return validateMetadata(metadata);
+    } catch {
+      throw new AnalysisError(
+        502,
+        'upstream_metadata_invalid',
+        'gemini_metadata_validation',
+      );
+    }
   } finally {
     clearTimeout(timer);
   }
 }
 
 export async function handleRequest(request, env) {
+  const id = requestId();
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
     return jsonResponse({status: 'ok'});
@@ -306,17 +404,22 @@ export async function handleRequest(request, env) {
     return jsonResponse({error: 'not_found'}, 404);
   }
   if (!env.GEMINI_API_KEY || !env.DEMO_ACCESS_TOKEN || !env.ANALYSIS_RATE_LIMITER) {
+    logFailure(id, 'configuration', 'service_not_configured', 503);
     return jsonResponse({error: 'service_not_configured'}, 503);
   }
 
   const token = bearerToken(request);
   if (token.length === 0 || token !== env.DEMO_ACCESS_TOKEN) {
+    logFailure(id, 'authentication', 'unauthorized', 401);
     return jsonResponse({error: 'unauthorized'}, 401);
   }
   const limit = await env.ANALYSIS_RATE_LIMITER.limit({
     key: await rateLimitKey(token),
   });
-  if (!limit.success) return jsonResponse({error: 'rate_limited'}, 429);
+  if (!limit.success) {
+    logFailure(id, 'rate_limit', 'rate_limited', 429);
+    return jsonResponse({error: 'rate_limited'}, 429);
+  }
 
   try {
     const input = validateImageRequest(await readJsonBody(request));
@@ -324,8 +427,18 @@ export async function handleRequest(request, env) {
     return jsonResponse(metadata);
   } catch (error) {
     if (error instanceof RequestError) {
+      const stage = error.code === 'invalid_json' ? 'request_parsing' : 'request_validation';
+      logFailure(id, stage, error.code, error.status);
       return jsonResponse({error: error.code}, error.status);
     }
+    if (error instanceof AnalysisError) {
+      logFailure(id, error.stage, error.code, error.status, {
+        upstreamStatus: error.upstreamStatus,
+        timeoutMs: error.timeoutMs,
+      });
+      return jsonResponse({error: error.code}, error.status);
+    }
+    logFailure(id, 'internal', 'analysis_unavailable', 502);
     return jsonResponse({error: 'analysis_unavailable'}, 502);
   }
 }

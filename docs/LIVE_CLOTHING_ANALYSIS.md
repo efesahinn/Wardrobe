@@ -24,6 +24,8 @@ The model is configured through `GEMINI_MODEL` in `worker/wrangler.toml`; it is 
 
 The Worker has no database or object-storage binding and contains no photo logging. It processes the image only in request memory. Every Gemini Interactions API request explicitly sets `store: false`, opting out of storing the Interaction resource for server-side state. Google still processes the request to produce the result, and its API terms must be reviewed before a real deployment.
 
+Persistent Worker invocation logs are enabled for diagnostics. Failure entries contain only a generated request ID, a bounded failure stage and code, the Worker response status, and—when applicable—the Gemini HTTP status or timeout duration. Secrets, authorization headers, images, request bodies, Gemini response bodies, and user-entered metadata are never logged.
+
 ## Worker setup
 
 Prerequisites are a Cloudflare account, Wrangler 4.36 or newer, and a Gemini API key. From `worker/`:
@@ -65,6 +67,7 @@ Only HTTPS endpoints are accepted, except `http://localhost` and `http://127.0.0
 - Accepted types: JPEG, PNG, WebP, HEIC, and HEIF.
 - Worker-to-Gemini timeout: 12 seconds; app request timeout: 15 seconds.
 - Unsupported, oversized, timed-out, unauthorized, rate-limited, malformed, or out-of-contract responses fall back to manual metadata entry.
+- Diagnostic stages distinguish demo authentication, Worker rate limiting, request parsing/validation, Gemini authentication, Gemini quota, upstream HTTP/transport, response parsing, metadata validation, and timeout failures without recording payloads.
 - The Worker parses the documented raw REST `steps` response and does not rely on SDK-only `output_text` convenience properties.
 - Existing metadata is shown unchanged while editing. The user must select **Apply AI suggestions** and then **Confirm metadata** before suggested replacements can be saved.
 - No live deployment, paid request, Firebase integration, or cloud photo persistence is included in this change.
