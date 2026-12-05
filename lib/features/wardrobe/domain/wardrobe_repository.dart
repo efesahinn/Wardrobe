@@ -2,6 +2,7 @@ import 'clothing_item.dart';
 
 /// Async boundary so a remote repository can replace the development store.
 abstract interface class WardrobeRepository {
+  /// Returns clothing in insertion order, oldest first.
   Future<List<ClothingItem>> getAll();
   Future<ClothingItem?> getById(String id);
   Future<ClothingItem> create({

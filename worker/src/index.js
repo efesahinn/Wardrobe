@@ -20,14 +20,6 @@ const CATEGORIES = [
   'accessories',
 ];
 const SEASONS = ['spring', 'summer', 'autumn', 'winter', 'allSeasons'];
-const METADATA_KEYS = new Set([
-  'category',
-  'subcategory',
-  'color',
-  'style',
-  'season',
-]);
-
 const metadataSchema = {
   type: 'object',
   additionalProperties: false,
@@ -79,10 +71,6 @@ class AnalysisError extends Error {
     this.upstreamStatus = diagnostics.upstreamStatus;
     this.timeoutMs = diagnostics.timeoutMs;
   }
-}
-
-function requestId() {
-  return crypto.randomUUID();
 }
 
 function logFailure(id, stage, code, status, diagnostics = {}) {
@@ -264,8 +252,8 @@ function validateMetadata(value) {
     value == null ||
     typeof value !== 'object' ||
     Array.isArray(value) ||
-    Object.keys(value).length !== METADATA_KEYS.size ||
-    Object.keys(value).some((key) => !METADATA_KEYS.has(key)) ||
+    Object.keys(value).length !== metadataSchema.required.length ||
+    metadataSchema.required.some((field) => !Object.hasOwn(value, field)) ||
     !CATEGORIES.includes(value.category) ||
     !SEASONS.includes(value.season)
   ) {
@@ -275,9 +263,13 @@ function validateMetadata(value) {
   for (const field of ['subcategory', 'color', 'style']) {
     if (typeof value[field] !== 'string') throw new Error('invalid_metadata');
     normalized[field] = value[field].trim();
-    if (normalized[field].length > 40) throw new Error('invalid_metadata');
+    if (normalized[field].length > metadataSchema.properties[field].maxLength) {
+      throw new Error('invalid_metadata');
+    }
   }
-  if (normalized.color.length === 0) throw new Error('invalid_metadata');
+  if (normalized.color.length < metadataSchema.properties.color.minLength) {
+    throw new Error('invalid_metadata');
+  }
   return {
     category: value.category,
     subcategory: normalized.subcategory,
@@ -352,26 +344,10 @@ async function analyzeWithGemini(image, env) {
         upstreamStatus,
       });
     }
-    let payload;
-    try {
-      payload = await response.json();
-    } catch {
-      throw new AnalysisError(
-        502,
-        'upstream_response_invalid',
-        'gemini_response_parse',
-      );
-    }
-    const outputText = extractOutputText(payload);
-    if (outputText == null) {
-      throw new AnalysisError(
-        502,
-        'upstream_response_invalid',
-        'gemini_response_parse',
-      );
-    }
     let metadata;
     try {
+      const outputText = extractOutputText(await response.json());
+      if (outputText == null) throw new SyntaxError('Missing Gemini output');
       metadata = JSON.parse(outputText);
     } catch {
       throw new AnalysisError(
@@ -394,8 +370,8 @@ async function analyzeWithGemini(image, env) {
   }
 }
 
-export async function handleRequest(request, env) {
-  const id = requestId();
+async function handleRequest(request, env) {
+  const id = crypto.randomUUID();
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
     return jsonResponse({status: 'ok'});
@@ -413,10 +389,20 @@ export async function handleRequest(request, env) {
     logFailure(id, 'authentication', 'unauthorized', 401);
     return jsonResponse({error: 'unauthorized'}, 401);
   }
-  const limit = await env.ANALYSIS_RATE_LIMITER.limit({
-    key: await rateLimitKey(token),
-  });
-  if (!limit.success) {
+  let allowed;
+  try {
+    const limit = await env.ANALYSIS_RATE_LIMITER.limit({
+      key: await rateLimitKey(token),
+    });
+    if (typeof limit?.success !== 'boolean') {
+      throw new Error('Invalid rate limit result');
+    }
+    allowed = limit.success;
+  } catch {
+    logFailure(id, 'rate_limit', 'rate_limiter_unavailable', 503);
+    return jsonResponse({error: 'rate_limiter_unavailable'}, 503);
+  }
+  if (!allowed) {
     logFailure(id, 'rate_limit', 'rate_limited', 429);
     return jsonResponse({error: 'rate_limited'}, 429);
   }
@@ -444,5 +430,3 @@ export async function handleRequest(request, env) {
 }
 
 export default {fetch: handleRequest};
-
-export {metadataSchema};

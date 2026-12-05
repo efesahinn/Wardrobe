@@ -199,6 +199,33 @@ test('enforces the Worker rate-limit binding', async () => {
   assert.deepEqual(await response.json(), {error: 'rate_limited'});
 });
 
+test('fails closed with sanitized diagnostics when the rate limiter fails', async () => {
+  const originalFetch = globalThis.fetch;
+  let upstreamCalls = 0;
+  globalThis.fetch = async () => {
+    upstreamCalls++;
+    throw new Error('Gemini must not be called');
+  };
+  const env = environment();
+  env.ANALYSIS_RATE_LIMITER.limit = async () => {
+    throw new Error(`Rate limiter failed for ${token}`);
+  };
+
+  try {
+    const {response, failure} = await captureFailure(() =>
+      worker.fetch(request({imageBase64, mimeType: 'image/jpeg'}), env),
+    );
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), {error: 'rate_limiter_unavailable'});
+    assert.equal(failure.stage, 'rate_limit');
+    assert.equal(failure.code, 'rate_limiter_unavailable');
+    assert.equal(failure.status, 503);
+    assert.equal(upstreamCalls, 0);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('rejects invalid or out-of-contract Gemini metadata', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () =>
@@ -222,6 +249,48 @@ test('rejects invalid or out-of-contract Gemini metadata', async () => {
     );
     assert.equal(response.status, 502);
     assert.deepEqual(await response.json(), {error: 'upstream_metadata_invalid'});
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('validates required metadata keys and normalized text limits', async () => {
+  const metadata = {
+    category: 'accessories',
+    subcategory: ' ',
+    color: 'Blue',
+    style: ` ${'x'.repeat(40)} `,
+    season: 'allSeasons',
+  };
+  let reply = metadata;
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    Response.json(geminiInteraction(reply));
+  const analyze = () =>
+    worker.fetch(request({imageBase64, mimeType: 'image/jpeg'}), environment());
+
+  try {
+    const response = await analyze();
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      ...metadata,
+      subcategory: '',
+      style: 'x'.repeat(40),
+    });
+
+    const missingSubcategory = {...metadata};
+    delete missingSubcategory.subcategory;
+    for (const invalid of [
+      missingSubcategory,
+      {...metadata, color: ' '},
+      {...metadata, style: 'x'.repeat(41)},
+    ]) {
+      reply = invalid;
+      const {response, failure} = await captureFailure(analyze);
+      assert.equal(response.status, 502);
+      assert.equal(failure.stage, 'gemini_metadata_validation');
+      assert.deepEqual(await response.json(), {error: 'upstream_metadata_invalid'});
+    }
   } finally {
     globalThis.fetch = originalFetch;
   }

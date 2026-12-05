@@ -46,7 +46,7 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
   final Duration timeout;
   final int maxImageBytes;
 
-  static const _allowedResponseKeys = {
+  static const _responseKeys = {
     'category',
     'subcategory',
     'color',
@@ -106,27 +106,32 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
       throw const FormatException('Invalid analysis response.');
     }
     if (decoded is! Map<String, dynamic> ||
-        decoded.keys.any((key) => !_allowedResponseKeys.contains(key))) {
+        decoded.length != _responseKeys.length ||
+        decoded.keys.any((key) => !_responseKeys.contains(key))) {
       throw const FormatException('Invalid analysis response.');
     }
 
     final category = _enumByName(ClothingCategory.values, decoded['category']);
     final season = _enumByName(ClothingSeason.values, decoded['season']);
-    final color = _requiredText(decoded['color']);
-    final subcategory = _optionalText(decoded['subcategory'], 'Subcategory');
-    final style = _optionalText(decoded['style'], 'Style');
-    if (category == null ||
-        season == null ||
-        color == null ||
-        color.length > ClothingMetadataRules.maxColorLength) {
+    final color = _metadataText(
+      decoded['color'],
+      ClothingMetadataRules.maxColorLength,
+    );
+    if (category == null || season == null || color == null) {
       throw const FormatException('Invalid analysis metadata.');
     }
 
     return ClothingAnalysisSuggestion(
       category: category,
-      subcategory: subcategory,
+      subcategory: _metadataText(
+        decoded['subcategory'],
+        ClothingMetadataRules.maxOptionalTextLength,
+      ),
       color: color,
-      style: style,
+      style: _metadataText(
+        decoded['style'],
+        ClothingMetadataRules.maxOptionalTextLength,
+      ),
       season: season,
     );
   }
@@ -139,20 +144,15 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
     return null;
   }
 
-  String? _requiredText(Object? value) {
-    if (value is! String) return null;
-    final normalized = value.trim();
-    return normalized.isEmpty ? null : normalized;
-  }
-
-  String? _optionalText(Object? value, String fieldName) {
+  String? _metadataText(Object? value, int maxLength) {
     if (value is! String) {
       throw const FormatException('Invalid analysis metadata.');
     }
-    if (ClothingMetadataRules.validateOptionalText(value, fieldName) != null) {
+    final normalized = ClothingMetadataRules.normalizedOptionalText(value);
+    if (normalized != null && normalized.length > maxLength) {
       throw const FormatException('Invalid analysis metadata.');
     }
-    return ClothingMetadataRules.normalizedOptionalText(value);
+    return normalized;
   }
 
   String? _mimeTypeFor(String path) {

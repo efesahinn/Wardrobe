@@ -85,7 +85,7 @@ abstract final class ClothingMetadataRules {
     }
     if (category.sizeInputType == ClothingSizeInputType.euShoes) {
       final size = double.tryParse(normalized);
-      if (size == null) {
+      if (size == null || !size.isFinite) {
         return 'Enter a numeric EU shoe size, such as 42 or 42.5.';
       }
       if (size < 20 || size > 55) {

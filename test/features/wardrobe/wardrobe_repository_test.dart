@@ -168,6 +168,17 @@ void main() {
     },
   );
 
+  test('EU shoe sizes reject non-finite numbers', () async {
+    final repo = InMemoryWardrobeRepository();
+    for (final value in ['NaN', '-NaN', 'Infinity', '-Infinity', '1e999']) {
+      await expectLater(
+        add(repo, category: ClothingCategory.shoes, size: value),
+        throwsArgumentError,
+      );
+    }
+    expect(await repo.getAll(), isEmpty);
+  });
+
   test(
     'Snapshots cannot mutate storage and do not change after later writes',
     () async {

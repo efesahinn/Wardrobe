@@ -6,6 +6,8 @@ import '../../domain/clothing_metadata.dart';
 import '../widgets/clothing_image.dart';
 import '../widgets/clothing_page_layout.dart';
 
+enum ClothingAnalysisStatus { suggested, manual, unavailable, failed }
+
 class ConfirmedClothingMetadata {
   const ConfirmedClothingMetadata({
     required this.category,
@@ -26,7 +28,7 @@ class ClothingMetadataReviewScreen extends StatefulWidget {
   const ClothingMetadataReviewScreen({
     super.key,
     required this.imagePath,
-    required this.analysisUnavailable,
+    required this.analysisStatus,
     required this.developmentStub,
     this.editingExistingItem = false,
     this.suggestion,
@@ -39,7 +41,7 @@ class ClothingMetadataReviewScreen extends StatefulWidget {
 
   final String imagePath;
   final ClothingAnalysisSuggestion? suggestion;
-  final bool analysisUnavailable;
+  final ClothingAnalysisStatus analysisStatus;
   final bool developmentStub;
   final bool editingExistingItem;
   final ClothingCategory? currentCategory;
@@ -119,20 +121,31 @@ class _ClothingMetadataReviewScreenState
 
   @override
   Widget build(BuildContext context) {
-    final (message, icon) = widget.developmentStub
+    final (message, icon) =
+        widget.developmentStub &&
+            widget.analysisStatus == ClothingAnalysisStatus.suggested
         ? (
             'Development stub: these are sample test values, not real AI predictions.',
             Icons.science_outlined,
           )
-        : widget.analysisUnavailable
-        ? (
-            'Automated analysis is unavailable. Enter the metadata manually to continue.',
-            Icons.info_outline,
-          )
-        : (
-            'Review and edit every suggested value before confirming.',
-            Icons.auto_awesome_outlined,
-          );
+        : switch (widget.analysisStatus) {
+            ClothingAnalysisStatus.suggested => (
+              'Review and edit every suggested value before confirming.',
+              Icons.auto_awesome_outlined,
+            ),
+            ClothingAnalysisStatus.manual => (
+              'Your photo was not uploaded. Enter the metadata manually to continue.',
+              Icons.edit_outlined,
+            ),
+            ClothingAnalysisStatus.unavailable => (
+              'Automated analysis is unavailable. Enter the metadata manually to continue.',
+              Icons.info_outline,
+            ),
+            ClothingAnalysisStatus.failed => (
+              'We could not analyze this photo. Enter the metadata manually to continue.',
+              Icons.info_outline,
+            ),
+          };
     return Scaffold(
       appBar: AppBar(title: const Text('Review clothing metadata')),
       body: Form(

@@ -50,3 +50,4 @@ app.*.map.json
 # Cloudflare Worker local secrets
 worker/.dev.vars
 worker/.dev.vars.*
+worker/.wrangler/
