@@ -12,13 +12,12 @@ import 'clothing_metadata_review_screen.dart';
 
 enum _PhotoQualityChoice { retry, useAnyway, cancel }
 
-enum _PhotoUploadChoice { allow, manual }
-
 class ClothingFormScreen extends StatefulWidget {
   const ClothingFormScreen({
     super.key,
     required this.repository,
     this.item,
+    this.recoveredPhotoPath,
     this.pickImage = pickGalleryImage,
     this.takePhoto = takeCameraPhoto,
     this.checkImageQuality = checkLocalImageQuality,
@@ -26,6 +25,7 @@ class ClothingFormScreen extends StatefulWidget {
   });
   final WardrobeRepository repository;
   final ClothingItem? item;
+  final String? recoveredPhotoPath;
   final PickClothingImage pickImage;
   final PickClothingImage takePhoto;
   final CheckClothingImageQuality checkImageQuality;
@@ -49,6 +49,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
   String? _error;
   bool _saving = false;
   bool _picking = false;
+  bool _analyzing = false;
 
   @override
   void initState() {
@@ -62,6 +63,13 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     _category = item?.category;
     _season = item?.season;
     _image = item?.imageReference;
+
+    final recoveredPhoto = widget.recoveredPhotoPath;
+    if (recoveredPhoto != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pickAndReviewPhoto(() async => recoveredPhoto);
+      });
+    }
   }
 
   @override
@@ -137,7 +145,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
 
   Future<_PhotoQualityChoice?> _showQualityWarnings(
     ImageQualityReport report, {
-    required bool fromCamera,
+    required bool? fromCamera,
   }) => showDialog<_PhotoQualityChoice>(
     context: context,
     barrierDismissible: false,
@@ -166,10 +174,11 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
           onPressed: () => Navigator.pop(context, _PhotoQualityChoice.cancel),
           child: const Text('Cancel'),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, _PhotoQualityChoice.retry),
-          child: Text(fromCamera ? 'Retake' : 'Choose another'),
-        ),
+        if (fromCamera != null)
+          TextButton(
+            onPressed: () => Navigator.pop(context, _PhotoQualityChoice.retry),
+            child: Text(fromCamera ? 'Retake' : 'Choose another'),
+          ),
         FilledButton(
           onPressed: () =>
               Navigator.pop(context, _PhotoQualityChoice.useAnyway),
@@ -179,8 +188,11 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     ),
   );
 
-  Future<void> _selectImage({required bool fromCamera}) async {
-    final picker = fromCamera ? widget.takePhoto : widget.pickImage;
+  Future<void> _pickAndReviewPhoto(
+    PickClothingImage picker, {
+    bool? fromCamera,
+  }) async {
+    if (_picking || _saving) return;
     setState(() {
       _picking = true;
       _error = null;
@@ -202,8 +214,9 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
             report,
             fromCamera: fromCamera,
           );
-          if (!mounted || choice == _PhotoQualityChoice.cancel) return;
+          if (!mounted) return;
           if (choice == _PhotoQualityChoice.retry) continue;
+          if (choice != _PhotoQualityChoice.useAnyway) return;
         }
 
         final confirmed = await _reviewPhoto(path, report?.issues ?? const []);
@@ -218,9 +231,13 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _error = fromCamera
-              ? 'Could not open the camera. Check camera access and try again.'
-              : 'Could not open the gallery. Check photo access and try again.',
+          () => _error = switch (fromCamera) {
+            true =>
+              'Could not open the camera. Check camera access and try again.',
+            false =>
+              'Could not open the gallery. Check photo access and try again.',
+            null => 'Could not review the recovered photo. Choose it again.',
+          },
         );
       }
     } finally {
@@ -233,17 +250,23 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     List<ImageQualityIssue> qualityWarnings,
   ) async {
     ClothingAnalysisSuggestion? suggestion;
-    var mayAnalyze = true;
-    if (widget.analysisService.requiresPhotoUploadConsent) {
-      final choice = await _showPhotoUploadConsent();
-      if (!mounted) return false;
-      mayAnalyze = choice == _PhotoUploadChoice.allow;
-    }
-    if (mayAnalyze) {
+    final requiresConsent = widget.analysisService.requiresPhotoUploadConsent;
+    final allowAnalysis =
+        !requiresConsent || await _showPhotoUploadConsent() == true;
+    if (!mounted) return false;
+
+    var analysisStatus = ClothingAnalysisStatus.manual;
+    if (allowAnalysis) {
+      if (requiresConsent) setState(() => _analyzing = true);
       try {
         suggestion = await widget.analysisService.analyze(path);
+        analysisStatus = suggestion == null
+            ? ClothingAnalysisStatus.unavailable
+            : ClothingAnalysisStatus.suggested;
       } catch (_) {
-        // The review screen allows manual entry when analysis fails.
+        analysisStatus = ClothingAnalysisStatus.failed;
+      } finally {
+        if (mounted && requiresConsent) setState(() => _analyzing = false);
       }
     }
     if (!mounted) return false;
@@ -253,7 +276,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
             builder: (_) => ClothingMetadataReviewScreen(
               imagePath: path,
               suggestion: suggestion,
-              analysisUnavailable: suggestion == null,
+              analysisStatus: analysisStatus,
               developmentStub: widget.analysisService.isDevelopmentStub,
               editingExistingItem: widget.item != null,
               currentCategory: _category,
@@ -277,28 +300,26 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     return true;
   }
 
-  Future<_PhotoUploadChoice?> _showPhotoUploadConsent() =>
-      showDialog<_PhotoUploadChoice>(
-        context: context,
-        barrierDismissible: false,
-        builder: (context) => AlertDialog(
-          title: const Text('Upload photo for analysis?'),
-          content: const Text(
-            'If you allow it, this clothing photo will be sent to the Wardrobe+ demo service and Google Gemini for one-time metadata analysis. The Wardrobe+ Worker does not store the photo. You can continue with manual entry instead.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () =>
-                  Navigator.pop(context, _PhotoUploadChoice.manual),
-              child: const Text('Use manual entry'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, _PhotoUploadChoice.allow),
-              child: const Text('Allow upload'),
-            ),
-          ],
+  Future<bool?> _showPhotoUploadConsent() => showDialog<bool>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      title: const Text('Upload photo for analysis?'),
+      content: const Text(
+        'If you allow it, this clothing photo will be sent to the Wardrobe+ demo service and Google Gemini for one-time metadata analysis. The Wardrobe+ Worker does not store the photo. You can continue with manual entry instead.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Use manual entry'),
         ),
-      );
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Allow upload'),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -307,34 +328,45 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
       _error = null;
     });
     try {
+      final repository = widget.repository;
       final existing = widget.item;
+      final name = _name.text.trim();
+      final category = _category!;
+      final color = _color.text.trim();
+      final season = _season!;
+      final size = _size.text;
+      final subcategory = _subcategory.text;
+      final style = _style.text;
+      final imageReference = _image;
+
       final ClothingItem saved;
       if (existing == null) {
-        saved = await widget.repository.create(
-          name: _name.text.trim(),
-          category: _category!,
-          color: _color.text.trim(),
-          season: _season!,
-          size: _size.text,
-          subcategory: _subcategory.text,
-          style: _style.text,
-          imageReference: _image,
+        saved = await repository.create(
+          name: name,
+          category: category,
+          color: color,
+          season: season,
+          size: size,
+          subcategory: subcategory,
+          style: style,
+          imageReference: imageReference,
         );
       } else {
-        final updated = ClothingItem(
-          id: existing.id,
-          name: _name.text.trim(),
-          category: _category!,
-          color: _color.text.trim(),
-          season: _season!,
-          size: _size.text,
-          subcategory: _subcategory.text,
-          style: _style.text,
-          imageReference: _image,
+        await repository.update(
+          ClothingItem(
+            id: existing.id,
+            name: name,
+            category: category,
+            color: color,
+            season: season,
+            size: size,
+            subcategory: subcategory,
+            style: style,
+            imageReference: imageReference,
+          ),
         );
-        await widget.repository.update(updated);
         saved =
-            await widget.repository.getById(existing.id) ??
+            await repository.getById(existing.id) ??
             (throw StateError('Updated clothing item not found.'));
       }
       if (mounted) Navigator.of(context).pop(saved);
@@ -357,6 +389,25 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
           title: Text(widget.item == null ? 'Add clothing' : 'Edit clothing'),
         ),
         resizeToAvoidBottomInset: true,
+        bottomNavigationBar: _analyzing
+            ? SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        liveRegion: true,
+                        child: const Text('Analyzing your photo…'),
+                      ),
+                      const SizedBox(height: 8),
+                      const LinearProgressIndicator(),
+                    ],
+                  ),
+                ),
+              )
+            : null,
         body: Form(
           key: _formKey,
           child: ClothingPageLayout(
@@ -375,14 +426,20 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                     OutlinedButton.icon(
                       onPressed: busy
                           ? null
-                          : () => _selectImage(fromCamera: true),
+                          : () => _pickAndReviewPhoto(
+                              widget.takePhoto,
+                              fromCamera: true,
+                            ),
                       icon: const Icon(Icons.photo_camera_outlined),
                       label: const Text('Take photo'),
                     ),
                     OutlinedButton.icon(
                       onPressed: busy
                           ? null
-                          : () => _selectImage(fromCamera: false),
+                          : () => _pickAndReviewPhoto(
+                              widget.pickImage,
+                              fromCamera: false,
+                            ),
                       icon: const Icon(Icons.photo_library_outlined),
                       label: const Text('Choose gallery image'),
                     ),

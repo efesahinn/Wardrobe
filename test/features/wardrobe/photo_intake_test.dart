@@ -124,4 +124,34 @@ void main() {
     expect(find.text('Remove image'), findsOneWidget);
     expect(find.byKey(const ValueKey('photo-quality-warning')), findsNothing);
   });
+
+  testWidgets('system Back dismisses the warning and cancels photo review', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ClothingFormScreen(
+          repository: InMemoryWardrobeRepository(),
+          analysisService: analysisService,
+          pickImage: () async => '/dark-photo.jpg',
+          checkImageQuality: (_) async => ImageQualityReport(
+            width: 1200,
+            height: 1200,
+            issues: const [ImageQualityIssue.tooDark],
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Choose gallery image'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check photo quality'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Check photo quality'), findsNothing);
+    expect(find.text('Review clothing metadata'), findsNothing);
+    expect(find.text('Remove image'), findsNothing);
+    expect(find.text('Add clothing'), findsOneWidget);
+  });
 }

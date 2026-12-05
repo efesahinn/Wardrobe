@@ -14,12 +14,20 @@ class WardrobeScreen extends StatefulWidget {
   const WardrobeScreen({
     super.key,
     required this.repository,
+    this.items,
+    this.onRefresh,
     this.pickImage = pickGalleryImage,
+    this.retrieveLostPhoto = retrieveLostClothingPhoto,
+    this.onPhotoRecovered,
     this.checkImageQuality = checkLocalImageQuality,
     this.analysisService = const UnavailableClothingAnalysisService(),
   });
   final WardrobeRepository repository;
+  final Future<List<ClothingItem>>? items;
+  final VoidCallback? onRefresh;
   final PickClothingImage pickImage;
+  final PickClothingImage retrieveLostPhoto;
+  final VoidCallback? onPhotoRecovered;
   final CheckClothingImageQuality checkImageQuality;
   final ClothingAnalysisService analysisService;
 
@@ -28,38 +36,46 @@ class WardrobeScreen extends StatefulWidget {
 }
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
-  List<ClothingItem> _items = [];
+  Future<List<ClothingItem>>? _localItems;
   ClothingCategory? _category;
-  bool _loading = true;
-  String? _error;
+  String? _recoveredPhotoPath;
+  bool _photoRecoveryFailed = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _recoverPhoto();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  Future<void> _recoverPhoto() async {
+    final String? path;
     try {
-      final items = await widget.repository.getAll();
-      if (mounted) setState(() => _items = items);
+      path = await widget.retrieveLostPhoto();
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not load your wardrobe.');
-    } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) setState(() => _photoRecoveryFailed = true);
+      return;
+    }
+    if (!mounted || path == null) return;
+    setState(() => _recoveredPhotoPath = path);
+    widget.onPhotoRecovered?.call();
+  }
+
+  void _refresh() {
+    final refresh = widget.onRefresh;
+    if (refresh != null) {
+      refresh();
+    } else {
+      setState(() => _localItems = null);
     }
   }
 
-  Future<void> _open(ClothingItem? item) async {
-    await Navigator.of(context).push(
+  Future<void> _open(ClothingItem? item, {String? recoveredPhotoPath}) async {
+    final saved = await Navigator.of(context).push(
       MaterialPageRoute<ClothingItem>(
         builder: (_) => item == null
             ? ClothingFormScreen(
                 repository: widget.repository,
+                recoveredPhotoPath: recoveredPhotoPath,
                 pickImage: widget.pickImage,
                 checkImageQuality: widget.checkImageQuality,
                 analysisService: widget.analysisService,
@@ -73,12 +89,26 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
               ),
       ),
     );
-    if (mounted) await _load();
+    if (!mounted) return;
+    if (recoveredPhotoPath != null && saved != null) {
+      setState(() => _recoveredPhotoPath = null);
+    }
+    _refresh();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final visible = filterClothingItems(_items, _category);
+  Widget build(BuildContext context) => FutureBuilder(
+    future:
+        widget.items ?? (_localItems ??= Future.sync(widget.repository.getAll)),
+    builder: _buildWardrobe,
+  );
+
+  Widget _buildWardrobe(
+    BuildContext context,
+    AsyncSnapshot<List<ClothingItem>> snapshot,
+  ) {
+    final items = snapshot.data ?? const <ClothingItem>[];
+    final visible = filterClothingItems(items, _category);
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -105,6 +135,23 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                     const Text(
                       'Your clothing is stored locally on this device.',
                     ),
+                    if (_recoveredPhotoPath case final path?) ...[
+                      const SizedBox(height: 12),
+                      const Text(
+                        'A photo from your last session was recovered. '
+                        'You can review it and add it as a new item.',
+                      ),
+                      OutlinedButton(
+                        onPressed: () => _open(null, recoveredPhotoPath: path),
+                        child: const Text('Review recovered photo'),
+                      ),
+                    ],
+                    if (_photoRecoveryFailed) ...[
+                      const SizedBox(height: 12),
+                      const Text(
+                        'Could not recover the previous photo. Choose it again.',
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     FilledButton.icon(
                       onPressed: () => _open(null),
@@ -132,19 +179,20 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                 ),
               ),
             ),
-            if (_loading)
+            if (!snapshot.hasData &&
+                snapshot.connectionState != ConnectionState.done)
               const SliverToBoxAdapter(
                 child: Center(child: CircularProgressIndicator()),
               )
-            else if (_error != null)
+            else if (snapshot.hasError)
               SliverToBoxAdapter(
                 child: EmptyState(
                   icon: Icons.error_outline,
-                  title: _error!,
+                  title: 'Could not load your wardrobe.',
                   message: 'Please try again.',
                   actions: [
                     OutlinedButton(
-                      onPressed: _load,
+                      onPressed: _refresh,
                       child: const Text('Retry'),
                     ),
                   ],
@@ -154,10 +202,10 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
               SliverToBoxAdapter(
                 child: EmptyState(
                   icon: Icons.checkroom_outlined,
-                  title: _items.isEmpty
+                  title: items.isEmpty
                       ? 'Your wardrobe is empty'
                       : 'No matching clothing',
-                  message: _items.isEmpty
+                  message: items.isEmpty
                       ? 'Add your first clothing item to get started.'
                       : 'Choose All or add clothing in this category.',
                 ),

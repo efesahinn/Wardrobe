@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/development_clothing_analysis_service.dart';
@@ -6,11 +8,13 @@ import 'package:wardrobe_plus/features/wardrobe/data/local_image_quality_service
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_analysis_service.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
 import 'package:wardrobe_plus/features/wardrobe/presentation/screens/clothing_form_screen.dart';
+import 'package:wardrobe_plus/features/wardrobe/presentation/screens/wardrobe_screen.dart';
 
 class RecordingUploadAnalysisService implements ClothingAnalysisService {
-  RecordingUploadAnalysisService({required this.suggestion});
+  RecordingUploadAnalysisService({required this.suggestion, this.pending});
 
   final ClothingAnalysisSuggestion suggestion;
+  final Future<ClothingAnalysisSuggestion>? pending;
   int calls = 0;
 
   @override
@@ -22,6 +26,8 @@ class RecordingUploadAnalysisService implements ClothingAnalysisService {
   @override
   Future<ClothingAnalysisSuggestion> analyze(String imagePath) async {
     calls++;
+    final response = pending;
+    if (response != null) return response;
     return suggestion;
   }
 }
@@ -54,6 +60,12 @@ Future<void> confirmMetadata(WidgetTester tester) async {
 }
 
 void main() {
+  const suggestion = ClothingAnalysisSuggestion(
+    category: ClothingCategory.tops,
+    color: 'Blue',
+    season: ClothingSeason.summer,
+  );
+
   Future<ImageQualityReport> cleanPhoto(String path) async =>
       ImageQualityReport(width: 1200, height: 1200, issues: const []);
 
@@ -185,10 +197,188 @@ void main() {
     expect(service.calls, 0);
     expect(
       find.text(
-        'Automated analysis is unavailable. Enter the metadata manually to continue.',
+        'Your photo was not uploaded. Enter the metadata manually to continue.',
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('analysis shows progress and blocks another photo request', (
+    tester,
+  ) async {
+    final analysis = Completer<ClothingAnalysisSuggestion>();
+    final service = RecordingUploadAnalysisService(
+      suggestion: suggestion,
+      pending: analysis.future,
+    );
+    var selections = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ClothingFormScreen(
+          repository: InMemoryWardrobeRepository(),
+          pickImage: () async {
+            selections++;
+            return '/selected.jpg';
+          },
+          checkImageQuality: cleanPhoto,
+          analysisService: service,
+        ),
+      ),
+    );
+
+    final selectPhoto = find.text('Choose gallery image');
+    await tester.tap(selectPhoto);
+    await tester.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(service.calls, 0);
+    await tester.tap(find.text('Allow upload'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+
+    expect(find.text('Analyzing your photo…'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tester.tap(selectPhoto);
+    await tester.pump();
+    expect(selections, 1);
+    expect(service.calls, 1);
+
+    analysis.complete(suggestion);
+    await tester.pumpAndSettle();
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('Review clothing metadata'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Blue'), findsOneWidget);
+  });
+
+  testWidgets('failed analysis explains the failure and permits manual input', (
+    tester,
+  ) async {
+    final analysis = Completer<ClothingAnalysisSuggestion>();
+    final service = RecordingUploadAnalysisService(
+      suggestion: suggestion,
+      pending: analysis.future,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ClothingFormScreen(
+          repository: InMemoryWardrobeRepository(),
+          pickImage: () async => '/selected.jpg',
+          checkImageQuality: cleanPhoto,
+          analysisService: service,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Choose gallery image'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Allow upload'));
+    await tester.pump();
+    analysis.completeError(StateError('Service unavailable'));
+    await tester.pumpAndSettle();
+
+    expect(service.calls, 1);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(
+      find.text(
+        'We could not analyze this photo. Enter the metadata manually to continue.',
+      ),
+      findsOneWidget,
+    );
+    await choose(tester, 'Category', 'Tops');
+    await enter(tester, 'Color', 'Green');
+    await choose(tester, 'Season', 'Summer');
+    await confirmMetadata(tester);
+    expect(find.widgetWithText(TextFormField, 'Green'), findsOneWidget);
+    expect(find.text('Remove image'), findsOneWidget);
+  });
+
+  testWidgets('recovered photo needs quality approval and upload consent', (
+    tester,
+  ) async {
+    final repository = InMemoryWardrobeRepository();
+    final service = RecordingUploadAnalysisService(suggestion: suggestion);
+    const recoveredPhoto = '/recovered.jpg';
+    var recoveryCalls = 0;
+    final checkedPhotos = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WardrobeScreen(
+            repository: repository,
+            retrieveLostPhoto: () async {
+              recoveryCalls++;
+              return recoveredPhoto;
+            },
+            checkImageQuality: (path) async {
+              checkedPhotos.add(path);
+              return ImageQualityReport(
+                width: 1200,
+                height: 1200,
+                issues: const [ImageQualityIssue.tooDark],
+              );
+            },
+            analysisService: service,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final review = find.text('Review recovered photo');
+    expect(review, findsOneWidget);
+    expect(recoveryCalls, 1);
+    expect(checkedPhotos, isEmpty);
+    expect(service.calls, 0);
+    await tester.tap(review);
+    await tester.pumpAndSettle();
+
+    expect(checkedPhotos, [recoveredPhoto]);
+    expect(find.text('Check photo quality'), findsOneWidget);
+    expect(find.text('Upload photo for analysis?'), findsNothing);
+    expect(service.calls, 0);
+    await tester.tap(find.text('Use anyway'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upload photo for analysis?'), findsOneWidget);
+    expect(service.calls, 0);
+    await tester.tap(find.text('Allow upload'));
+    await tester.pumpAndSettle();
+    expect(service.calls, 1);
+    await confirmMetadata(tester);
+    expect(find.byKey(const ValueKey('photo-quality-warning')), findsOneWidget);
+
+    await enter(tester, 'Name', 'Recovered shirt');
+    final save = find.text('Save clothing');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect((await repository.getAll()).single.imageReference, recoveredPhoto);
+    expect(review, findsNothing);
+    expect(recoveryCalls, 1);
+  });
+
+  testWidgets('failed photo recovery leaves regular clothing entry available', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: WardrobeScreen(
+            repository: InMemoryWardrobeRepository(),
+            retrieveLostPhoto: () async => throw StateError('Recovery failed'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Review recovered photo'), findsNothing);
+    expect(
+      find.text('Could not recover the previous photo. Choose it again.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Add clothing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose gallery image'), findsOneWidget);
   });
 
   testWidgets(

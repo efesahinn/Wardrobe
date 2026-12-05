@@ -92,6 +92,37 @@ void main() {
     await expectLater(service.analyze(image.path), throwsFormatException);
   });
 
+  test('validates required metadata keys and normalized text limits', () async {
+    final metadata = {
+      'category': 'accessories',
+      'subcategory': ' ',
+      'color': 'Blue',
+      'style': ' ${'x' * 40} ',
+      'season': 'allSeasons',
+    };
+    var response = metadata;
+    final service = HttpClothingAnalysisService(
+      endpoint: Uri.parse('https://worker.example/analyze'),
+      demoAccessToken: 'demo-token',
+      client: MockClient((_) async => http.Response(jsonEncode(response), 200)),
+    );
+
+    final suggestion = await service.analyze(image.path);
+    expect(suggestion.category, ClothingCategory.accessories);
+    expect(suggestion.season, ClothingSeason.allSeasons);
+    expect(suggestion.subcategory, isNull);
+    expect(suggestion.style, 'x' * 40);
+
+    for (final invalid in [
+      {...metadata}..remove('subcategory'),
+      {...metadata, 'color': ' '},
+      {...metadata, 'style': 'x' * 41},
+    ]) {
+      response = invalid;
+      await expectLater(service.analyze(image.path), throwsFormatException);
+    }
+  });
+
   test('rejects oversized images before making a backend request', () async {
     var requests = 0;
     await image.writeAsBytes(List.filled(17, 0));
