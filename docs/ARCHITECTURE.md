@@ -1,81 +1,118 @@
 # Application architecture
 
-Wardrobe+ uses a feature-first structure. This foundation implements only the
-application shell and a wardrobe home placeholder; product capabilities in the
-proposal remain planned.
+Wardrobe+ is a feature-first Flutter app. Home summarizes the Digital Wardrobe.
+SQLite and the app's photo directory are the local source of truth.
+Optional online clothing analysis uses a Cloudflare Worker and Gemini.
 
-## Current structure
+## Project structure
 
 ```text
 lib/
-  main.dart                 # Entry point: runApp only
-  app.dart                  # MaterialApp configuration
+  main.dart                 # Flutter entry point
+  app.dart                  # MaterialApp and dependency forwarding
   core/
-    constants/              # Application-wide constants
-    routing/                # Flutter SDK route table
-    theme/                  # Central Material 3 theme
-    widgets/                # Reusable presentation widgets
-    services/               # Shared integrations when selected
-  features/
-    authentication/
-    wardrobe/
-      presentation/screens/home_screen.dart
-    outfit_recommendations/
-    smart_swap/
-    favorites/
-    wear_history/
-    profile/
+    routing/                # Route names, route table, and AppShell
+    theme/                  # Material 3 theme
+    widgets/                # Shared UI such as EmptyState
+  features/home/            # Wardrobe overview and recent items
+  features/wardrobe/
+    domain/                 # ClothingItem, metadata rules, and service contracts
+    data/                   # SQLite, managed photos, local quality, and HTTP analysis
+    presentation/           # Wardrobe, add/edit, details, metadata review, and photo picker
+test/                       # Flutter unit and widget tests
+worker/
+  src/index.js              # Cloudflare Worker and Gemini client
+  wrangler.toml             # Worker configuration and rate limiter binding
+  test/                     # Node tests with mocked Gemini responses
 ```
 
-Each feature has a README describing its ownership. Reserved folders are kept
-in Git through these useful notes rather than empty Dart classes or .gitkeep files.
+Other feature directories contain placeholder screens or ownership notes. The
+domain layer is pure Dart. Data implements the domain contracts. Presentation
+handles screen state and navigation, and receives repository and analysis
+dependencies from the app shell. The app uses local widget state and built-in
+Material routes.
 
-## Layers added when needed
+## Navigation
 
-- **presentation/**: screens, feature widgets, and local UI state. The wardrobe
-  home screen is the first implementation.
-- **domain/**: pure Dart entities, business rules, and repository contracts when
-  persistence or external behavior needs a boundary.
-- **data/**: concrete repositories, serialization models, and local/remote data
-  sources that implement the feature's domain contracts.
+The root route builds `AppShell`, which owns the AppBar, SafeArea, and navigation
+bar. An `IndexedStack` keeps Home, Wardrobe, Outfits, and Profile mounted so tab
+switching preserves filter and scroll position. Home is the default tab. If a
+photo is recovered at startup while Home is active, the shell selects Wardrobe
+so the recovery action is visible.
 
-Create domain and data directories with their first real implementation.
-Do not create empty layers, generic base repositories, or one-line use cases
-that merely forward calls. Small features can start with presentation alone.
+Favorites opens from Outfits and Wear History opens from Profile. Those routes
+and the clothing detail, add/edit, and review routes use the root Navigator.
+Returning from a route reveals the same shell. Outfits, Profile, Favorites,
+and Wear History are placeholders. Authentication, weather and occasion input,
+outfit recommendations, Smart Quick Swap, favorites storage, and wear logging
+remain planned.
 
-Presentation may depend on domain and core UI utilities. Data may depend on
-domain and integration code. Domain must not import Flutter, data, or external
-SDKs. app.dart (or a future composition point) will assemble implementations as
-needed; widgets should not call backend SDKs directly.
+## Digital Wardrobe and SQLite
 
-## Ownership and shared code
+`AppShell` creates one `SqliteWardrobeRepository` and one configured
+`ClothingAnalysisService` for its lifetime. Tests can inject alternatives,
+including the in-memory repository and a sample analysis provider.
 
-Feature-specific models and widgets stay with their feature. Move code into core
-only when it is application-wide or needed across features. core must not depend
-on features except for routing, which maps application paths to feature screens.
-Avoid feature-to-feature presentation imports; share domain concepts through
-explicit contracts when an actual workflow requires them.
+`AppShell` shares one wardrobe read between Home and Wardrobe. The screens get
+a fresh snapshot when the relevant add or detail route closes. Home counts all
+records and uses the last four entries of the repository's insertion order,
+newest first. Wardrobe filters the same list by category and keeps its own filter
+and scroll position. Both screens reuse the clothing detail page and add/edit
+form. The form validates category-based sizes, and the repository validates and
+normalizes metadata before writing. Editing returns the saved record to the
+detail page. Deletion requires confirmation.
 
-Wardrobe owns garment management and metadata review. Recommendations own outfit
-generation context. Smart Swap must preserve every non-selected item. Wear
-history must preserve the final edited composition as a historical snapshot.
-Favorites owns categorized saved outfits; profile owns account preferences.
-Authentication owns sign-in and session behavior.
+SQLite stores a stable item ID, name, category, color, season, optional size,
+subcategory and style, and an optional local photo reference. A newly selected
+photo is copied into the app's managed photo directory when saved. Replacement or
+deletion cleans up the old managed file after the database write succeeds. The
+file store checks the resolved path before deleting, and the repository handles
+cleanup failures separately from the database result. Missing or unreadable
+photos show a placeholder.
 
-## Current choices
+## Photo intake and analysis
 
-- Built-in MaterialApp routes with one home route; no routing dependency.
-- One centralized light Material 3 theme, using the platform text scale.
-- No state-management package, backend, AI, weather, or persistence integration.
-- No service locator, dependency-injection framework, or speculative domain models.
-- Existing project configuration and proposal documentation are preserved.
+1. Camera and gallery selection use `image_picker` with bounded dimensions and
+   without requesting full photo metadata. On Android, `retrieveLostData()`
+   checks for an interrupted selection after restart. A recovered photo opens
+   the normal add form when the user chooses to review it.
+2. Local image quality checks provide guidance on resolution, lighting, and
+   sharpness. A warning can be accepted, retried where applicable, or canceled.
+3. When live analysis is configured, the app asks for upload consent. It
+   displays progress during the request and prevents another selection until the
+   flow returns. Users can choose manual entry or continue manually after a failure.
+4. The Worker checks the demo credential, request rate, body size, image type,
+   and image signature before sending the image to Gemini. The Gemini key stays
+   in the Worker environment. The request uses `store: false`.
+5. The Worker and Flutter validate `category`, `subcategory`, `color`,
+   `style`, and `season`. Category and season use the shared wardrobe vocabulary.
+   Color must be nonempty, and subcategory and style
+   can be empty strings on the wire. Size is entered manually. The review screen
+   lets the user edit metadata before confirming it, and editing an existing
+   item requires explicitly applying suggestions to replace its metadata.
 
-Run from the project root:
+See [Live Clothing Analysis](LIVE_CLOTHING_ANALYSIS.md) for build-time
+configuration, Worker secrets, privacy details, and failure behavior.
+
+## Responsive layout and tests
+
+`ClothingPageLayout` is shared by details, the add/edit form, and metadata
+review. It limits content width and keeps actions near the bottom when content
+fits. Longer forms scroll with every field mounted for validation. Photo
+previews preserve the image aspect ratio within a bounded frame. Layout tests
+cover small and wide screens, landscape, keyboard insets, and large text scales.
+
+Run these checks from the project root.
 
 ```sh
-flutter analyze
-flutter test
+flutter analyze --no-pub
+flutter test --no-pub
+npm --prefix worker test
 ```
 
-Widget tests verify startup through routing and the placeholder layout with a
-small viewport and large text. Add domain and data tests as those layers appear.
+Flutter tests cover navigation, Home counts and refresh, recent item ordering,
+CRUD, SQLite reopening and managed photos,
+metadata validation, photo quality, consent, and recovery. Widget tests inject
+photo and analysis callbacks. Worker tests mock Gemini and cover authorization,
+rate limiting, image validation, the metadata contract, and structured
+diagnostics.

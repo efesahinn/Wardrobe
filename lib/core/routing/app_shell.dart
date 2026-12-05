@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+
+import '../../features/home/presentation/screens/home_screen.dart';
+import '../../features/outfit_recommendations/presentation/screens/outfits_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/wardrobe/data/http_clothing_analysis_service.dart';
+import '../../features/wardrobe/data/sqlite_wardrobe_repository.dart';
+import '../../features/wardrobe/domain/clothing_analysis_service.dart';
+import '../../features/wardrobe/domain/clothing_item.dart';
+import '../../features/wardrobe/domain/wardrobe_repository.dart';
+import '../../features/wardrobe/presentation/screens/clothing_detail_screen.dart';
+import '../../features/wardrobe/presentation/screens/clothing_form_screen.dart';
+import '../../features/wardrobe/presentation/screens/wardrobe_screen.dart';
+
+/// Owns top-level navigation; feature screens supply the tab content.
+class AppShell extends StatefulWidget {
+  const AppShell({
+    super.key,
+    this.wardrobeRepository,
+    this.clothingAnalysisService,
+  });
+
+  final WardrobeRepository? wardrobeRepository;
+  final ClothingAnalysisService? clothingAnalysisService;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  static const _titles = ['Home', 'Wardrobe', 'Outfits', 'Profile'];
+  int _selectedIndex = 0;
+  late final WardrobeRepository _wardrobeRepository =
+      widget.wardrobeRepository ?? SqliteWardrobeRepository();
+  late final ClothingAnalysisService _clothingAnalysisService =
+      widget.clothingAnalysisService ?? configuredClothingAnalysisService();
+  Future<List<ClothingItem>>? _wardrobeItems;
+
+  void _selectTab(int index) => setState(() => _selectedIndex = index);
+
+  void _refreshWardrobe() {
+    setState(() => _wardrobeItems = null);
+  }
+
+  Future<void> _openHomeClothing([ClothingItem? item]) async {
+    final saved = await Navigator.of(context).push(
+      MaterialPageRoute<ClothingItem>(
+        builder: (_) => item == null
+            ? ClothingFormScreen(
+                repository: _wardrobeRepository,
+                analysisService: _clothingAnalysisService,
+              )
+            : ClothingDetailScreen(
+                item: item,
+                repository: _wardrobeRepository,
+                analysisService: _clothingAnalysisService,
+              ),
+      ),
+    );
+    if (mounted && (item != null || saved != null)) _refreshWardrobe();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _wardrobeItems ??= Future.sync(_wardrobeRepository.getAll);
+    return Scaffold(
+      appBar: AppBar(title: Text(_titles[_selectedIndex])),
+      body: SafeArea(
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            HomeScreen(
+              items: items,
+              onAddClothing: _openHomeClothing,
+              onViewAll: () => _selectTab(1),
+              onOpenClothing: _openHomeClothing,
+              onRetry: _refreshWardrobe,
+            ),
+            WardrobeScreen(
+              repository: _wardrobeRepository,
+              items: items,
+              onRefresh: _refreshWardrobe,
+              analysisService: _clothingAnalysisService,
+              onPhotoRecovered: () {
+                if (_selectedIndex == 0 &&
+                    ModalRoute.of(context)?.isCurrent == true) {
+                  _selectTab(1);
+                }
+              },
+            ),
+            const OutfitsScreen(),
+            const ProfileScreen(),
+          ],
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _selectTab,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.checkroom_outlined),
+            selectedIcon: Icon(Icons.checkroom),
+            label: 'Wardrobe',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.auto_awesome_outlined),
+            selectedIcon: Icon(Icons.auto_awesome),
+            label: 'Outfits',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
