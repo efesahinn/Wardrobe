@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../domain/clothing_analysis_service.dart';
@@ -36,7 +38,7 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
     required this.endpoint,
     required this.demoAccessToken,
     this.client,
-    this.timeout = const Duration(seconds: 15),
+    this.timeout = const Duration(seconds: 60),
     this.maxImageBytes = 4 * 1024 * 1024,
   });
 
@@ -54,6 +56,19 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
     'season',
   };
 
+  void _diagnostic(String stage, {int? status, String? code, int? elapsedMs}) {
+    if (!kDebugMode) return;
+    final safeCode = code != null && RegExp(r'^[a-z_]{1,64}$').hasMatch(code)
+        ? code
+        : 'unrecognized';
+    debugPrint(
+      'wardrobe_analysis stage=$stage'
+      '${status == null ? '' : ' status=$status'}'
+      '${code == null ? '' : ' code=$safeCode'}'
+      '${elapsedMs == null ? '' : ' elapsedMs=$elapsedMs'}',
+    );
+  }
+
   @override
   bool get isDevelopmentStub => false;
 
@@ -67,32 +82,70 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
     if (bytes.isEmpty || bytes.length > maxImageBytes) {
       throw const FormatException('Unsupported image size.');
     }
-    final mimeType = _mimeTypeFor(imagePath);
+    final mimeType = _mimeTypeFor(bytes);
     if (mimeType == null) {
       throw const FormatException('Unsupported image type.');
     }
 
     final requestClient = client ?? http.Client();
+    final stopwatch = Stopwatch()..start();
     try {
-      final response = await requestClient
-          .post(
-            endpoint,
-            headers: {
-              HttpHeaders.authorizationHeader: 'Bearer $demoAccessToken',
-              HttpHeaders.contentTypeHeader: 'application/json',
-            },
-            body: jsonEncode({
-              'imageBase64': base64Encode(bytes),
-              'mimeType': mimeType,
-            }),
-          )
-          .timeout(timeout);
+      final http.Response response;
+      try {
+        response = await requestClient
+            .post(
+              endpoint,
+              headers: {
+                HttpHeaders.authorizationHeader: 'Bearer $demoAccessToken',
+                HttpHeaders.contentTypeHeader: 'application/json',
+              },
+              body: jsonEncode({
+                'imageBase64': base64Encode(bytes),
+                'mimeType': mimeType,
+              }),
+            )
+            .timeout(timeout);
+      } on TimeoutException {
+        _diagnostic('timeout', elapsedMs: stopwatch.elapsedMilliseconds);
+        rethrow;
+      } on SocketException {
+        _diagnostic('connection', elapsedMs: stopwatch.elapsedMilliseconds);
+        rethrow;
+      } on http.ClientException {
+        _diagnostic('connection', elapsedMs: stopwatch.elapsedMilliseconds);
+        rethrow;
+      }
+      String? workerError;
       if (response.statusCode != HttpStatus.ok) {
+        try {
+          final decoded = jsonDecode(response.body);
+          if (decoded is Map<String, dynamic> && decoded['error'] is String) {
+            workerError = decoded['error'] as String;
+          }
+        } on FormatException {
+          // A malformed error response still reports its HTTP status.
+        }
+        _diagnostic(
+          'http',
+          status: response.statusCode,
+          code: workerError,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
         throw HttpException(
           'Clothing analysis failed with status ${response.statusCode}.',
         );
       }
-      return _parseSuggestion(response.body);
+      _diagnostic(
+        'http',
+        status: response.statusCode,
+        elapsedMs: stopwatch.elapsedMilliseconds,
+      );
+      try {
+        return _parseSuggestion(response.body);
+      } on FormatException {
+        _diagnostic('metadata_parse', elapsedMs: stopwatch.elapsedMilliseconds);
+        rethrow;
+      }
     } finally {
       if (client == null) requestClient.close();
     }
@@ -155,13 +208,42 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
     return normalized;
   }
 
-  String? _mimeTypeFor(String path) {
-    final lower = path.toLowerCase();
-    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
-    if (lower.endsWith('.png')) return 'image/png';
-    if (lower.endsWith('.webp')) return 'image/webp';
-    if (lower.endsWith('.heic')) return 'image/heic';
-    if (lower.endsWith('.heif')) return 'image/heif';
+  String? _mimeTypeFor(List<int> bytes) {
+    bool matches(List<int> signature, [int offset = 0]) {
+      if (bytes.length < offset + signature.length) return false;
+      for (var index = 0; index < signature.length; index++) {
+        if (bytes[offset + index] != signature[index]) return false;
+      }
+      return true;
+    }
+
+    String brandAt(int offset) => bytes.length >= offset + 4
+        ? String.fromCharCodes(bytes.sublist(offset, offset + 4))
+        : '';
+
+    if (matches([0xff, 0xd8, 0xff])) return 'image/jpeg';
+    if (matches([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
+      return 'image/png';
+    }
+    if (brandAt(0) == 'RIFF' && brandAt(8) == 'WEBP') {
+      return 'image/webp';
+    }
+    if (brandAt(4) == 'ftyp') {
+      final brands = [brandAt(8)];
+      for (
+        var offset = 16;
+        offset + 4 <= bytes.length && offset < 64;
+        offset += 4
+      ) {
+        brands.add(brandAt(offset));
+      }
+      if (brands.any(const ['heic', 'heix', 'hevc', 'hevx'].contains)) {
+        return 'image/heic';
+      }
+      if (brands.any(const ['mif1', 'msf1', 'heif', 'heis'].contains)) {
+        return 'image/heif';
+      }
+    }
     return null;
   }
 }
