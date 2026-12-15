@@ -6,6 +6,7 @@ import '../../../outfit_recommendations/domain/outfit_engine.dart';
 import '../../../outfit_recommendations/domain/outfit_journal.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../domain/profile_preferences.dart';
+import '../widgets/wardrobe_insights_card.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -254,54 +255,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
             if (_history != null)
-              Card.outlined(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Clothing usage',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      FutureBuilder<List<OutfitEntry>>(
-                        future: _history,
-                        builder: (context, history) =>
-                            FutureBuilder<List<ClothingItem>>(
-                              future: widget.items,
-                              builder: (context, wardrobe) {
-                                if (history.hasError || wardrobe.hasError) {
-                                  return const Text('Usage unavailable.');
-                                }
-                                if (!history.hasData || !wardrobe.hasData) {
-                                  return const Text('Loading usage…');
-                                }
-                                final usage = calculateUsage(
-                                  history.data!,
-                                  wardrobe.data!.map((item) => item.id),
-                                  DateTime.now(),
-                                );
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'This week: ${usage.weekTotal} item wears',
-                                    ),
-                                    Text(
-                                      'This month: ${usage.monthTotal} item wears',
-                                    ),
-                                    for (final item in wardrobe.data!)
-                                      Text(
-                                        '${item.name}: ${usage.week[item.id] ?? 0} this week · ${usage.month[item.id] ?? 0} this month',
-                                      ),
-                                  ],
-                                );
-                              },
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
+              FutureBuilder<List<OutfitEntry>>(
+                future: _history,
+                builder: (context, history) =>
+                    FutureBuilder<List<ClothingItem>>(
+                      future: widget.items,
+                      builder: (context, wardrobe) {
+                        if (history.hasError || wardrobe.hasError) {
+                          return const Text('Insights unavailable.');
+                        }
+                        if (!history.hasData || !wardrobe.hasData) {
+                          return const LinearProgressIndicator(
+                            semanticsLabel: 'Loading insights',
+                          );
+                        }
+                        return WardrobeInsightsCard(
+                          items: wardrobe.data!,
+                          history: history.data!,
+                        );
+                      },
+                    ),
               ),
             if (_saving)
               const LinearProgressIndicator(semanticsLabel: 'Saving profile'),

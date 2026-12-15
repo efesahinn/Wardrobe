@@ -13,6 +13,7 @@ import '../../domain/outfit_engine.dart';
 import '../../domain/outfit_journal.dart';
 import '../../domain/stylist_service.dart';
 import '../../data/in_memory_outfit_journal.dart';
+import '../widgets/outfit_prompt_field.dart';
 
 class OutfitsScreen extends StatefulWidget {
   const OutfitsScreen({
@@ -54,6 +55,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   late final OutfitJournal _journal = widget.journal ?? InMemoryOutfitJournal();
   final Set<String> _worn = {};
   final Set<String> _pending = {};
+  late final TextEditingController _promptController = TextEditingController(
+    text: widget.stylistPrompt,
+  );
 
   String _wearKey(OutfitRecommendation outfit) =>
       '${DateTime.now().toIso8601String().substring(0, 10)}:${_occasion.name}:'
@@ -141,6 +145,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       _scheduleGenerate();
     }
     if (oldWidget.stylistRequest != widget.stylistRequest) {
+      _promptController.text = widget.stylistPrompt;
       _scheduleStylist();
     }
   }
@@ -148,6 +153,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   @override
   void dispose() {
     widget.weatherState.removeListener(_onWeatherChanged);
+    _promptController.dispose();
     super.dispose();
   }
 
@@ -159,8 +165,22 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
 
   void _scheduleStylist() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _generateStylist();
+      if (mounted) {
+        _generateStylist(widget.stylistPrompt, widget.stylistConsent);
+      }
     });
+  }
+
+  Future<void> _submit() async {
+    final prompt = _promptController.text.trim();
+    if (prompt.isEmpty) {
+      await _generate();
+      return;
+    }
+    final consent =
+        widget.stylistService?.isAvailable == true &&
+        await requestStylistConsent(context);
+    if (mounted) await _generateStylist(prompt, consent);
   }
 
   void _onWeatherChanged() {
@@ -266,7 +286,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     );
   }
 
-  Future<void> _generateStylist() async {
+  Future<void> _generateStylist(String prompt, bool consent) async {
     final generation = ++_generationId;
     final itemsFuture = widget.items;
     setState(() {
@@ -283,10 +303,10 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         return;
       }
       final service = widget.stylistService;
-      if (!widget.stylistConsent || service == null || !service.isAvailable) {
+      if (!consent || service == null || !service.isAvailable) {
         _showRuleFallback(
           wardrobe,
-          widget.stylistConsent
+          service == null || !service.isAvailable
               ? 'AI Stylist is unavailable. Showing rule-based outfits.'
               : 'AI upload was declined. Showing rule-based outfits.',
         );
@@ -295,7 +315,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       try {
         final suggestions = await service
             .recommend(
-              prompt: widget.stylistPrompt,
+              prompt: prompt,
               wardrobe: wardrobe,
               weather: widget.weatherState.current,
             )
@@ -459,45 +479,87 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         constraints: const BoxConstraints(maxWidth: 800),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
+          spacing: 12,
           children: [
             Text(
               appName,
-              style: Theme.of(context).textTheme.headlineLarge
+              style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(fontWeight: FontWeight.bold, color: appPrimary),
             ),
-            Text('Outfits', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Outfits',
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
             ListenableBuilder(
               listenable: widget.weatherState,
               builder: (context, _) {
                 final state = widget.weatherState;
                 final reading = state.current;
-                return Text(
-                  reading == null
-                      ? 'Weather unavailable for ${state.city.name}. You can still generate outfits.'
-                      : '${state.city.name}: ${reading.temperatureC.toStringAsFixed(1)}°C · '
-                            '${weatherCondition(reading.weatherCode).label}',
+                return Card.filled(
+                  margin: EdgeInsets.zero,
+                  color: weatherCardColor,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          reading == null
+                              ? Icons.cloud_off_outlined
+                              : weatherCondition(reading.weatherCode).icon,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            reading == null
+                                ? 'Weather unavailable for ${state.city.name}. You can still generate outfits.'
+                                : '${state.city.name}: ${reading.temperatureC.toStringAsFixed(1)}°C · '
+                                      '${weatherCondition(reading.weatherCode).label}',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
               },
             ),
-            Text('Occasion', style: Theme.of(context).textTheme.titleMedium),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final occasion in OutfitOccasion.values)
-                  ChoiceChip(
-                    label: Text(occasion.label),
-                    selected: _occasion == occasion,
-                    onSelected: (_) => setState(() {
-                      _occasion = occasion;
-                      _invalidate();
-                    }),
-                  ),
-              ],
+            Card.outlined(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Occasion',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        for (final occasion in OutfitOccasion.values)
+                          ChoiceChip(
+                            label: Text(occasion.label),
+                            selected: _occasion == occasion,
+                            onSelected: (_) => setState(() {
+                              _occasion = occasion;
+                              _invalidate();
+                            }),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
+            OutfitPromptField(controller: _promptController),
             FilledButton(
-              onPressed: _loading ? null : _generate,
+              onPressed: _loading ? null : _submit,
               child: const Text(
                 'Generate Outfits',
                 textAlign: TextAlign.center,

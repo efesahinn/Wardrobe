@@ -23,6 +23,13 @@ const shoes = ClothingItem(
   color: 'Black',
   season: ClothingSeason.allSeasons,
 );
+const coat = ClothingItem(
+  id: 'coat',
+  name: 'Coat',
+  category: ClothingCategory.outerwear,
+  color: 'Green',
+  season: ClothingSeason.allSeasons,
+);
 
 class MemoryProfileStore implements ProfileStore {
   @override
@@ -79,15 +86,21 @@ void main() {
         home: Scaffold(
           body: ProfileScreen(
             store: MemoryProfileStore(),
-            items: Future.value([shirt, shoes]),
+            items: Future.value([shirt, shoes, coat]),
             journal: journal,
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('This week: 2 item wears'), findsOneWidget);
-    expect(find.text('This month: 2 item wears'), findsOneWidget);
-    expect(find.textContaining('Shirt: 1 this week'), findsOneWidget);
+    expect(find.text('Wardrobe Insights'), findsOneWidget);
+    expect(find.text('Garment wears'), findsOneWidget);
+    expect(find.text('67%'), findsOneWidget);
+    expect(find.text('2 of 3 garments worn this week'), findsOneWidget);
+    expect(find.text('Never worn'), findsOneWidget);
+    expect(find.text('Most worn'), findsNWidgets(2));
+    await tester.tap(find.text('Monthly'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 of 3 garments worn this month'), findsOneWidget);
   });
 }
