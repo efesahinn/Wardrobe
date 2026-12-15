@@ -6,6 +6,7 @@ class InMemoryOutfitJournal implements OutfitJournal {
   final _favorites = <OutfitEntry>[];
   final _history = <OutfitEntry>[];
   final _keys = <String>{};
+  final _wearKeys = <int, String>{};
   int _nextId = 1;
 
   OutfitEntry _entry(OutfitOccasion occasion, List<ClothingItem> items) =>
@@ -51,11 +52,20 @@ class InMemoryOutfitJournal implements OutfitJournal {
     String submissionKey,
   ) async {
     if (!_keys.add(submissionKey)) return false;
-    _history.add(_entry(occasion, items));
+    final entry = _entry(occasion, items);
+    _history.add(entry);
+    _wearKeys[entry.id] = submissionKey;
     return true;
   }
 
   @override
   Future<List<OutfitEntry>> history() async =>
       List.unmodifiable(_history.reversed);
+
+  @override
+  Future<void> removeWear(int id) async {
+    _history.removeWhere((entry) => entry.id == id);
+    final key = _wearKeys.remove(id);
+    if (key != null) _keys.remove(key);
+  }
 }

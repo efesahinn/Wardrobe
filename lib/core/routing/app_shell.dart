@@ -51,6 +51,8 @@ class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
   int _outfitGenerationRequest = 0;
   int _stylistRequest = 0;
+  int _reuseRequest = 0;
+  OutfitEntry? _reusedOutfit;
   String _stylistPrompt = '';
   bool _stylistConsent = false;
   late final StylistService _stylistService =
@@ -81,7 +83,14 @@ class _AppShellState extends State<AppShell> {
 
   void _generateOutfit() => setState(() {
     _selectedIndex = 1;
+    _stylistPrompt = '';
     _outfitGenerationRequest++;
+  });
+
+  void _reuseOutfit(OutfitEntry entry) => setState(() {
+    _selectedIndex = 1;
+    _reusedOutfit = entry;
+    _reuseRequest++;
   });
 
   void _styleMe(String prompt, bool consent) => setState(() {
@@ -121,6 +130,8 @@ class _AppShellState extends State<AppShell> {
               stylistPrompt: _stylistPrompt,
               stylistConsent: _stylistConsent,
               stylistService: _stylistService,
+              reusedOutfit: _reusedOutfit,
+              reuseRequest: _reuseRequest,
               journal: widget.outfitJournal,
               onJournalChanged: () => setState(() => _journalVersion++),
             ),
@@ -141,6 +152,8 @@ class _AppShellState extends State<AppShell> {
               items: items,
               journal: widget.outfitJournal,
               journalVersion: _journalVersion,
+              onReuseOutfit: _reuseOutfit,
+              onJournalChanged: () => setState(() => _journalVersion++),
             ),
           ],
         ),

@@ -27,6 +27,8 @@ class OutfitsScreen extends StatefulWidget {
     this.stylistPrompt = '',
     this.stylistConsent = false,
     this.stylistService,
+    this.reusedOutfit,
+    this.reuseRequest = 0,
   });
 
   final Future<List<ClothingItem>> items;
@@ -38,6 +40,8 @@ class OutfitsScreen extends StatefulWidget {
   final String stylistPrompt;
   final bool stylistConsent;
   final StylistService? stylistService;
+  final OutfitEntry? reusedOutfit;
+  final int reuseRequest;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -129,6 +133,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     widget.weatherState.addListener(_onWeatherChanged);
     if (widget.generationRequest > 0) _scheduleGenerate();
     if (widget.stylistRequest > 0) _scheduleStylist();
+    if (widget.reuseRequest > 0 && widget.reusedOutfit != null) {
+      _scheduleReuse(widget.reusedOutfit!);
+    }
   }
 
   @override
@@ -142,11 +149,16 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     }
     if (oldWidget.items != widget.items) _invalidate();
     if (oldWidget.generationRequest != widget.generationRequest) {
+      _promptController.clear();
       _scheduleGenerate();
     }
     if (oldWidget.stylistRequest != widget.stylistRequest) {
       _promptController.text = widget.stylistPrompt;
       _scheduleStylist();
+    }
+    if (oldWidget.reuseRequest != widget.reuseRequest &&
+        widget.reusedOutfit != null) {
+      _scheduleReuse(widget.reusedOutfit!);
     }
   }
 
@@ -169,6 +181,55 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         _generateStylist(widget.stylistPrompt, widget.stylistConsent);
       }
     });
+  }
+
+  void _scheduleReuse(OutfitEntry entry) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _reuseSaved(entry);
+    });
+  }
+
+  Future<void> _reuseSaved(OutfitEntry entry) async {
+    final generation = ++_generationId;
+    final itemsFuture = widget.items;
+    try {
+      final owned = {for (final item in await itemsFuture) item.id: item};
+      if (!mounted ||
+          generation != _generationId ||
+          itemsFuture != widget.items) {
+        return;
+      }
+      if (entry.pieces.any((piece) => !owned.containsKey(piece.id))) {
+        setState(
+          () => _notice =
+              'A saved garment was removed. This outfit cannot be reused.',
+        );
+        return;
+      }
+      final pieces = entry.pieces.map((piece) => owned[piece.id]!).toList();
+      _promptController.clear();
+      setState(() {
+        _occasion = entry.occasion;
+        _recommendations = [
+          OutfitRecommendation(pieces, 0, widget.weatherState.current != null),
+        ];
+        _aiExplanations = const [];
+        _notice = 'Saved outfit ready to edit or wear.';
+        _loading = false;
+        _error = false;
+        _worn.clear();
+      });
+    } catch (_) {
+      if (mounted && generation == _generationId) {
+        setState(() => _notice = 'Could not load saved outfit.');
+      }
+    }
+  }
+
+  Future<void> _openFavorites() async {
+    final entry = await Navigator.of(context)
+        .pushNamed<OutfitEntry>(favoritesRoute);
+    if (mounted && entry != null) await _reuseSaved(entry);
   }
 
   Future<void> _submit() async {
@@ -589,7 +650,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 _outfitCard(context, index, results[index]),
             ],
             OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).pushNamed(favoritesRoute),
+              onPressed: _openFavorites,
               icon: const Icon(Icons.favorite_outline),
               label: const Text('Favorites'),
             ),

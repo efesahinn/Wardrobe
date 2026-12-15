@@ -135,4 +135,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Home local generation clears an old Outfits prompt', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(
+          initialItems: [
+            _item('Shirt', ClothingCategory.tops),
+            _item('Trousers', ClothingCategory.bottoms),
+            _item('Shoes', ClothingCategory.shoes),
+          ],
+        ),
+        weatherService: _Weather(),
+        calendarService: _Calendar(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Outfits'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Old request');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Home'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Generate Outfit'));
+    await tester.tap(find.text('Generate Outfit'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField).last).controller?.text,
+      isEmpty,
+    );
+    expect(find.text('Outfit 1'), findsOneWidget);
+  });
 }

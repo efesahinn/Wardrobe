@@ -93,6 +93,15 @@ class SqliteOutfitJournal implements OutfitJournal {
   @override
   Future<List<OutfitEntry>> history() => _entries('wear');
 
+  @override
+  Future<void> removeWear(int id) async {
+    await (await _database()).delete(
+      'outfit_entries',
+      where: 'id = ? AND kind = ?',
+      whereArgs: [id, 'wear'],
+    );
+  }
+
   Future<List<OutfitEntry>> _entries(String kind) async {
     final rows = await (await _database()).query(
       'outfit_entries',
