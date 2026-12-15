@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:sqflite/sqflite.dart' as sqflite;
 
 import '../domain/clothing_item.dart';
 import '../domain/clothing_metadata.dart';
 import '../domain/wardrobe_repository.dart';
 import 'managed_photo_store.dart';
+import 'wardrobe_database.dart';
 
 class SqliteWardrobeRepository implements WardrobeRepository {
   SqliteWardrobeRepository({
@@ -14,7 +13,6 @@ class SqliteWardrobeRepository implements WardrobeRepository {
     ManagedPhotoStore? photoStore,
   }) : _photoStore = photoStore ?? ManagedPhotoStore();
 
-  static const _databaseName = 'wardrobe.db';
   static const _table = 'clothing_items';
 
   final sqflite.DatabaseFactory? databaseFactory;
@@ -36,29 +34,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
   }
 
   Future<sqflite.Database> _openDatabase() async {
-    final path =
-        databasePath ??
-        '${await sqflite.getDatabasesPath()}${Platform.pathSeparator}$_databaseName';
-    final factory = databaseFactory ?? sqflite.databaseFactory;
-    return factory.openDatabase(
-      path,
-      options: sqflite.OpenDatabaseOptions(
-        version: 1,
-        onCreate: (database, version) => database.execute('''
-          CREATE TABLE $_table (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            category TEXT NOT NULL,
-            color TEXT NOT NULL,
-            season TEXT NOT NULL,
-            size TEXT,
-            subcategory TEXT,
-            style TEXT,
-            image_reference TEXT
-          )
-        '''),
-      ),
-    );
+    return openWardrobeDatabase(factory: databaseFactory, path: databasePath);
   }
 
   @override

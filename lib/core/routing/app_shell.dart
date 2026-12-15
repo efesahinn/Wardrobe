@@ -5,6 +5,7 @@ import '../../features/calendar/domain/calendar_service.dart';
 import '../../features/calendar/domain/calendar_state.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/outfit_recommendations/presentation/screens/outfits_screen.dart';
+import '../../features/outfit_recommendations/domain/outfit_journal.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/data/file_profile_store.dart';
 import '../../features/profile/domain/profile_preferences.dart';
@@ -27,6 +28,7 @@ class AppShell extends StatefulWidget {
     this.weatherService,
     this.calendarService,
     this.profileStore,
+    this.outfitJournal,
   });
 
   final WardrobeRepository? wardrobeRepository;
@@ -34,6 +36,7 @@ class AppShell extends StatefulWidget {
   final WeatherService? weatherService;
   final CalendarService? calendarService;
   final ProfileStore? profileStore;
+  final OutfitJournal? outfitJournal;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -56,6 +59,7 @@ class _AppShellState extends State<AppShell> {
   late final ProfileStore _profileStore =
       widget.profileStore ?? FileProfileStore();
   Future<List<ClothingItem>>? _wardrobeItems;
+  int _journalVersion = 0;
 
   @override
   void dispose() {
@@ -95,6 +99,8 @@ class _AppShellState extends State<AppShell> {
               items: items,
               weatherState: _weatherState,
               generationRequest: _outfitGenerationRequest,
+              journal: widget.outfitJournal,
+              onJournalChanged: () => setState(() => _journalVersion++),
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,
@@ -108,7 +114,12 @@ class _AppShellState extends State<AppShell> {
                 }
               },
             ),
-            ProfileScreen(store: _profileStore, items: items),
+            ProfileScreen(
+              store: _profileStore,
+              items: items,
+              journal: widget.outfitJournal,
+              journalVersion: _journalVersion,
+            ),
           ],
         ),
       ),

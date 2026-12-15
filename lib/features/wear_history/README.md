@@ -1,8 +1,4 @@
 # wear history
 
-Owns I Wore This records. Store the final edited outfit composition as a snapshot so later edits cannot change history.
-
-Add presentation/ for screens and UI state, domain/ for pure Dart models and
-business rules, and data/ for repository implementations and data sources as
-real functionality arrives. See [architecture](../../../docs/ARCHITECTURE.md).
+“I Wore This” stores the final outfit after any Smart Quick Swap in SQLite. The screen groups records by local date. Snapshots retain clothing names after deletion. The shared journal prevents duplicate same-day submissions of the same outfit and occasion.
 

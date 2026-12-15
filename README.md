@@ -14,10 +14,8 @@ Optional live analysis uses a Cloudflare Worker to request metadata suggestions 
 - Weather and occasion/destination input
 - Multiple daily AI outfit recommendations
 - Smart Quick Swap for a selected outfit item while the rest of the outfit stays fixed
-- “I Wore This” logging of the final edited outfit
-- Favorite outfits organized under categories such as Casual, Business, Formal, and Sport
 
-Outfits provides local rule-based recommendations for four occasions, with ranked same-category Smart Quick Swap alternatives from owned clothing. The Profile screen saves a display name and style preferences locally and shows the actual wardrobe count. Favorites and Wear History remain placeholders; advanced analytics and calendar-aware recommendations are later phases.
+Outfits provides local rule-based recommendations for four occasions, with ranked same-category Smart Quick Swap alternatives from owned clothing. Users can save favorites by occasion and record the final edited outfit with “I Wore This.” SQLite stores both across restarts; duplicate same-day wear records are ignored. Wear History groups records by date, while Profile shows weekly and monthly clothing use. Deleted clothing remains named in past outfit records. The Profile screen also saves a display name and style preferences locally. Advanced analytics and calendar-aware recommendations are later phases.
 
 ## Documentation
 
