@@ -17,7 +17,7 @@ Optional live analysis uses a Cloudflare Worker to request metadata suggestions 
 - “I Wore This” logging of the final edited outfit
 - Favorite outfits organized under categories such as Casual, Business, Formal, and Sport
 
-Outfits provides local rule-based recommendations. Profile, Favorites, and Wear History remain placeholders; advanced analytics and calendar-aware recommendations are later phases.
+Outfits provides local rule-based recommendations for four occasions, with ranked same-category Smart Quick Swap alternatives from owned clothing. The Profile screen saves a display name and style preferences locally and shows the actual wardrobe count. Favorites and Wear History remain placeholders; advanced analytics and calendar-aware recommendations are later phases.
 
 ## Documentation
 

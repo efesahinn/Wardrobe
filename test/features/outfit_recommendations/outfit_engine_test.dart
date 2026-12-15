@@ -120,4 +120,76 @@ void main() {
         .single;
     expect(offline.weatherConsidered, isFalse);
   });
+
+  test('Business and Casual prefer their own styled tops', () {
+    final wardrobe = [
+      item('casual', ClothingCategory.tops, style: 'Casual'),
+      item('business', ClothingCategory.tops, style: 'Business'),
+      item('bottom', ClothingCategory.bottoms),
+      item('shoes', ClothingCategory.shoes),
+    ];
+    final casual = engine
+        .recommend(
+          wardrobe: wardrobe,
+          occasion: OutfitOccasion.casual,
+          season: ClothingSeason.winter,
+        )
+        .first;
+    final business = engine
+        .recommend(
+          wardrobe: wardrobe,
+          occasion: OutfitOccasion.business,
+          season: ClothingSeason.winter,
+        )
+        .first;
+    expect(casual.items.first.id, 'casual');
+    expect(business.items.first.id, 'business');
+  });
+
+  test(
+    'swap ranks owned same-category alternatives and preserves other pieces',
+    () {
+      final top = item('top', ClothingCategory.tops, style: 'Casual');
+      final casual = item('casual', ClothingCategory.tops, style: 'Casual');
+      final business = item(
+        'business',
+        ClothingCategory.tops,
+        style: 'Business',
+      );
+      final bottom = item('bottom', ClothingCategory.bottoms);
+      final shoes = item('shoes', ClothingCategory.shoes);
+      final wardrobe = [top, casual, business, bottom, shoes];
+      final original = engine
+          .recommend(
+            wardrobe: [top, bottom, shoes],
+            occasion: OutfitOccasion.casual,
+            season: ClothingSeason.winter,
+          )
+          .single;
+      final options = engine.rankAlternatives(
+        outfit: original,
+        selected: top,
+        wardrobe: wardrobe,
+        occasion: OutfitOccasion.casual,
+        season: ClothingSeason.winter,
+      );
+      expect(options.map((option) => option.item.id), ['casual', 'business']);
+      expect(options.first.outfit.items.map((piece) => piece.id), [
+        'casual',
+        'bottom',
+        'shoes',
+      ]);
+      expect(options.first.outfit.score, original.score);
+      expect(
+        engine.rankAlternatives(
+          outfit: original,
+          selected: bottom,
+          wardrobe: wardrobe,
+          occasion: OutfitOccasion.casual,
+          season: ClothingSeason.winter,
+        ),
+        isEmpty,
+      );
+    },
+  );
 }

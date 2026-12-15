@@ -16,14 +16,23 @@ class TodayScheduleCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: calendarCardColor,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
           children: [
-            Text(
-              "Today's Schedule",
-              style: Theme.of(context).textTheme.titleMedium,
+            Row(
+              children: [
+                const Icon(Icons.calendar_today_outlined, size: 22),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    "Today's Schedule",
+                    style: Theme.of(context).textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
             ),
             if (state.loading)
               const LinearProgressIndicator(semanticsLabel: 'Loading schedule'),

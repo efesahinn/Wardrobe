@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
+import '../../features/profile/domain/profile_preferences.dart';
 import '../../features/calendar/domain/calendar_service.dart';
 import '../../features/wardrobe/domain/clothing_analysis_service.dart';
 import '../../features/wardrobe/domain/wardrobe_repository.dart';
@@ -16,12 +17,14 @@ Map<String, WidgetBuilder> buildAppRoutes({
   ClothingAnalysisService? clothingAnalysisService,
   WeatherService? weatherService,
   CalendarService? calendarService,
+  ProfileStore? profileStore,
 }) => {
   homeRoute: (context) => AppShell(
     wardrobeRepository: wardrobeRepository,
     clothingAnalysisService: clothingAnalysisService,
     weatherService: weatherService,
     calendarService: calendarService,
+    profileStore: profileStore,
   ),
   favoritesRoute: (context) => const FavoritesScreen(),
   wearHistoryRoute: (context) => const WearHistoryScreen(),

@@ -55,6 +55,13 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
     expect(find.text('Wardrobe+'), findsOneWidget);
     expect(find.text('Your day, your style.'), findsOneWidget);
+    expect(
+      find.text(
+        MaterialLocalizations.of(tester.element(find.byType(HomeScreen)))
+            .formatFullDate(DateTime.now()),
+      ),
+      findsOneWidget,
+    );
     expect(find.text("Today's Schedule"), findsOneWidget);
     expect(find.text('What to wear today?'), findsOneWidget);
     expect(find.text('Generate Outfit'), findsOneWidget);

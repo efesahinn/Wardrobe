@@ -24,16 +24,16 @@ class HomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     return SingleChildScrollView(
       key: const PageStorageKey('home-scroll'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 16,
+            spacing: 18,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 4),
+                padding: const EdgeInsets.only(top: 8, bottom: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
@@ -52,6 +52,13 @@ class HomeScreen extends StatelessWidget {
                       'Your day, your style.',
                       style: theme.textTheme.titleMedium,
                     ),
+                    Text(
+                      MaterialLocalizations.of(context)
+                          .formatFullDate(DateTime.now()),
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -61,16 +68,27 @@ class HomeScreen extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 color: appSage,
                 child: Padding(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(22),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 12,
+                    spacing: 14,
                     children: [
-                      Text(
-                        'What to wear today?',
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.auto_awesome_outlined,
+                            color: appPrimary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'What to wear today?',
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       const Text('Find an outfit from the clothes you own.'),
                       SizedBox(
