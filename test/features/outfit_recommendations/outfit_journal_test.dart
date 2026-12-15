@@ -102,6 +102,14 @@ void main() {
       final favoriteId = (await restarted.favorites()).first.id;
       await restarted.removeFavorite(favoriteId);
       expect((await restarted.favorites()).length, 1);
+      final wearId = (await restarted.history()).single.id;
+      await restarted.removeWear(wearId);
+      expect(await restarted.history(), isEmpty);
+      expect((await restarted.favorites()).length, 1);
+      expect(
+        await restarted.logWear(OutfitOccasion.casual, [shirt, shoes], 'tap-1'),
+        isTrue,
+      );
       await wardrobe.close();
       await restarted.close();
     },

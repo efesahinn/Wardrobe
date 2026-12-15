@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/widgets/empty_state.dart';
 import '../../../outfit_recommendations/domain/outfit_journal.dart';
+import '../../../outfit_recommendations/presentation/widgets/saved_outfit_widgets.dart';
+import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/domain/wardrobe_repository.dart';
 
 class WearHistoryScreen extends StatefulWidget {
@@ -18,18 +20,51 @@ class WearHistoryScreen extends StatefulWidget {
 }
 
 class _WearHistoryScreenState extends State<WearHistoryScreen> {
-  late final Future<(List<OutfitEntry>, Set<String>)> _data = _load();
+  late Future<(List<OutfitEntry>, Map<String, ClothingItem>)> _data = _load();
 
-  Future<(List<OutfitEntry>, Set<String>)> _load() async => (
+  Future<(List<OutfitEntry>, Map<String, ClothingItem>)> _load() async => (
     await widget.journal.history(),
-    (await widget.wardrobe.getAll()).map((item) => item.id).toSet(),
+    {for (final item in await widget.wardrobe.getAll()) item.id: item},
   );
+
+  void _showDetails(OutfitEntry entry, Map<String, ClothingItem> owned) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (detailContext) => SavedOutfitDetails(
+          entry: entry,
+          owned: owned,
+          onReuse: () {
+            Navigator.pop(detailContext);
+            Navigator.pop(context, entry);
+          },
+          onDelete: () async {
+            try {
+              await widget.journal.removeWear(entry.id);
+              if (!mounted) return;
+            setState(() {
+              _data = _load();
+            });
+              if (detailContext.mounted) Navigator.pop(detailContext);
+            } catch (_) {
+              if (detailContext.mounted) {
+                ScaffoldMessenger.of(detailContext).showSnackBar(
+                  const SnackBar(
+                    content: Text('Could not delete wear record.'),
+                  ),
+                );
+              }
+            }
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Wear History')),
     body: SafeArea(
-      child: FutureBuilder<(List<OutfitEntry>, Set<String>)>(
+      child: FutureBuilder<(List<OutfitEntry>, Map<String, ClothingItem>)>(
         future: _data,
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
@@ -39,7 +74,7 @@ class _WearHistoryScreenState extends State<WearHistoryScreen> {
                   : const CircularProgressIndicator(),
             );
           }
-          final (entries, existing) = snapshot.data!;
+          final (entries, owned) = snapshot.data!;
           if (entries.isEmpty) {
             return const EmptyState(
               icon: Icons.history,
@@ -66,19 +101,10 @@ class _WearHistoryScreenState extends State<WearHistoryScreen> {
               );
             }
             cards.add(
-              Card.outlined(
-                child: ListTile(
-                  title: Text(entry.occasion.label),
-                  subtitle: Text(
-                    entry.pieces
-                        .map(
-                          (piece) => existing.contains(piece.id)
-                              ? piece.name
-                              : '${piece.name} (removed)',
-                        )
-                        .join(' · '),
-                  ),
-                ),
+              SavedOutfitCard(
+                entry: entry,
+                owned: owned,
+                onTap: () => _showDetails(entry, owned),
               ),
             );
           }

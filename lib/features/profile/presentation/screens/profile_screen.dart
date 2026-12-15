@@ -15,12 +15,16 @@ class ProfileScreen extends StatefulWidget {
     required this.items,
     this.journal,
     this.journalVersion = 0,
+    this.onReuseOutfit,
+    this.onJournalChanged,
   });
 
   final ProfileStore store;
   final Future<List<ClothingItem>> items;
   final OutfitJournal? journal;
   final int journalVersion;
+  final ValueChanged<OutfitEntry>? onReuseOutfit;
+  final VoidCallback? onJournalChanged;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -66,6 +70,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         });
       }
     }
+  }
+
+  Future<void> _openJournal(String route) async {
+    final entry = await Navigator.of(context).pushNamed<OutfitEntry>(route);
+    if (!mounted) return;
+    setState(() {
+      _history = widget.journal?.history();
+    });
+    widget.onJournalChanged?.call();
+    if (entry != null) widget.onReuseOutfit?.call(entry);
   }
 
   Future<void> _save(ProfilePreferences value) async {
@@ -241,14 +255,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () =>
-                      Navigator.of(context).pushNamed(favoritesRoute),
+                  onPressed: () => _openJournal(favoritesRoute),
                   icon: const Icon(Icons.favorite_outline),
                   label: const Text('Favorites'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () =>
-                      Navigator.of(context).pushNamed(wearHistoryRoute),
+                  onPressed: () => _openJournal(wearHistoryRoute),
                   icon: const Icon(Icons.history),
                   label: const Text('Wear History'),
                 ),

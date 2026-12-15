@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:wardrobe_plus/app.dart';
 import 'package:wardrobe_plus/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/data/in_memory_outfit_journal.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engine.dart';
 import 'package:wardrobe_plus/features/profile/domain/profile_preferences.dart';
 import 'package:wardrobe_plus/features/profile/presentation/screens/profile_screen.dart';
+import 'package:wardrobe_plus/features/wardrobe/presentation/widgets/clothing_image.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
 import 'package:wardrobe_plus/features/wear_history/presentation/screens/wear_history_screen.dart';
+import 'package:wardrobe_plus/features/weather/domain/weather.dart';
 
 const shirt = ClothingItem(
   id: 'shirt',
@@ -38,6 +41,20 @@ class MemoryProfileStore implements ProfileStore {
   Future<void> save(ProfilePreferences preferences) async {}
 }
 
+class _Weather implements WeatherService {
+  @override
+  Future<CurrentWeather> fetchCurrent(WeatherCity city) async => CurrentWeather(
+    city: city,
+    temperatureC: 20,
+    apparentTemperatureC: 20,
+    precipitationMm: 0,
+    weatherCode: 1,
+  );
+
+  @override
+  Future<List<WeatherCity>> searchCities(String query) async => [];
+}
+
 void main() {
   testWidgets(
     'favorites group by occasion; history groups by day and retains deleted names',
@@ -58,6 +75,21 @@ void main() {
       expect(find.text('Casual'), findsOneWidget);
       expect(find.text('Business'), findsOneWidget);
       expect(find.textContaining('Shirt (removed)'), findsNWidgets(2));
+      expect(find.byType(ClothingImage), findsWidgets);
+      await tester.tap(find.text('Saved outfit').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Outfit Details'), findsOneWidget);
+      expect(find.text('Shirt (removed)'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.widgetWithText(FilledButton, 'Use Outfit'),
+            )
+            .onPressed,
+        isNull,
+      );
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Remove favorite').first);
       await tester.pumpAndSettle();
       expect((await journal.favorites()).length, 1);
@@ -71,10 +103,16 @@ void main() {
       expect(find.text('Casual'), findsOneWidget);
       expect(find.text('Business'), findsOneWidget);
       expect(find.textContaining('Shirt (removed)'), findsNWidgets(2));
+      await tester.tap(find.text('Casual').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Outfit Details'), findsOneWidget);
+      expect(find.text('Delete wear record'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       final date = MaterialLocalizations.of(
         tester.element(find.byType(WearHistoryScreen)),
       ).formatMediumDate(DateTime.now());
-      expect(find.text(date), findsOneWidget);
+      expect(find.text(date), findsNWidgets(3));
     },
   );
 
@@ -102,5 +140,79 @@ void main() {
     await tester.tap(find.text('Monthly'));
     await tester.pumpAndSettle();
     expect(find.text('2 of 3 garments worn this month'), findsOneWidget);
+  });
+
+  testWidgets('deleting wear record refreshes Profile insights', (
+    tester,
+  ) async {
+    final journal = InMemoryOutfitJournal();
+    final wardrobe = InMemoryWardrobeRepository(initialItems: [shirt, shoes]);
+    await journal.logWear(OutfitOccasion.casual, [shirt, shoes], 'once');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfileScreen(
+          store: MemoryProfileStore(),
+          items: Future.value([shirt, shoes]),
+          journal: journal,
+        ),
+        routes: {
+          '/wear-history': (_) =>
+              WearHistoryScreen(journal: journal, wardrobe: wardrobe),
+        },
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('100%'), findsOneWidget);
+    await tester.ensureVisible(find.text('Wear History'));
+    await tester.tap(find.text('Wear History'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Casual'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete wear record'));
+    await tester.pumpAndSettle();
+    expect((await journal.history()).length, 1);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(await journal.history(), isEmpty);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('0 of 2 garments worn this week'), findsOneWidget);
+  });
+
+  testWidgets('saved favorite opens in Outfits with existing actions', (
+    tester,
+  ) async {
+    final journal = InMemoryOutfitJournal();
+    await journal.saveFavorite(OutfitOccasion.business, [shirt, shoes]);
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(
+          initialItems: [shirt, shoes],
+        ),
+        outfitJournal: journal,
+        profileStore: MemoryProfileStore(),
+        weatherService: _Weather(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Profile'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Favorites'));
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved outfit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use Outfit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved outfit ready to edit or wear.'), findsOneWidget);
+    expect(find.text('Outfit 1'), findsOneWidget);
+    expect(find.text('Save Favorite'), findsOneWidget);
+    expect(find.text('I Wore This'), findsOneWidget);
   });
 }

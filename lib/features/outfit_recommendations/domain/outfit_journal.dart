@@ -38,6 +38,7 @@ abstract class OutfitJournal {
     String submissionKey,
   );
   Future<List<OutfitEntry>> history();
+  Future<void> removeWear(int id);
 }
 
 ClothingUsage calculateUsage(
