@@ -6,6 +6,8 @@ import '../../features/calendar/domain/calendar_state.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/data/file_profile_store.dart';
+import '../../features/profile/domain/profile_preferences.dart';
 import '../../features/wardrobe/data/http_clothing_analysis_service.dart';
 import '../../features/wardrobe/data/sqlite_wardrobe_repository.dart';
 import '../../features/wardrobe/domain/clothing_analysis_service.dart';
@@ -24,12 +26,14 @@ class AppShell extends StatefulWidget {
     this.clothingAnalysisService,
     this.weatherService,
     this.calendarService,
+    this.profileStore,
   });
 
   final WardrobeRepository? wardrobeRepository;
   final ClothingAnalysisService? clothingAnalysisService;
   final WeatherService? weatherService;
   final CalendarService? calendarService;
+  final ProfileStore? profileStore;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -49,6 +53,8 @@ class _AppShellState extends State<AppShell> {
   late final CalendarState _calendarState = CalendarState(
     widget.calendarService ?? const DeviceCalendarService(),
   );
+  late final ProfileStore _profileStore =
+      widget.profileStore ?? FileProfileStore();
   Future<List<ClothingItem>>? _wardrobeItems;
 
   @override
@@ -73,7 +79,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final items = _wardrobeItems ??= Future.sync(_wardrobeRepository.getAll);
     return Scaffold(
-      appBar: _selectedIndex == 0
+      appBar: _selectedIndex == 0 || _selectedIndex == 1
           ? null
           : AppBar(title: Text(_titles[_selectedIndex])),
       body: SafeArea(
@@ -102,7 +108,7 @@ class _AppShellState extends State<AppShell> {
                 }
               },
             ),
-            const ProfileScreen(),
+            ProfileScreen(store: _profileStore, items: items),
           ],
         ),
       ),

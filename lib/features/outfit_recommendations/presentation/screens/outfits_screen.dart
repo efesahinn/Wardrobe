@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/routing/route_paths.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../../weather/domain/weather_state.dart';
+import '../../../weather/presentation/weather_condition.dart';
 import '../../domain/outfit_engine.dart';
 
 class OutfitsScreen extends StatefulWidget {
@@ -27,26 +30,63 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   List<OutfitRecommendation>? _recommendations;
   bool _loading = false;
   bool _error = false;
+  int _generationId = 0;
+  late String _weatherSignature;
+
+  String _signature(WeatherState state) {
+    final reading = state.current;
+    return '${state.city.latitude}:${state.city.longitude}:'
+        '${reading?.temperatureC}:${reading?.apparentTemperatureC}:'
+        '${reading?.precipitationMm}:${reading?.weatherCode}';
+  }
 
   @override
   void initState() {
     super.initState();
-    if (widget.generationRequest > 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _generate();
-      });
-    }
+    _weatherSignature = _signature(widget.weatherState);
+    widget.weatherState.addListener(_onWeatherChanged);
+    if (widget.generationRequest > 0) _scheduleGenerate();
   }
 
   @override
   void didUpdateWidget(covariant OutfitsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.items != widget.items) _recommendations = null;
-    if (oldWidget.generationRequest != widget.generationRequest) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _generate();
-      });
+    if (oldWidget.weatherState != widget.weatherState) {
+      oldWidget.weatherState.removeListener(_onWeatherChanged);
+      widget.weatherState.addListener(_onWeatherChanged);
+      _weatherSignature = _signature(widget.weatherState);
+      _invalidate();
     }
+    if (oldWidget.items != widget.items) _invalidate();
+    if (oldWidget.generationRequest != widget.generationRequest) {
+      _scheduleGenerate();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.weatherState.removeListener(_onWeatherChanged);
+    super.dispose();
+  }
+
+  void _scheduleGenerate() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _generate();
+    });
+  }
+
+  void _onWeatherChanged() {
+    final signature = _signature(widget.weatherState);
+    if (signature == _weatherSignature) return;
+    _weatherSignature = signature;
+    setState(_invalidate);
+  }
+
+  void _invalidate() {
+    _generationId++;
+    _recommendations = null;
+    _loading = false;
+    _error = false;
   }
 
   ClothingSeason get _currentSeason {
@@ -58,15 +98,21 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   }
 
   Future<void> _generate() async {
+    final generation = ++_generationId;
+    final itemsFuture = widget.items;
     setState(() {
       _loading = true;
       _error = false;
     });
     try {
-      final items = await widget.items;
-      if (!mounted) return;
+      final wardrobe = await itemsFuture;
+      if (!mounted ||
+          generation != _generationId ||
+          itemsFuture != widget.items) {
+        return;
+      }
       final result = const OutfitEngine().recommend(
-        wardrobe: items,
+        wardrobe: wardrobe,
         occasion: _occasion,
         season: _currentSeason,
         weather: widget.weatherState.current,
@@ -76,13 +122,105 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || generation != _generationId) return;
       setState(() {
         _recommendations = null;
         _loading = false;
         _error = true;
       });
     }
+  }
+
+  Future<void> _showSwap(int outfitIndex, ClothingItem selected) async {
+    final token = _generationId;
+    final outfits = _recommendations;
+    if (outfits == null || outfitIndex >= outfits.length) return;
+    final wardrobe = await widget.items;
+    if (!mounted || token != _generationId) return;
+    final alternatives = const OutfitEngine().rankAlternatives(
+      outfit: outfits[outfitIndex],
+      selected: selected,
+      wardrobe: wardrobe,
+      occasion: _occasion,
+      season: _currentSeason,
+      weather: widget.weatherState.current,
+    );
+    if (!mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.7,
+          ),
+          child: ListView(
+            shrinkWrap: true,
+            padding: const EdgeInsets.all(16),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Swap ${selected.name}',
+                      style: Theme.of(sheetContext).textTheme.titleLarge,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Close alternatives',
+                    onPressed: () => Navigator.pop(sheetContext),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (alternatives.isEmpty)
+                Text(
+                  'No other ${selected.category.label.toLowerCase()} in your wardrobe.',
+                ),
+              for (final alternative in alternatives)
+                ListTile(
+                  leading: SizedBox.square(
+                    dimension: 48,
+                    child: ClothingImage(
+                      reference: alternative.item.imageReference,
+                      label: 'Photo of ${alternative.item.name}',
+                    ),
+                  ),
+                  title: Text(alternative.item.name),
+                  subtitle: Text('Match score ${alternative.outfit.score}'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    if (!mounted ||
+                        token != _generationId ||
+                        _recommendations == null) {
+                      return;
+                    }
+                    setState(() {
+                      final updated = [..._recommendations!];
+                      updated[outfitIndex] = alternative.outfit;
+                      _recommendations = updated;
+                    });
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _explanation(OutfitRecommendation outfit) {
+    final styleMatch = outfit.items.any(
+      (piece) => (piece.style ?? '').toLowerCase().contains(_occasion.name),
+    );
+    final criteria = <String>[
+      if (styleMatch) '${_occasion.label.toLowerCase()} style',
+      'season',
+      'color',
+      if (outfit.weatherConsidered) 'current weather',
+    ];
+    return 'Ranked by ${criteria.join(', ')}.';
   }
 
   @override
@@ -97,9 +235,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           spacing: 16,
           children: [
             Text(
-              'Outfit inspiration',
-              style: Theme.of(context).textTheme.headlineMedium,
+              appName,
+              style: Theme.of(context).textTheme.headlineLarge
+                  ?.copyWith(fontWeight: FontWeight.bold, color: appPrimary),
             ),
+            Text('Outfits', style: Theme.of(context).textTheme.titleLarge),
             ListenableBuilder(
               listenable: widget.weatherState,
               builder: (context, _) {
@@ -108,29 +248,26 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 return Text(
                   reading == null
                       ? 'Weather unavailable for ${state.city.name}. You can still generate outfits.'
-                      : '${state.city.name}: ${reading.temperatureC.toStringAsFixed(1)}°C',
+                      : '${state.city.name}: ${reading.temperatureC.toStringAsFixed(1)}°C · '
+                            '${weatherCondition(reading.weatherCode).label}',
                 );
               },
             ),
-            DropdownButtonFormField<OutfitOccasion>(
-              initialValue: _occasion,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Occasion'),
-              items: [
+            Text('Occasion', style: Theme.of(context).textTheme.titleMedium),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 for (final occasion in OutfitOccasion.values)
-                  DropdownMenuItem(
-                    value: occasion,
-                    child: Text(occasion.label),
+                  ChoiceChip(
+                    label: Text(occasion.label),
+                    selected: _occasion == occasion,
+                    onSelected: (_) => setState(() {
+                      _occasion = occasion;
+                      _invalidate();
+                    }),
                   ),
               ],
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    _occasion = value;
-                    _recommendations = null;
-                  });
-                }
-              },
             ),
             FilledButton(
               onPressed: _loading ? null : _generate,
@@ -159,7 +296,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                   'Weather was not considered for these recommendations.',
                 ),
               for (var index = 0; index < results.length; index++)
-                _outfitCard(context, index + 1, results[index]),
+                _outfitCard(context, index, results[index]),
             ],
             OutlinedButton.icon(
               onPressed: () => Navigator.of(context).pushNamed(favoritesRoute),
@@ -174,30 +311,74 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
 
   Widget _outfitCard(
     BuildContext context,
-    int rank,
+    int index,
     OutfitRecommendation outfit,
   ) => Card.outlined(
+    clipBehavior: Clip.antiAlias,
     child: Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: 10,
         children: [
-          Text('Outfit $rank', style: Theme.of(context).textTheme.titleMedium),
-          for (final item in outfit.items)
-            Row(
-              children: [
-                SizedBox.square(
-                  dimension: 64,
-                  child: ClothingImage(
-                    reference: item.imageReference,
-                    label: 'Photo of ${item.name}',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text('${item.name} · ${item.category.label}')),
-              ],
-            ),
+          Text(
+            'Outfit ${index + 1}',
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          Text(_explanation(outfit)),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final scale = MediaQuery.textScalerOf(context).scale(1);
+              final columns = constraints.maxWidth >= 280 && scale < 2.3
+                  ? 2
+                  : 1;
+              const gap = 8.0;
+              final width =
+                  (constraints.maxWidth - (columns - 1) * gap) / columns;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final item in outfit.items)
+                    SizedBox(
+                      width: width,
+                      child: Card.filled(
+                        key: ValueKey('outfit-${index + 1}-${item.id}'),
+                        margin: EdgeInsets.zero,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerLow,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => _showSwap(index, item),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              SizedBox(
+                                height: 112,
+                                child: ClothingImage(
+                                  reference: item.imageReference,
+                                  label: 'Photo of ${item.name}',
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Text(
+                                  item.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
         ],
       ),
     ),

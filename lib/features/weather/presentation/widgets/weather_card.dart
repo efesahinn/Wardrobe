@@ -25,14 +25,14 @@ class WeatherCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: weatherCardColor,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
+          spacing: 8,
           children: [
             Row(
               children: [
-                Icon(condition?.icon ?? Icons.cloud_outlined),
+                Icon(condition?.icon ?? Icons.cloud_outlined, size: 36),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -67,8 +67,13 @@ class WeatherCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${weather.temperatureC.toStringAsFixed(1)}°C · ${condition!.label}',
-                    style: Theme.of(context).textTheme.titleLarge,
+                    '${weather.temperatureC.toStringAsFixed(1)}°C',
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    condition!.label,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                   Text(
                     'Feels like ${weather.apparentTemperatureC.toStringAsFixed(1)}°C · '

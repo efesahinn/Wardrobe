@@ -49,14 +49,24 @@ void main() {
 
     final destinations = {
       'Wardrobe': 'My Wardrobe',
-      'Outfits': 'Outfit inspiration',
+      'Outfits': 'Outfits',
       'Profile': 'Your profile',
       'Home': 'Your day, your style.',
     };
     for (final destination in destinations.entries) {
       await selectTab(tester, destination.key);
-      expect(find.text(destination.value), findsOneWidget);
-      if (destination.key == 'Home') {
+      if (destination.key == 'Outfits') {
+        expect(
+          find.descendant(
+            of: find.byType(OutfitsScreen),
+            matching: find.text('Outfits'),
+          ),
+          findsOneWidget,
+        );
+      } else {
+        expect(find.text(destination.value), findsOneWidget);
+      }
+      if (destination.key == 'Home' || destination.key == 'Outfits') {
         expect(find.byType(AppBar), findsNothing);
       } else {
         expect(
@@ -96,7 +106,7 @@ void main() {
     expect(offset, greaterThan(0));
 
     await selectTab(tester, 'Wardrobe');
-    expect(find.text('Outfit inspiration'), findsNothing);
+    expect(find.byType(OutfitsScreen).hitTestable(), findsNothing);
     await selectTab(tester, 'Outfits');
 
     expect(tester.state<ScrollableState>(scrollable), same(state));
@@ -120,7 +130,13 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('Outfit inspiration'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(OutfitsScreen),
+        matching: find.text('Outfits'),
+      ),
+      findsOneWidget,
+    );
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       1,

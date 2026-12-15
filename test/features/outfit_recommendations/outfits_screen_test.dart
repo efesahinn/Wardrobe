@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wardrobe_plus/app.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
 import 'package:wardrobe_plus/features/weather/domain/weather.dart';
+import 'package:wardrobe_plus/features/weather/domain/weather_state.dart';
 
 class FakeWeather implements WeatherService {
   bool fail = false;
@@ -64,7 +66,7 @@ void main() {
     await tester.tap(find.text('Ankara').last);
     await tester.pumpAndSettle();
     await selectTab(tester, 'Outfits');
-    expect(find.text('Ankara: 9.0°C'), findsOneWidget);
+    expect(find.textContaining('Ankara: 9.0°C'), findsOneWidget);
     await tester.tap(find.text('Generate Outfits'));
     await tester.pumpAndSettle();
     expect(find.text('Outfit 1'), findsOneWidget);
@@ -96,5 +98,105 @@ void main() {
       find.text('Weather was not considered for these recommendations.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+    'quick swap keeps other pieces, handles no alternatives and invalidates on weather',
+    (tester) async {
+      final wardrobe = InMemoryWardrobeRepository(
+        initialItems: [
+          ClothingItem(
+            id: 't1',
+            name: 'Casual shirt',
+            category: ClothingCategory.tops,
+            color: 'Blue',
+            season: ClothingSeason.allSeasons,
+            style: 'Casual',
+          ),
+          ClothingItem(
+            id: 't2',
+            name: 'Business shirt',
+            category: ClothingCategory.tops,
+            color: 'White',
+            season: ClothingSeason.allSeasons,
+            style: 'Business',
+          ),
+          item('Trousers', ClothingCategory.bottoms),
+          item('Shoes', ClothingCategory.shoes),
+        ],
+      );
+      await tester.pumpWidget(
+        WardrobeApp(
+          wardrobeRepository: wardrobe,
+          weatherService: FakeWeather(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await selectTab(tester, 'Outfits');
+      await tester.tap(find.text('Generate Outfits'));
+      await tester.pumpAndSettle();
+      final top = find.byKey(const ValueKey('outfit-1-t1'));
+      await tester.ensureVisible(top);
+      await tester.tap(
+        find.descendant(of: top, matching: find.byType(InkWell)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Swap Casual shirt'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ListTile, 'Business shirt'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('outfit-1-t2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('outfit-1-Trousers')), findsOneWidget);
+      expect(find.byKey(const ValueKey('outfit-1-Shoes')), findsOneWidget);
+      final bottom = find.byKey(const ValueKey('outfit-1-Trousers'));
+      await tester.ensureVisible(bottom);
+      await tester.tap(
+        find.descendant(of: bottom, matching: find.byType(InkWell)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('No other bottoms'), findsOneWidget);
+      await tester.tap(find.byTooltip('Close alternatives'));
+      await tester.pumpAndSettle();
+      final state = tester
+          .widget<OutfitsScreen>(find.byType(OutfitsScreen))
+          .weatherState;
+      await state.selectCity(
+        const WeatherCity('Ankara', 'Türkiye', 39.93, 32.86),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Outfit 1'), findsNothing);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Business'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Generate Outfits'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('outfit-1-t2')), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Casual'));
+      await tester.pumpAndSettle();
+      expect(find.text('Outfit 1'), findsNothing);
+    },
+  );
+
+  testWidgets('new wardrobe snapshot clears generated outfits', (tester) async {
+    final weather = WeatherState(FakeWeather());
+    addTearDown(weather.dispose);
+    final first = Future.value([
+      item('Top', ClothingCategory.tops),
+      item('Bottom', ClothingCategory.bottoms),
+      item('Shoes', ClothingCategory.shoes),
+    ]);
+    Future<void> show(Future<List<ClothingItem>> items) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OutfitsScreen(items: items, weatherState: weather),
+        ),
+      ),
+    );
+    await show(first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    expect(find.text('Outfit 1'), findsOneWidget);
+    await show(Future.value([]));
+    await tester.pumpAndSettle();
+    expect(find.text('Outfit 1'), findsNothing);
   });
 }
