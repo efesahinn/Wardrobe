@@ -268,6 +268,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         );
         return;
       }
+      await _refreshWorn();
+      if (!mounted || generation != _generationId) return;
       _promptController.clear();
       setState(() {
         _occasion = entry.occasion;
@@ -279,7 +281,6 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         _notice = 'Saved outfit ready to edit or wear.';
         _loading = false;
         _error = false;
-        _worn.clear();
       });
     } catch (_) {
       if (mounted && generation == _generationId) {
@@ -392,17 +393,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           throw const FormatException('Invalid AI outfits.');
         }
         final pieces = ids.map((id) => owned[id]!).toList();
-        final categories = pieces.map((item) => item.category).toSet();
-        final complete =
-            categories.contains(ClothingCategory.shoes) &&
-            (categories.contains(ClothingCategory.dresses) ||
-                (categories.contains(ClothingCategory.tops) &&
-                    categories.contains(ClothingCategory.bottoms)));
-        final incompatible =
-            categories.contains(ClothingCategory.dresses) &&
-            (categories.contains(ClothingCategory.tops) ||
-                categories.contains(ClothingCategory.bottoms));
-        if (!complete || incompatible || !seen.add((ids..sort()).join('|'))) {
+        if (!isCompleteOutfit(pieces) || !seen.add((ids..sort()).join('|'))) {
           throw const FormatException('Invalid AI outfits.');
         }
         return OutfitRecommendation(

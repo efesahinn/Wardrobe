@@ -5,6 +5,20 @@ import 'package:wardrobe_plus/features/home/presentation/screens/home_screen.dar
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/data/in_memory_outfit_journal.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
+import 'package:wardrobe_plus/features/profile/domain/profile_preferences.dart';
+
+class _ProfileStore implements ProfileStore {
+  @override
+  Future<ProfilePreferences> load() async => const ProfilePreferences();
+  @override
+  Future<void> save(ProfilePreferences preferences) async {}
+}
+
+WardrobeApp testApp() => WardrobeApp(
+  wardrobeRepository: InMemoryWardrobeRepository(),
+  outfitJournal: InMemoryOutfitJournal(),
+  profileStore: _ProfileStore(),
+);
 
 Finder tab(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
@@ -34,7 +48,7 @@ void main() {
   testWidgets('Starts on Home and switches between four labeled tabs', (
     tester,
   ) async {
-    await tester.pumpWidget(const WardrobeApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -93,14 +107,16 @@ void main() {
     tester,
   ) async {
     configureViewport(tester, const Size(320, 480), 2);
-    await tester.pumpWidget(const WardrobeApp());
+    await tester.pumpWidget(testApp());
     await tester.pumpAndSettle();
     await selectTab(tester, 'Outfits');
 
-    final scrollable = find.descendant(
-      of: find.byType(OutfitsScreen),
-      matching: find.byType(Scrollable),
-    );
+    final scrollable = find
+        .descendant(
+          of: find.byType(OutfitsScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final state = tester.state<ScrollableState>(scrollable);
     await tester.drag(scrollable, const Offset(0, -180));
     await tester.pumpAndSettle();
@@ -127,6 +143,7 @@ void main() {
       WardrobeApp(
         wardrobeRepository: InMemoryWardrobeRepository(),
         outfitJournal: InMemoryOutfitJournal(),
+        profileStore: _ProfileStore(),
       ),
     );
     await tester.pumpAndSettle();
@@ -172,7 +189,7 @@ void main() {
       tester,
     ) async {
       configureViewport(tester, viewport.size, viewport.scale);
-      await tester.pumpWidget(const WardrobeApp());
+      await tester.pumpWidget(testApp());
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
@@ -198,7 +215,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     try {
-      await tester.pumpWidget(const WardrobeApp());
+      await tester.pumpWidget(testApp());
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel(RegExp('Home')), findsWidgets);

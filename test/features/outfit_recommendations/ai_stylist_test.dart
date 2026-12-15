@@ -53,6 +53,7 @@ class _Stylist implements StylistService {
   int calls = 0;
   String? prompt;
   bool fail = false;
+  List<ClothingItem>? outfitItems;
   @override
   bool get isAvailable => true;
   @override
@@ -64,7 +65,9 @@ class _Stylist implements StylistService {
     calls++;
     this.prompt = prompt;
     if (fail) throw const FormatException('Invalid response');
-    return [StylistOutfit(wardrobe, 'Rahat ve hava durumuna uygun.')];
+    return [
+      StylistOutfit(outfitItems ?? wardrobe, 'Rahat ve hava durumuna uygun.'),
+    ];
   }
 }
 
@@ -151,6 +154,71 @@ void main() {
       );
       client.close();
     }
+  });
+
+  test('HTTP stylist rejects duplicate category combinations', () async {
+    const extraShoe = ClothingItem(
+      id: 'shoes-2',
+      name: 'Other shoes',
+      category: ClothingCategory.shoes,
+      color: 'Black',
+      season: ClothingSeason.allSeasons,
+    );
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'outfits': [
+            {
+              'itemIds': ['top', 'bottom', 'shoes', 'shoes-2'],
+              'explanation': 'Nice',
+            },
+          ],
+        }),
+        200,
+      ),
+    );
+    final service = HttpStylistService(
+      endpoint: Uri.parse('https://worker.example/stylist'),
+      demoToken: 'test-token',
+      client: client,
+    );
+    await expectLater(
+      service.recommend(prompt: 'Merhaba', wardrobe: [...wardrobe, extraShoe]),
+      throwsFormatException,
+    );
+    client.close();
+  });
+
+  testWidgets('invalid AI category combination falls back to local outfits', (
+    tester,
+  ) async {
+    const extraShoe = ClothingItem(
+      id: 'shoes-2',
+      name: 'Other shoes',
+      category: ClothingCategory.shoes,
+      color: 'Black',
+      season: ClothingSeason.allSeasons,
+    );
+    final stylist = _Stylist()..outfitItems = [...wardrobe, extraShoe];
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(
+          initialItems: [...wardrobe, extraShoe],
+        ),
+        weatherService: _Weather(),
+        stylistService: stylist,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Casual today');
+    await tester.ensureVisible(find.text('Generate Outfit'));
+    await tester.tap(find.text('Generate Outfit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(stylist.calls, 1);
+    expect(find.textContaining('Showing rule-based outfits'), findsOneWidget);
+    expect(find.text('Outfit 1'), findsOneWidget);
   });
 
   testWidgets(

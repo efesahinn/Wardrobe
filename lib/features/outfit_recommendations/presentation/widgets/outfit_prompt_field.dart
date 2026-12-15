@@ -15,7 +15,9 @@ class OutfitPromptField extends StatelessWidget {
     onChanged: onChanged,
     decoration: const InputDecoration(
       labelText: 'Optional AI Stylist request',
-      hintText: 'Tell us your mood, plans and style...',
+      floatingLabelBehavior: FloatingLabelBehavior.always,
+      hintText: "e.g. I'm happy and going to uni.",
+      hintMaxLines: 3,
       helperText: 'Leave blank for local outfit ideas.',
       border: OutlineInputBorder(),
     ),
