@@ -70,6 +70,43 @@ void main() {
     expect(suggestion.season, ClothingSeason.summer);
   });
 
+  test(
+    'uses image signature when picker filename has a different extension',
+    () async {
+      await image.writeAsBytes([
+        0x89,
+        0x50,
+        0x4e,
+        0x47,
+        0x0d,
+        0x0a,
+        0x1a,
+        0x0a,
+      ]);
+      late http.Request captured;
+      final service = HttpClothingAnalysisService(
+        endpoint: Uri.parse('https://worker.example/analyze'),
+        demoAccessToken: 'demo-token',
+        client: MockClient((request) async {
+          captured = request;
+          return http.Response(
+            jsonEncode({
+              'category': 'tops',
+              'subcategory': 'T-shirt',
+              'color': 'Blue',
+              'style': 'Casual',
+              'season': 'summer',
+            }),
+            200,
+          );
+        }),
+      );
+
+      await service.analyze(image.path);
+      expect((jsonDecode(captured.body) as Map)['mimeType'], 'image/png');
+    },
+  );
+
   test('rejects out-of-contract responses including inferred size', () async {
     final service = HttpClothingAnalysisService(
       endpoint: Uri.parse('https://worker.example/analyze'),
