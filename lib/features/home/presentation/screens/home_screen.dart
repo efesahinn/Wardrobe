@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/empty_state.dart';
+import '../../../calendar/domain/calendar_state.dart';
+import '../../../calendar/presentation/widgets/today_schedule_card.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../../weather/domain/weather_state.dart';
@@ -16,6 +18,7 @@ class HomeScreen extends StatelessWidget {
     required this.onOpenClothing,
     required this.onRetry,
     required this.weatherState,
+    required this.calendarState,
   });
 
   final Future<List<ClothingItem>> items;
@@ -24,6 +27,7 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<ClothingItem> onOpenClothing;
   final VoidCallback onRetry;
   final WeatherState weatherState;
+  final CalendarState calendarState;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,7 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               WeatherCard(state: weatherState),
+              TodayScheduleCard(state: calendarState),
               FutureBuilder(
                 future: items,
                 builder: (context, snapshot) {

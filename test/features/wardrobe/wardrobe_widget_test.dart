@@ -249,7 +249,7 @@ void main() {
     await enter(tester, 'Name', '   ');
     await enter(tester, 'Color', '   ');
     await tapText(tester, 'Save clothing');
-    expect(find.text('Enter a clothing name.'), findsOneWidget);
+    expect(find.text('Enter a clothing name.'), findsNothing);
     expect(find.text('Enter a color.'), findsOneWidget);
     expect(find.text('Choose a category.'), findsOneWidget);
     expect(find.text('Choose a season.'), findsOneWidget);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'features/calendar/domain/calendar_service.dart';
 import 'core/constants/app_constants.dart';
 import 'core/routing/app_routes.dart';
 import 'core/theme/app_theme.dart';
@@ -13,11 +14,13 @@ class WardrobeApp extends StatelessWidget {
     this.wardrobeRepository,
     this.clothingAnalysisService,
     this.weatherService,
+    this.calendarService,
   });
 
   final WardrobeRepository? wardrobeRepository;
   final ClothingAnalysisService? clothingAnalysisService;
   final WeatherService? weatherService;
+  final CalendarService? calendarService;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,7 @@ class WardrobeApp extends StatelessWidget {
         wardrobeRepository: wardrobeRepository,
         clothingAnalysisService: clothingAnalysisService,
         weatherService: weatherService,
+        calendarService: calendarService,
       ),
     );
   }

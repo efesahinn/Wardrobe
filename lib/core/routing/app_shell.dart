@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../features/calendar/data/device_calendar_service.dart';
+import '../../features/calendar/domain/calendar_service.dart';
+import '../../features/calendar/domain/calendar_state.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -22,11 +25,13 @@ class AppShell extends StatefulWidget {
     this.wardrobeRepository,
     this.clothingAnalysisService,
     this.weatherService,
+    this.calendarService,
   });
 
   final WardrobeRepository? wardrobeRepository;
   final ClothingAnalysisService? clothingAnalysisService;
   final WeatherService? weatherService;
+  final CalendarService? calendarService;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -42,11 +47,15 @@ class _AppShellState extends State<AppShell> {
   late final WeatherService _weatherService =
       widget.weatherService ?? OpenMeteoWeatherService();
   late final WeatherState _weatherState = WeatherState(_weatherService);
+  late final CalendarState _calendarState = CalendarState(
+    widget.calendarService ?? const DeviceCalendarService(),
+  );
   Future<List<ClothingItem>>? _wardrobeItems;
 
   @override
   void dispose() {
     _weatherState.dispose();
+    _calendarState.dispose();
     super.dispose();
   }
 
@@ -90,6 +99,7 @@ class _AppShellState extends State<AppShell> {
               onOpenClothing: _openHomeClothing,
               onRetry: _refreshWardrobe,
               weatherState: _weatherState,
+              calendarState: _calendarState,
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,

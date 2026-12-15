@@ -4,6 +4,7 @@ import '../../data/local_image_quality_service.dart';
 import '../../domain/clothing_analysis_service.dart';
 import '../../domain/clothing_item.dart';
 import '../../domain/clothing_metadata.dart';
+import '../../domain/clothing_name.dart';
 import '../../domain/wardrobe_repository.dart';
 import '../gallery_image_picker.dart';
 import '../widgets/clothing_image.dart';
@@ -330,7 +331,14 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     try {
       final repository = widget.repository;
       final existing = widget.item;
-      final name = _name.text.trim();
+      final name = _name.text.trim().isNotEmpty
+          ? _name.text.trim()
+          : existing?.name ??
+                generatedClothingName(
+                  color: _color.text,
+                  category: _category!,
+                  subcategory: _subcategory.text,
+                );
       final category = _category!;
       final color = _color.text.trim();
       final season = _season!;
@@ -489,11 +497,11 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                   textInputAction: TextInputAction.next,
                   enabled: !busy,
                   maxLength: ClothingMetadataRules.maxNameLength,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: const InputDecoration(
+                    labelText: 'Name',
+                    helperText: 'Optional; generated from confirmed metadata.',
+                  ),
                   textCapitalization: TextCapitalization.sentences,
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Enter a clothing name.'
-                      : null,
                 ),
                 const SizedBox(height: 16),
                 clothingDropdown<ClothingCategory>(
