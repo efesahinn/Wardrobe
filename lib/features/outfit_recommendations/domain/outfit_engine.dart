@@ -25,6 +25,25 @@ class SwapAlternative {
   final OutfitRecommendation outfit;
 }
 
+bool isCompleteOutfit(List<ClothingItem> items) {
+  if (items.map((item) => item.id).toSet().length != items.length) {
+    return false;
+  }
+  final categories = items.map((item) => item.category).toList();
+  int count(ClothingCategory category) =>
+      categories.where((value) => value == category).length;
+  if (count(ClothingCategory.shoes) != 1 ||
+      count(ClothingCategory.outerwear) > 1) {
+    return false;
+  }
+  return (count(ClothingCategory.dresses) == 1 &&
+          count(ClothingCategory.tops) == 0 &&
+          count(ClothingCategory.bottoms) == 0) ||
+      (count(ClothingCategory.dresses) == 0 &&
+          count(ClothingCategory.tops) == 1 &&
+          count(ClothingCategory.bottoms) == 1);
+}
+
 /// Deterministic, local recommendations; no network or image inference.
 class OutfitEngine {
   const OutfitEngine();
@@ -34,6 +53,7 @@ class OutfitEngine {
     required OutfitOccasion occasion,
     required ClothingSeason season,
     CurrentWeather? weather,
+    Set<OutfitOccasion> preferredStyles = const {},
   }) {
     final byCategory = <ClothingCategory, List<ClothingItem>>{};
     for (final item in wardrobe) {
@@ -68,13 +88,19 @@ class OutfitEngine {
         final sorted = [...outerwear]
           ..sort((a, b) {
             final difference =
-                _itemScore(b, occasion, season, weather) -
-                _itemScore(a, occasion, season, weather);
+                _itemScore(b, occasion, season, weather, preferredStyles) -
+                _itemScore(a, occasion, season, weather, preferredStyles);
             return difference != 0 ? difference : a.id.compareTo(b.id);
           });
         pieces.add(sorted.first);
       }
-      final score = _scorePieces(pieces, occasion, season, weather);
+      final score = _scorePieces(
+        pieces,
+        occasion,
+        season,
+        weather,
+        preferredStyles,
+      );
       candidates.add(
         OutfitRecommendation(List.unmodifiable(pieces), score, weather != null),
       );
@@ -98,6 +124,7 @@ class OutfitEngine {
     required OutfitOccasion occasion,
     required ClothingSeason season,
     CurrentWeather? weather,
+    Set<OutfitOccasion> preferredStyles = const {},
   }) {
     final index = outfit.items.indexWhere((item) => item.id == selected.id);
     if (index < 0) return const [];
@@ -110,7 +137,7 @@ class OutfitEngine {
       final pieces = [...outfit.items]..[index] = item;
       final replacement = OutfitRecommendation(
         List.unmodifiable(pieces),
-        _scorePieces(pieces, occasion, season, weather),
+        _scorePieces(pieces, occasion, season, weather, preferredStyles),
         weather != null,
       );
       alternatives.add(SwapAlternative(item, replacement));
@@ -134,10 +161,11 @@ class OutfitEngine {
     OutfitOccasion occasion,
     ClothingSeason season,
     CurrentWeather? weather,
+    Set<OutfitOccasion> preferredStyles,
   ) {
     var score = 0;
     for (final item in pieces) {
-      score += _itemScore(item, occasion, season, weather);
+      score += _itemScore(item, occasion, season, weather, preferredStyles);
     }
     for (var i = 0; i < pieces.length; i++) {
       for (var j = i + 1; j < pieces.length; j++) {
@@ -159,6 +187,7 @@ class OutfitEngine {
     OutfitOccasion occasion,
     ClothingSeason season,
     CurrentWeather? weather,
+    Set<OutfitOccasion> preferredStyles,
   ) {
     var score = item.season == ClothingSeason.allSeasons
         ? 1
@@ -178,6 +207,9 @@ class OutfitEngine {
       (other) => other != occasion && style.contains(other.name),
     )) {
       score -= 5;
+    }
+    if (preferredStyles.any((preferred) => style.contains(preferred.name))) {
+      score += 2;
     }
     if (weather != null) {
       if (weather.temperatureC >= 27 && item.season == ClothingSeason.winter) {

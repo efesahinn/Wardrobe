@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wardrobe_plus/app.dart';
 import 'package:wardrobe_plus/features/favorites/presentation/screens/favorites_screen.dart';
+import 'package:wardrobe_plus/features/calendar/domain/calendar_service.dart';
+import 'package:wardrobe_plus/features/calendar/domain/calendar_state.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engine.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/presentation/widgets/occasion_row.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/data/in_memory_outfit_journal.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
@@ -29,6 +33,21 @@ class FakeWeather implements WeatherService {
   ];
 }
 
+class _Calendar implements CalendarService {
+  @override
+  Future<CalendarResult> connect() async => _today();
+  @override
+  Future<CalendarResult> readToday() async => _today();
+  CalendarResult _today() => CalendarResult(CalendarStatus.ready, [
+    CalendarEvent(
+      title: 'Müşteri toplantısı',
+      start: DateTime.now(),
+      end: DateTime.now().add(const Duration(hours: 1)),
+      allDay: false,
+    ),
+  ]);
+}
+
 ClothingItem item(String id, ClothingCategory category) => ClothingItem(
   id: id,
   name: id,
@@ -45,6 +64,50 @@ Future<void> selectTab(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets('calendar suggests Business; user accepts or overrides it', (
+    tester,
+  ) async {
+    final calendar = CalendarState(_Calendar());
+    final weather = WeatherState(FakeWeather());
+    addTearDown(calendar.dispose);
+    addTearDown(weather.dispose);
+    await calendar.connect();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OutfitsScreen(
+            items: Future.value([
+              item('Top', ClothingCategory.tops),
+              item('Bottom', ClothingCategory.bottoms),
+              item('Shoes', ClothingCategory.shoes),
+            ]),
+            weatherState: weather,
+            calendarState: calendar,
+            preferredStyles: const {OutfitOccasion.casual},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Suggested: Business'), findsOneWidget);
+    await tester.tap(find.text('Use'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<OccasionRow>(find.byType(OccasionRow)).selected, {
+      OutfitOccasion.business,
+    });
+    await tester.tap(find.text('Casual'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<OccasionRow>(find.byType(OccasionRow)).selected, {
+      OutfitOccasion.casual,
+    });
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('saved style preferences for Casual'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('wear and favorite save the final swapped outfit once', (
     tester,
   ) async {
@@ -117,7 +180,10 @@ void main() {
     await tester.tap(find.byTooltip('Choose city'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)),
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      ),
       'Ankara',
     );
     await tester.tap(find.text('Search'));
@@ -232,12 +298,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Outfit 1'), findsNothing);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Business'));
+      await tester.tap(find.text('Business'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Generate Outfits'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('outfit-1-t2')), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Casual'));
+      await tester.tap(find.text('Casual'));
       await tester.pumpAndSettle();
       expect(find.text('Outfit 1'), findsNothing);
       semantics.dispose();

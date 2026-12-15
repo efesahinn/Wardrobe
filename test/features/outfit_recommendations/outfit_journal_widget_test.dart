@@ -26,6 +26,13 @@ const shoes = ClothingItem(
   color: 'Black',
   season: ClothingSeason.allSeasons,
 );
+const trousers = ClothingItem(
+  id: 'trousers',
+  name: 'Trousers',
+  category: ClothingCategory.bottoms,
+  color: 'Black',
+  season: ClothingSeason.allSeasons,
+);
 const coat = ClothingItem(
   id: 'coat',
   name: 'Coat',
@@ -184,11 +191,15 @@ void main() {
     tester,
   ) async {
     final journal = InMemoryOutfitJournal();
-    await journal.saveFavorite(OutfitOccasion.business, [shirt, shoes]);
+    await journal.saveFavorite(OutfitOccasion.business, [
+      shirt,
+      trousers,
+      shoes,
+    ]);
     await tester.pumpWidget(
       WardrobeApp(
         wardrobeRepository: InMemoryWardrobeRepository(
-          initialItems: [shirt, shoes],
+          initialItems: [shirt, trousers, shoes],
         ),
         outfitJournal: journal,
         profileStore: MemoryProfileStore(),
@@ -214,5 +225,69 @@ void main() {
     expect(find.text('Outfit 1'), findsOneWidget);
     expect(find.text('Save Favorite'), findsOneWidget);
     expect(find.text('I Wore This'), findsOneWidget);
+  });
+
+  testWidgets('deleting a wear record restores the worn action', (
+    tester,
+  ) async {
+    final journal = InMemoryOutfitJournal();
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(
+          initialItems: [shirt, trousers, shoes],
+        ),
+        outfitJournal: journal,
+        profileStore: MemoryProfileStore(),
+        weatherService: _Weather(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Outfits'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('I Wore This'));
+    await tester.tap(find.text('I Wore This'));
+    await tester.pumpAndSettle();
+    expect(find.text('Worn'), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Profile'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Wear History'));
+    await tester.tap(find.text('Wear History'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Casual'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete wear record'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Outfits'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('I Wore This'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'I Wore This'),
+          )
+          .onPressed,
+      isNotNull,
+    );
   });
 }
