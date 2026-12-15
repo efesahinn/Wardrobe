@@ -116,7 +116,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Choose city'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Ankara');
+    await tester.enterText(
+      find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)),
+      'Ankara',
+    );
     await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ankara').last);

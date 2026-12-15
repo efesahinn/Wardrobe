@@ -38,7 +38,7 @@ npx wrangler deploy
 
 `GEMINI_API_KEY` and `DEMO_ACCESS_TOKEN` must remain Worker secrets. Do not place either value in `wrangler.toml`, source control, Flutter assets, or Dart source. For local Worker development, keep local secret values in an untracked `.dev.vars` file.
 
-Before deploying, replace the example rate-limit `namespace_id` in `wrangler.toml` with a positive integer unique within the Cloudflare account. The included binding permits 10 analysis attempts per 60 seconds for the shared demo credential in each Cloudflare location. Cloudflare documents this binding as an approximate, location-scoped limit; it is a demo safeguard, not a strict global quota.
+Before deploying, replace the example rate-limit `namespace_id` in `wrangler.toml` with a positive integer unique within the Cloudflare account. The included binding permits 10 `/analyze` or `/stylist` attempts per 60 seconds for the shared demo credential in each Cloudflare location. Cloudflare documents this binding as an approximate, location-scoped limit; it is a demo safeguard, not a strict global quota.
 
 Run the mocked Worker tests without making Gemini requests:
 
@@ -61,11 +61,17 @@ The demo token is shipped to the client when supplied with `--dart-define`, so i
 
 Only HTTPS endpoints are accepted, except `http://localhost` and `http://127.0.0.1` for local development. If either Dart definition is missing or invalid, live analysis is disabled automatically and manual entry continues to work.
 
+## AI Stylist (Phase 6.1)
+
+The same Worker also serves `POST /stylist`, using the existing demo token, rate limiter, model setting, and Gemini secret. The Home card accepts Turkish or English requests and asks for explicit consent before sending anything. The request contains only the prompt, owned clothing IDs and category/color/season/subcategory/style metadata, and current temperature, precipitation, and weather code when available. Clothing photos, sizes, image paths, and calendar titles are excluded. The Worker rejects unexpected fields and validates that every returned outfit is complete and uses only supplied item IDs. Flutter validates again and displays the results in the existing outfit cards, including Smart Quick Swap, Favorites, and Wear History controls.
+
+`WARDROBE_STYLIST_URL` is optional: by default Flutter replaces `/analyze` in `WARDROBE_ANALYSIS_URL` with `/stylist`. Without configuration, when consent is declined, or when AI times out or returns invalid data, the app shows local rule-based recommendations. The Worker sends text only to Gemini with `store: false`; sanitized failure logs never contain prompts or response bodies. No Worker deployment or live Gemini call is part of this phase.
+
 ## Failure behavior and limits
 
 - Maximum decoded image size: 4 MiB.
 - Accepted types: JPEG, PNG, WebP, HEIC, and HEIF.
-- Worker-to-Gemini timeout: 12 seconds; app request timeout: 15 seconds.
+- Worker-to-Gemini timeout: 12 seconds; Flutter photo-analysis timeout: 60 seconds; Flutter AI Stylist timeout: 20 seconds.
 - Unsupported, oversized, timed-out, unauthorized, rate-limited, malformed, or out-of-contract responses fall back to manual metadata entry.
 - Diagnostic stages distinguish demo authentication, Worker rate limiting, request parsing/validation, Gemini authentication, Gemini quota, upstream HTTP/transport, response parsing, metadata validation, and timeout failures without recording payloads.
 - The Worker parses the documented raw REST `steps` response and does not rely on SDK-only `output_text` convenience properties.

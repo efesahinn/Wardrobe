@@ -400,3 +400,68 @@ test('enables persistent invocation logging in Wrangler configuration', () => {
   assert.match(config, /\[observability\.logs\][\s\S]*invocation_logs = true/);
   assert.match(config, /\[observability\.logs\][\s\S]*head_sampling_rate = 1/);
 });
+
+const stylistItems = [
+  {id: 'top-1', category: 'tops', color: 'Blue', season: 'summer', subcategory: 'T-shirt', style: 'casual'},
+  {id: 'bottom-1', category: 'bottoms', color: 'Black', season: 'allSeasons', subcategory: '', style: ''},
+  {id: 'shoe-1', category: 'shoes', color: 'White', season: 'allSeasons', subcategory: '', style: ''},
+];
+const stylistBody = {prompt: 'Bugün rahat bir kombin istiyorum', items: stylistItems,
+  weather: {temperatureC: 25, precipitationMm: 0, weatherCode: 1}};
+function stylistRequest(body = stylistBody, accessToken = token) {
+  return new Request('https://worker.example/stylist', {
+    method: 'POST',
+    headers: {'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+  });
+}
+
+test('stylist sends metadata only and returns owned complete outfits', async () => {
+  const originalFetch = globalThis.fetch;
+  let upstream;
+  globalThis.fetch = async (_url, options) => {
+    upstream = JSON.parse(options.body);
+    return new Response(JSON.stringify(geminiInteraction({outfits: [{
+      itemIds: ['top-1', 'bottom-1', 'shoe-1'], explanation: 'Rahat ve serin tutar.',
+    }]})), {status: 200});
+  };
+  try {
+    const response = await worker.fetch(stylistRequest(), environment());
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).outfits[0].itemIds[0], 'top-1');
+    assert.equal(upstream.store, false);
+    assert.equal(upstream.input.length, 1);
+    const sent = JSON.stringify(upstream);
+    for (const forbidden of ['imageBase64', 'image_reference', 'calendar', 'size']) {
+      assert.equal(sent.includes(forbidden), false);
+    }
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('stylist rejects extra personal data and unauthorized requests before Gemini', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error('Gemini must not be called'); };
+  try {
+    assert.equal((await worker.fetch(stylistRequest({...stylistBody, imageBase64}), environment())).status, 400);
+    assert.equal((await worker.fetch(stylistRequest(stylistBody, 'wrong'), environment())).status, 401);
+    assert.equal((await worker.fetch(stylistRequest(), environment({allowed: false}))).status, 429);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test('stylist rejects invented and incomplete outfits without logging prompts', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalError = console.error;
+  const logs = [];
+  console.error = (message) => logs.push(message);
+  try {
+    for (const itemIds of [['invented', 'bottom-1', 'shoe-1'], ['top-1', 'shoe-1']]) {
+      globalThis.fetch = async () => new Response(JSON.stringify(geminiInteraction({outfits: [{
+        itemIds, explanation: 'Looks good',
+      }]})), {status: 200});
+      const response = await worker.fetch(stylistRequest(), environment());
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), {error: 'upstream_metadata_invalid'});
+    }
+    assert.equal(logs.some((entry) => entry.includes(stylistBody.prompt)), false);
+  } finally { globalThis.fetch = originalFetch; console.error = originalError; }
+});

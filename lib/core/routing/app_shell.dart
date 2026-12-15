@@ -6,6 +6,8 @@ import '../../features/calendar/domain/calendar_state.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import '../../features/outfit_recommendations/domain/outfit_journal.dart';
+import '../../features/outfit_recommendations/domain/stylist_service.dart';
+import '../../features/outfit_recommendations/data/http_stylist_service.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/data/file_profile_store.dart';
 import '../../features/profile/domain/profile_preferences.dart';
@@ -29,6 +31,7 @@ class AppShell extends StatefulWidget {
     this.calendarService,
     this.profileStore,
     this.outfitJournal,
+    this.stylistService,
   });
 
   final WardrobeRepository? wardrobeRepository;
@@ -37,6 +40,7 @@ class AppShell extends StatefulWidget {
   final CalendarService? calendarService;
   final ProfileStore? profileStore;
   final OutfitJournal? outfitJournal;
+  final StylistService? stylistService;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -46,6 +50,11 @@ class _AppShellState extends State<AppShell> {
   static const _titles = ['Home', 'Outfits', 'Wardrobe', 'Profile'];
   int _selectedIndex = 0;
   int _outfitGenerationRequest = 0;
+  int _stylistRequest = 0;
+  String _stylistPrompt = '';
+  bool _stylistConsent = false;
+  late final StylistService _stylistService =
+      widget.stylistService ?? configuredStylistService();
   late final WardrobeRepository _wardrobeRepository =
       widget.wardrobeRepository ?? SqliteWardrobeRepository();
   late final ClothingAnalysisService _clothingAnalysisService =
@@ -75,6 +84,13 @@ class _AppShellState extends State<AppShell> {
     _outfitGenerationRequest++;
   });
 
+  void _styleMe(String prompt, bool consent) => setState(() {
+    _selectedIndex = 1;
+    _stylistPrompt = prompt;
+    _stylistConsent = consent;
+    _stylistRequest++;
+  });
+
   void _refreshWardrobe() {
     setState(() => _wardrobeItems = null);
   }
@@ -94,11 +110,17 @@ class _AppShellState extends State<AppShell> {
               weatherState: _weatherState,
               calendarState: _calendarState,
               onGenerateOutfit: _generateOutfit,
+              onStyleMe: _styleMe,
+              stylistAvailable: _stylistService.isAvailable,
             ),
             OutfitsScreen(
               items: items,
               weatherState: _weatherState,
               generationRequest: _outfitGenerationRequest,
+              stylistRequest: _stylistRequest,
+              stylistPrompt: _stylistPrompt,
+              stylistConsent: _stylistConsent,
+              stylistService: _stylistService,
               journal: widget.outfitJournal,
               onJournalChanged: () => setState(() => _journalVersion++),
             ),

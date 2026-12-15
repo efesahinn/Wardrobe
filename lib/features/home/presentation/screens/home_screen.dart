@@ -7,17 +7,58 @@ import '../../../calendar/presentation/widgets/today_schedule_card.dart';
 import '../../../weather/domain/weather_state.dart';
 import '../../../weather/presentation/widgets/weather_card.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.weatherState,
     required this.calendarState,
     required this.onGenerateOutfit,
+    required this.onStyleMe,
+    required this.stylistAvailable,
   });
 
   final WeatherState weatherState;
   final CalendarState calendarState;
   final VoidCallback onGenerateOutfit;
+  final void Function(String prompt, bool consent) onStyleMe;
+  final bool stylistAvailable;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String _prompt = '';
+
+  Future<void> _styleMe() async {
+    final prompt = _prompt.trim();
+    if (prompt.isEmpty) return;
+    var consent = false;
+    if (widget.stylistAvailable) {
+      consent =
+          await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Share with AI Stylist?'),
+              content: const Text(
+                'Your request, clothing item IDs and metadata, and current weather will be sent to the AI service. Clothing photos and calendar events are never sent.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: const Text('Use rule-based outfits'),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Continue'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+    }
+    if (mounted) widget.onStyleMe(prompt, consent);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +103,8 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              WeatherCard(state: weatherState),
-              TodayScheduleCard(state: calendarState),
+              WeatherCard(state: widget.weatherState),
+              TodayScheduleCard(state: widget.calendarState),
               Card.filled(
                 margin: EdgeInsets.zero,
                 color: appSage,
@@ -94,11 +135,46 @@ class HomeScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton(
-                          onPressed: onGenerateOutfit,
+                          onPressed: widget.onGenerateOutfit,
                           child: const Text(
                             'Generate Outfit',
                             textAlign: TextAlign.center,
                           ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Card.outlined(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 12,
+                    children: [
+                      Text(
+                        'AI Stylist',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      TextField(
+                        minLines: 2,
+                        maxLines: 4,
+                        maxLength: 600,
+                        decoration: const InputDecoration(
+                          hintText: 'Tell us your mood, plans and style...',
+                          border: OutlineInputBorder(),
+                        ),
+                        onChanged: (value) => setState(() => _prompt = value),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: _prompt.trim().isEmpty ? null : _styleMe,
+                          child: const Text('Style Me'),
                         ),
                       ),
                     ],
