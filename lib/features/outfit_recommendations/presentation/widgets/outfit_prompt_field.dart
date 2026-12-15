@@ -1,0 +1,45 @@
+import 'package:flutter/material.dart';
+
+class OutfitPromptField extends StatelessWidget {
+  const OutfitPromptField({super.key, this.controller, this.onChanged});
+
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    minLines: 2,
+    maxLines: 4,
+    maxLength: 600,
+    onChanged: onChanged,
+    decoration: const InputDecoration(
+      labelText: 'Optional AI Stylist request',
+      hintText: 'Tell us your mood, plans and style...',
+      helperText: 'Leave blank for local outfit ideas.',
+      border: OutlineInputBorder(),
+    ),
+  );
+}
+
+Future<bool> requestStylistConsent(BuildContext context) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Share with AI Stylist?'),
+        content: const Text(
+          'Your request, clothing item IDs and metadata, and current weather will be sent to the AI service. Clothing photos and calendar events are never sent.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Use rule-based outfits'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Continue'),
+          ),
+        ],
+      ),
+    ) ??
+    false;
