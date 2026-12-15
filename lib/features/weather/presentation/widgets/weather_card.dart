@@ -1,67 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/weather.dart';
+import '../../domain/weather_state.dart';
 
-class WeatherCard extends StatefulWidget {
-  const WeatherCard({super.key, required this.service});
+class WeatherCard extends StatelessWidget {
+  const WeatherCard({super.key, required this.state});
 
-  final WeatherService service;
-
-  @override
-  State<WeatherCard> createState() => _WeatherCardState();
-}
-
-class _WeatherCardState extends State<WeatherCard> {
-  WeatherCity _city = WeatherCity.izmir;
-  CurrentWeather? _weather;
-  bool _loading = true;
-  String? _error;
-  int _requestId = 0;
+  final WeatherState state;
 
   @override
-  void initState() {
-    super.initState();
-    _refresh();
-  }
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: state,
+    builder: (context, _) => _buildCard(context),
+  );
 
-  Future<void> _refresh() async {
-    final requestId = ++_requestId;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-    try {
-      final weather = await widget.service.fetchCurrent(_city);
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _weather = weather;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted || requestId != _requestId) return;
-      setState(() {
-        _error = 'Weather unavailable. Please try again.';
-        _loading = false;
-      });
-    }
-  }
-
-  Future<void> _selectCity() async {
-    final city = await showDialog<WeatherCity>(
-      context: context,
-      builder: (context) => _CityDialog(service: widget.service),
-    );
-    if (city == null || !mounted) return;
-    setState(() {
-      _city = city;
-      _weather = null;
-    });
-    await _refresh();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final weather = _weather;
+  Widget _buildCard(BuildContext context) {
+    final weather = state.current;
     return Card.outlined(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -76,25 +30,32 @@ class _WeatherCardState extends State<WeatherCard> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Weather · ${_city.name}',
+                    'Weather · ${state.city.name}',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
                 IconButton(
                   tooltip: 'Choose city',
-                  onPressed: _selectCity,
+                  onPressed: () async {
+                    final city = await showDialog<WeatherCity>(
+                      context: context,
+                      builder: (context) => _CityDialog(service: state.service),
+                    );
+                    if (city != null) await state.selectCity(city);
+                  },
                   icon: const Icon(Icons.location_city_outlined),
                 ),
                 IconButton(
                   tooltip: 'Refresh weather',
-                  onPressed: _loading ? null : _refresh,
+                  onPressed: state.loading ? null : state.refresh,
                   icon: const Icon(Icons.refresh),
                 ),
               ],
             ),
-            if (_loading)
+            if (state.loading)
               const LinearProgressIndicator(semanticsLabel: 'Loading weather'),
-            if (_error != null) Text(_error!),
+            if (state.error)
+              const Text('Weather unavailable. Please try again.'),
             if (weather != null)
               Text(
                 '${weather.temperatureC.toStringAsFixed(1)}°C · Feels like ${weather.apparentTemperatureC.toStringAsFixed(1)}°C · '

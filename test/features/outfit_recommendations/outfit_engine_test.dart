@@ -1,0 +1,123 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engine.dart';
+import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
+import 'package:wardrobe_plus/features/weather/domain/weather.dart';
+
+ClothingItem item(
+  String id,
+  ClothingCategory category, {
+  String color = 'Black',
+  ClothingSeason season = ClothingSeason.winter,
+  String? style,
+}) => ClothingItem(
+  id: id,
+  name: id,
+  category: category,
+  color: color,
+  season: season,
+  style: style,
+);
+
+void main() {
+  const engine = OutfitEngine();
+  const cold = CurrentWeather(
+    city: WeatherCity.izmir,
+    temperatureC: 8,
+    apparentTemperatureC: 5,
+    precipitationMm: 1,
+    weatherCode: 61,
+  );
+
+  test('requires a complete outfit and uses only wardrobe items', () {
+    expect(
+      engine.recommend(
+        wardrobe: [item('top', ClothingCategory.tops)],
+        occasion: OutfitOccasion.casual,
+        season: ClothingSeason.winter,
+      ),
+      isEmpty,
+    );
+    final wardrobe = [
+      item('dress', ClothingCategory.dresses),
+      item('shoe', ClothingCategory.shoes),
+    ];
+    final results = engine.recommend(
+      wardrobe: wardrobe,
+      occasion: OutfitOccasion.formal,
+      season: ClothingSeason.winter,
+    );
+    expect(results, hasLength(1));
+    expect(results.single.items.map((piece) => piece.id), ['dress', 'shoe']);
+    expect(results.single.weatherConsidered, isFalse);
+  });
+
+  test('ranks distinct outfits by style, season, color and weather', () {
+    final wardrobe = [
+      item('casual-top', ClothingCategory.tops, style: 'Casual'),
+      item(
+        'formal-top',
+        ClothingCategory.tops,
+        color: 'Red',
+        season: ClothingSeason.summer,
+        style: 'Formal',
+      ),
+      item('bottom', ClothingCategory.bottoms, style: 'Casual'),
+      item('shoe-a', ClothingCategory.shoes, style: 'Casual'),
+      item('shoe-b', ClothingCategory.shoes, color: 'Blue'),
+      item('coat', ClothingCategory.outerwear, style: 'Casual'),
+    ];
+    final results = engine.recommend(
+      wardrobe: wardrobe,
+      occasion: OutfitOccasion.casual,
+      season: ClothingSeason.winter,
+      weather: cold,
+    );
+    expect(results, hasLength(3));
+    expect(
+      results.first.items.map((piece) => piece.id),
+      containsAll(['casual-top', 'bottom', 'shoe-a', 'coat']),
+    );
+    expect(results.every((result) => result.weatherConsidered), isTrue);
+    expect(
+      results
+          .map((result) => result.items.map((item) => item.id).join(','))
+          .toSet(),
+      hasLength(3),
+    );
+    expect(results[0].score, greaterThanOrEqualTo(results[1].score));
+    expect(results[1].score, greaterThanOrEqualTo(results[2].score));
+  });
+
+  test('warm weather omits outerwear and missing weather still recommends', () {
+    final wardrobe = [
+      item('top', ClothingCategory.tops),
+      item('bottom', ClothingCategory.bottoms),
+      item('shoes', ClothingCategory.shoes),
+      item('coat', ClothingCategory.outerwear),
+    ];
+    const warm = CurrentWeather(
+      city: WeatherCity.izmir,
+      temperatureC: 30,
+      apparentTemperatureC: 32,
+      precipitationMm: 0,
+      weatherCode: 0,
+    );
+    final warmResult = engine
+        .recommend(
+          wardrobe: wardrobe,
+          occasion: OutfitOccasion.sport,
+          season: ClothingSeason.summer,
+          weather: warm,
+        )
+        .single;
+    expect(warmResult.items.map((piece) => piece.id), isNot(contains('coat')));
+    final offline = engine
+        .recommend(
+          wardrobe: wardrobe,
+          occasion: OutfitOccasion.business,
+          season: ClothingSeason.summer,
+        )
+        .single;
+    expect(offline.weatherConsidered, isFalse);
+  });
+}
