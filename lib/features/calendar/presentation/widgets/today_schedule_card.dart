@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/calendar_service.dart';
 import '../../domain/calendar_state.dart';
 
@@ -13,6 +14,7 @@ class TodayScheduleCard extends StatelessWidget {
     listenable: state,
     builder: (context, _) => Card.outlined(
       margin: EdgeInsets.zero,
+      color: calendarCardColor,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(

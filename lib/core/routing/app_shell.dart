@@ -11,8 +11,6 @@ import '../../features/wardrobe/data/sqlite_wardrobe_repository.dart';
 import '../../features/wardrobe/domain/clothing_analysis_service.dart';
 import '../../features/wardrobe/domain/clothing_item.dart';
 import '../../features/wardrobe/domain/wardrobe_repository.dart';
-import '../../features/wardrobe/presentation/screens/clothing_detail_screen.dart';
-import '../../features/wardrobe/presentation/screens/clothing_form_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_screen.dart';
 import '../../features/weather/data/open_meteo_weather_service.dart';
 import '../../features/weather/domain/weather.dart';
@@ -38,8 +36,9 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  static const _titles = ['Home', 'Wardrobe', 'Outfits', 'Profile'];
+  static const _titles = ['Home', 'Outfits', 'Wardrobe', 'Profile'];
   int _selectedIndex = 0;
+  int _outfitGenerationRequest = 0;
   late final WardrobeRepository _wardrobeRepository =
       widget.wardrobeRepository ?? SqliteWardrobeRepository();
   late final ClothingAnalysisService _clothingAnalysisService =
@@ -61,45 +60,35 @@ class _AppShellState extends State<AppShell> {
 
   void _selectTab(int index) => setState(() => _selectedIndex = index);
 
+  void _generateOutfit() => setState(() {
+    _selectedIndex = 1;
+    _outfitGenerationRequest++;
+  });
+
   void _refreshWardrobe() {
     setState(() => _wardrobeItems = null);
-  }
-
-  Future<void> _openHomeClothing([ClothingItem? item]) async {
-    final saved = await Navigator.of(context).push(
-      MaterialPageRoute<ClothingItem>(
-        builder: (_) => item == null
-            ? ClothingFormScreen(
-                repository: _wardrobeRepository,
-                analysisService: _clothingAnalysisService,
-              )
-            : ClothingDetailScreen(
-                item: item,
-                repository: _wardrobeRepository,
-                analysisService: _clothingAnalysisService,
-              ),
-      ),
-    );
-    if (mounted && (item != null || saved != null)) _refreshWardrobe();
   }
 
   @override
   Widget build(BuildContext context) {
     final items = _wardrobeItems ??= Future.sync(_wardrobeRepository.getAll);
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_selectedIndex])),
+      appBar: _selectedIndex == 0
+          ? null
+          : AppBar(title: Text(_titles[_selectedIndex])),
       body: SafeArea(
         child: IndexedStack(
           index: _selectedIndex,
           children: [
             HomeScreen(
-              items: items,
-              onAddClothing: _openHomeClothing,
-              onViewAll: () => _selectTab(1),
-              onOpenClothing: _openHomeClothing,
-              onRetry: _refreshWardrobe,
               weatherState: _weatherState,
               calendarState: _calendarState,
+              onGenerateOutfit: _generateOutfit,
+            ),
+            OutfitsScreen(
+              items: items,
+              weatherState: _weatherState,
+              generationRequest: _outfitGenerationRequest,
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,
@@ -109,11 +98,10 @@ class _AppShellState extends State<AppShell> {
               onPhotoRecovered: () {
                 if (_selectedIndex == 0 &&
                     ModalRoute.of(context)?.isCurrent == true) {
-                  _selectTab(1);
+                  _selectTab(2);
                 }
               },
             ),
-            OutfitsScreen(items: items, weatherState: _weatherState),
             const ProfileScreen(),
           ],
         ),
@@ -129,14 +117,14 @@ class _AppShellState extends State<AppShell> {
             label: 'Home',
           ),
           NavigationDestination(
-            icon: Icon(Icons.checkroom_outlined),
-            selectedIcon: Icon(Icons.checkroom),
-            label: 'Wardrobe',
-          ),
-          NavigationDestination(
             icon: Icon(Icons.auto_awesome_outlined),
             selectedIcon: Icon(Icons.auto_awesome),
             label: 'Outfits',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.checkroom_outlined),
+            selectedIcon: Icon(Icons.checkroom),
+            label: 'Wardrobe',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),

@@ -91,6 +91,8 @@ void main() {
     await tester.tap(find.byTooltip('Refresh weather'));
     await tester.pump();
     expect(find.textContaining('24.0°C'), findsOneWidget);
+    expect(find.textContaining('Overcast'), findsOneWidget);
+    expect(find.textContaining('Weather code'), findsNothing);
     expect(find.text('Weather data by Open-Meteo'), findsOneWidget);
     await tester.tap(find.byTooltip('Choose city'));
     await tester.pumpAndSettle();

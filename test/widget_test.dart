@@ -36,7 +36,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('Your wardrobe starts here'), findsOneWidget);
+    expect(find.text('Your day, your style.'), findsOneWidget);
     expect(find.byType(NavigationDestination), findsNWidgets(4));
     expect(
       tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
@@ -48,22 +48,32 @@ void main() {
     );
 
     final destinations = {
-      'Wardrobe': 'Your digital wardrobe',
+      'Wardrobe': 'My Wardrobe',
       'Outfits': 'Outfit inspiration',
       'Profile': 'Your profile',
-      'Home': 'Your wardrobe starts here',
+      'Home': 'Your day, your style.',
     };
     for (final destination in destinations.entries) {
       await selectTab(tester, destination.key);
       expect(find.text(destination.value), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(AppBar),
-          matching: find.text(destination.key),
-        ),
-        findsOneWidget,
-      );
+      if (destination.key == 'Home') {
+        expect(find.byType(AppBar), findsNothing);
+      } else {
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text(destination.key),
+          ),
+          findsOneWidget,
+        );
+      }
     }
+    final labels = tester
+        .widget<NavigationBar>(find.byType(NavigationBar))
+        .destinations
+        .cast<NavigationDestination>()
+        .map((item) => item.label);
+    expect(labels, ['Home', 'Outfits', 'Wardrobe', 'Profile']);
     expect(tester.takeException(), isNull);
   });
 
@@ -93,7 +103,7 @@ void main() {
     expect(state.position.pixels, closeTo(offset, 0.1));
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      2,
+      1,
     );
     expect(tester.takeException(), isNull);
   });
@@ -113,7 +123,7 @@ void main() {
     expect(find.text('Outfit inspiration'), findsOneWidget);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      2,
+      1,
     );
 
     await selectTab(tester, 'Profile');

@@ -68,6 +68,17 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> selectCategory(
+  WidgetTester tester,
+  ClothingCategory category,
+) async {
+  final card = find.byKey(ValueKey(category));
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
+  await tester.tap(find.descendant(of: card, matching: find.byType(InkWell)));
+  await tester.pumpAndSettle();
+}
+
 Future<void> enter(WidgetTester tester, String label, String value) async {
   final field = find.widgetWithText(TextFormField, label);
   if (field.evaluate().isEmpty) {
@@ -122,6 +133,8 @@ void main() {
     expect(find.text('Could not load your wardrobe.'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
     expect(repository.loadAttempts, 1);
+    await tester.ensureVisible(find.text('Retry'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
     expect(repository.loadAttempts, 2);
@@ -207,7 +220,7 @@ void main() {
       );
       await tester.tap(tab('Wardrobe'));
       await tester.pumpAndSettle();
-      await choose(tester, 'Filter by category', 'Tops');
+      await selectCategory(tester, ClothingCategory.tops);
       await tapText(tester, 'White cotton shirt');
       await tapText(tester, 'Edit clothing');
       await enter(tester, 'Name', 'Edited sample shirt');
@@ -220,7 +233,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Edited sample shirt'), findsOneWidget);
       expect(find.text('Indigo jeans'), findsNothing);
-      await choose(tester, 'Filter by category', 'All');
+      await tapText(tester, 'All Items');
       expect(find.text('Indigo jeans'), findsOneWidget);
     },
   );
@@ -229,15 +242,84 @@ void main() {
   ) async {
     final repo = InMemoryWardrobeRepository.seeded();
     await start(tester, repo);
+    await tester.scrollUntilVisible(
+      find.text('White cotton shirt'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('White cotton shirt'), findsOneWidget);
-    await choose(tester, 'Filter by category', 'Bottoms');
+    await selectCategory(tester, ClothingCategory.bottoms);
+    await tester.scrollUntilVisible(
+      find.text('Indigo jeans'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Indigo jeans'), findsOneWidget);
     expect(find.text('White cotton shirt'), findsNothing);
-    await choose(tester, 'Filter by category', 'Dresses');
+    await selectCategory(tester, ClothingCategory.dresses);
     expect(find.text('No matching clothing'), findsOneWidget);
-    await choose(tester, 'Filter by category', 'All');
+    await tapText(tester, 'All Items');
+    await tester.scrollUntilVisible(
+      find.text('White cotton shirt'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('White cotton shirt'), findsOneWidget);
   });
+
+  testWidgets(
+    'Recently Added shows four, categories count and grid uses two columns',
+    (tester) async {
+      final repo = InMemoryWardrobeRepository(
+        initialItems: [
+          for (var index = 1; index <= 5; index++)
+            ClothingItem(
+              id: 'item-$index',
+              name: 'Item $index',
+              category: ClothingCategory.tops,
+              color: 'Blue',
+              season: ClothingSeason.allSeasons,
+            ),
+        ],
+      );
+      await start(tester, repo);
+      expect(find.text('My Wardrobe'), findsOneWidget);
+      expect(find.text('5 items'), findsOneWidget);
+      final tops = find.byKey(const ValueKey(ClothingCategory.tops));
+      expect(
+        find.descendant(of: tops, matching: find.text('5')),
+        findsOneWidget,
+      );
+      SliverGrid grid() => tester.widget<SliverGrid>(find.byType(SliverGrid));
+      expect(
+        (grid().delegate as SliverChildBuilderDelegate).estimatedChildCount,
+        4,
+      );
+      expect(
+        (grid().gridDelegate as SliverGridDelegateWithFixedCrossAxisCount)
+            .crossAxisCount,
+        2,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Item 5'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Item 5'), findsOneWidget);
+      expect(find.text('Item 1'), findsNothing);
+      await tapText(tester, 'All Items');
+      expect(
+        (grid().delegate as SliverChildBuilderDelegate).estimatedChildCount,
+        5,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Item 1'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Item 1'), findsOneWidget);
+    },
+  );
 
   testWidgets('Validate empty and whitespace fields without creating an item', (
     tester,

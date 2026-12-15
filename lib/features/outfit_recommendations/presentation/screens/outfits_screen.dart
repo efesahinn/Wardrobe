@@ -11,10 +11,12 @@ class OutfitsScreen extends StatefulWidget {
     super.key,
     required this.items,
     required this.weatherState,
+    this.generationRequest = 0,
   });
 
   final Future<List<ClothingItem>> items;
   final WeatherState weatherState;
+  final int generationRequest;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -27,9 +29,24 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   bool _error = false;
 
   @override
+  void initState() {
+    super.initState();
+    if (widget.generationRequest > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _generate();
+      });
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant OutfitsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.items != widget.items) _recommendations = null;
+    if (oldWidget.generationRequest != widget.generationRequest) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _generate();
+      });
+    }
   }
 
   ClothingSeason get _currentSeason {
