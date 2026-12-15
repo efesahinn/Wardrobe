@@ -4,6 +4,7 @@ import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/outfit_recommendations/data/in_memory_outfit_journal.dart';
 import '../../features/outfit_recommendations/data/sqlite_outfit_journal.dart';
 import '../../features/outfit_recommendations/domain/outfit_journal.dart';
+import '../../features/outfit_recommendations/domain/stylist_service.dart';
 import '../../features/profile/domain/profile_preferences.dart';
 import '../../features/calendar/domain/calendar_service.dart';
 import '../../features/wardrobe/domain/clothing_analysis_service.dart';
@@ -23,6 +24,7 @@ Map<String, WidgetBuilder> buildAppRoutes({
   CalendarService? calendarService,
   ProfileStore? profileStore,
   OutfitJournal? outfitJournal,
+  StylistService? stylistService,
 }) {
   final wardrobe = wardrobeRepository ?? SqliteWardrobeRepository();
   final journal =
@@ -41,6 +43,7 @@ Map<String, WidgetBuilder> buildAppRoutes({
       calendarService: calendarService,
       profileStore: profileStore,
       outfitJournal: journal,
+      stylistService: stylistService,
     ),
     favoritesRoute: (context) =>
         FavoritesScreen(journal: journal, wardrobe: wardrobe),

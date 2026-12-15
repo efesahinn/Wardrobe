@@ -53,6 +53,78 @@ const metadataSchema = {
   },
   required: ['category', 'subcategory', 'color', 'style', 'season'],
 };
+const stylistSchema = {
+  type: 'object', additionalProperties: false,
+  properties: {outfits: {type: 'array', maxItems: 3, items: {
+    type: 'object', additionalProperties: false,
+    properties: {
+      itemIds: {type: 'array', minItems: 2, maxItems: 5, items: {type: 'string'}},
+      explanation: {type: 'string', minLength: 1, maxLength: 160},
+    }, required: ['itemIds', 'explanation'],
+  }}}, required: ['outfits'],
+};
+
+function hasKeys(value, keys) {
+  return value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+}
+
+function validateStylistRequest(value) {
+  if (!hasKeys(value, ['prompt', 'items', 'weather']) ||
+      typeof value.prompt !== 'string' || value.prompt.trim().length < 1 ||
+      value.prompt.length > 600 || !Array.isArray(value.items) ||
+      value.items.length < 1 || value.items.length > 100) {
+    throw new RequestError(400, 'invalid_stylist_request');
+  }
+  const ids = new Set();
+  for (const item of value.items) {
+    if (!hasKeys(item, ['id', 'category', 'color', 'season', 'subcategory', 'style']) ||
+        typeof item.id !== 'string' || item.id.length < 1 || item.id.length > 80 ||
+        ids.has(item.id) || !CATEGORIES.includes(item.category) ||
+        !SEASONS.includes(item.season) ||
+        ['color', 'subcategory', 'style'].some((key) =>
+          typeof item[key] !== 'string' || item[key].length > 40)) {
+      throw new RequestError(400, 'invalid_stylist_request');
+    }
+    ids.add(item.id);
+  }
+  const weather = value.weather;
+  if (weather !== null && (!hasKeys(weather, ['temperatureC', 'precipitationMm', 'weatherCode']) ||
+      !Number.isFinite(weather.temperatureC) || weather.temperatureC < -90 || weather.temperatureC > 70 ||
+      !Number.isFinite(weather.precipitationMm) || weather.precipitationMm < 0 || weather.precipitationMm > 500 ||
+      !Number.isInteger(weather.weatherCode) || weather.weatherCode < 0 || weather.weatherCode > 99)) {
+    throw new RequestError(400, 'invalid_stylist_request');
+  }
+  return {prompt: value.prompt.trim(), items: value.items, weather};
+}
+
+function validateStylistOutput(value, items) {
+  if (!hasKeys(value, ['outfits']) || !Array.isArray(value.outfits) || value.outfits.length > 3) {
+    throw new Error('invalid_stylist_output');
+  }
+  const owned = new Map(items.map((item) => [item.id, item]));
+  const seen = new Set();
+  return {outfits: value.outfits.map((outfit) => {
+    if (!hasKeys(outfit, ['itemIds', 'explanation']) ||
+        !Array.isArray(outfit.itemIds) || outfit.itemIds.length < 2 || outfit.itemIds.length > 5 ||
+        typeof outfit.explanation !== 'string' || !outfit.explanation.trim() ||
+        outfit.explanation.length > 160) throw new Error('invalid_stylist_output');
+    const ids = outfit.itemIds;
+    if (new Set(ids).size !== ids.length || ids.some((id) => typeof id !== 'string' || !owned.has(id))) {
+      throw new Error('invalid_stylist_output');
+    }
+    const categories = ids.map((id) => owned.get(id).category);
+    const complete = categories.includes('shoes') &&
+      (categories.includes('dresses') ||
+       (categories.includes('tops') && categories.includes('bottoms')));
+    const incompatible = categories.includes('dresses') &&
+      (categories.includes('tops') || categories.includes('bottoms'));
+    const signature = [...ids].sort().join('|');
+    if (!complete || incompatible || seen.has(signature)) throw new Error('invalid_stylist_output');
+    seen.add(signature);
+    return {itemIds: ids, explanation: outfit.explanation.trim()};
+  })};
+}
 
 class RequestError extends Error {
   constructor(status, code) {
@@ -370,13 +442,72 @@ async function analyzeWithGemini(image, env) {
   }
 }
 
+async function styleWithGemini(input, env) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
+  try {
+    let response;
+    try {
+      response = await fetch(GEMINI_URL, {
+        method: 'POST', signal: controller.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': env.GEMINI_API_KEY,
+          'Api-Revision': '2026-05-20',
+        },
+        body: JSON.stringify({
+          model: env.GEMINI_MODEL || DEFAULT_MODEL,
+          store: false,
+          input: [{type: 'text', text:
+            'You are a clothing stylist. Use only the owned item IDs supplied below. ' +
+            'Suggest up to three complete, distinct outfits matching the user request and weather. ' +
+            'A complete outfit needs shoes plus a dress, or shoes plus a top and bottom. ' +
+            'Return short explanations in the user request language. Never invent items.\n' +
+            JSON.stringify(input)}],
+          response_format: {type: 'text', mime_type: 'application/json', schema: stylistSchema},
+        }),
+      });
+    } catch (error) {
+      if (controller.signal.aborted || error?.name === 'AbortError') {
+        throw new AnalysisError(504, 'upstream_timeout', 'gemini_timeout', {timeoutMs: GEMINI_TIMEOUT_MS});
+      }
+      throw new AnalysisError(502, 'upstream_unavailable', 'gemini_transport');
+    }
+    if (!response.ok) {
+      const upstreamStatus = response.status;
+      if (upstreamStatus === 401 || upstreamStatus === 403) {
+        throw new AnalysisError(502, 'upstream_authentication_failed', 'gemini_authentication', {upstreamStatus});
+      }
+      if (upstreamStatus === 429) {
+        throw new AnalysisError(503, 'upstream_quota_exceeded', 'gemini_quota', {upstreamStatus});
+      }
+      throw new AnalysisError(502, 'upstream_request_failed', 'gemini_http', {upstreamStatus});
+    }
+    let output;
+    try {
+      const text = extractOutputText(await response.json());
+      if (text == null) throw new SyntaxError('Missing Gemini output');
+      output = JSON.parse(text);
+    } catch {
+      throw new AnalysisError(502, 'upstream_response_invalid', 'gemini_response_parse');
+    }
+    try {
+      return validateStylistOutput(output, input.items);
+    } catch {
+      throw new AnalysisError(502, 'upstream_metadata_invalid', 'gemini_metadata_validation');
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function handleRequest(request, env) {
   const id = crypto.randomUUID();
   const url = new URL(request.url);
   if (request.method === 'GET' && url.pathname === '/health') {
     return jsonResponse({status: 'ok'});
   }
-  if (request.method !== 'POST' || url.pathname !== '/analyze') {
+  if (request.method !== 'POST' || !['/analyze', '/stylist'].includes(url.pathname)) {
     return jsonResponse({error: 'not_found'}, 404);
   }
   if (!env.GEMINI_API_KEY || !env.DEMO_ACCESS_TOKEN || !env.ANALYSIS_RATE_LIMITER) {
@@ -408,8 +539,13 @@ async function handleRequest(request, env) {
   }
 
   try {
-    const input = validateImageRequest(await readJsonBody(request));
-    const metadata = await analyzeWithGemini(input, env);
+    const stylist = url.pathname === '/stylist';
+    const input = stylist
+      ? validateStylistRequest(await readJsonBody(request))
+      : validateImageRequest(await readJsonBody(request));
+    const metadata = stylist
+      ? await styleWithGemini(input, env)
+      : await analyzeWithGemini(input, env);
     return jsonResponse(metadata);
   } catch (error) {
     if (error instanceof RequestError) {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_constants.dart';
@@ -9,6 +11,7 @@ import '../../../weather/domain/weather_state.dart';
 import '../../../weather/presentation/weather_condition.dart';
 import '../../domain/outfit_engine.dart';
 import '../../domain/outfit_journal.dart';
+import '../../domain/stylist_service.dart';
 import '../../data/in_memory_outfit_journal.dart';
 
 class OutfitsScreen extends StatefulWidget {
@@ -19,6 +22,10 @@ class OutfitsScreen extends StatefulWidget {
     this.generationRequest = 0,
     this.journal,
     this.onJournalChanged,
+    this.stylistRequest = 0,
+    this.stylistPrompt = '',
+    this.stylistConsent = false,
+    this.stylistService,
   });
 
   final Future<List<ClothingItem>> items;
@@ -26,6 +33,10 @@ class OutfitsScreen extends StatefulWidget {
   final int generationRequest;
   final OutfitJournal? journal;
   final VoidCallback? onJournalChanged;
+  final int stylistRequest;
+  final String stylistPrompt;
+  final bool stylistConsent;
+  final StylistService? stylistService;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -37,6 +48,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   bool _loading = false;
   bool _error = false;
   int _generationId = 0;
+  String? _notice;
+  List<String> _aiExplanations = const [];
   late String _weatherSignature;
   late final OutfitJournal _journal = widget.journal ?? InMemoryOutfitJournal();
   final Set<String> _worn = {};
@@ -111,6 +124,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     _weatherSignature = _signature(widget.weatherState);
     widget.weatherState.addListener(_onWeatherChanged);
     if (widget.generationRequest > 0) _scheduleGenerate();
+    if (widget.stylistRequest > 0) _scheduleStylist();
   }
 
   @override
@@ -126,6 +140,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     if (oldWidget.generationRequest != widget.generationRequest) {
       _scheduleGenerate();
     }
+    if (oldWidget.stylistRequest != widget.stylistRequest) {
+      _scheduleStylist();
+    }
   }
 
   @override
@@ -137,6 +154,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   void _scheduleGenerate() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _generate();
+    });
+  }
+
+  void _scheduleStylist() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _generateStylist();
     });
   }
 
@@ -152,6 +175,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     _recommendations = null;
     _loading = false;
     _error = false;
+    _notice = null;
+    _aiExplanations = const [];
   }
 
   ClothingSeason get _currentSeason {
@@ -168,6 +193,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     setState(() {
       _loading = true;
       _error = false;
+      _notice = null;
+      _aiExplanations = const [];
     });
     try {
       final wardrobe = await itemsFuture;
@@ -194,6 +221,136 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         _error = true;
       });
     }
+  }
+
+  List<OutfitRecommendation> _validatedStylistOutfits(
+    List<StylistOutfit> suggestions,
+    List<ClothingItem> wardrobe,
+  ) {
+    if (suggestions.length > 3) {
+      throw const FormatException('Invalid AI outfits.');
+    }
+    final owned = {for (final item in wardrobe) item.id: item};
+    final seen = <String>{};
+    return List.unmodifiable(
+      suggestions.map((suggestion) {
+        final ids = suggestion.items.map((item) => item.id).toList();
+        if (ids.length < 2 ||
+            ids.length > 5 ||
+            ids.toSet().length != ids.length ||
+            suggestion.explanation.trim().isEmpty ||
+            suggestion.explanation.length > 160 ||
+            ids.any((id) => !owned.containsKey(id))) {
+          throw const FormatException('Invalid AI outfits.');
+        }
+        final pieces = ids.map((id) => owned[id]!).toList();
+        final categories = pieces.map((item) => item.category).toSet();
+        final complete =
+            categories.contains(ClothingCategory.shoes) &&
+            (categories.contains(ClothingCategory.dresses) ||
+                (categories.contains(ClothingCategory.tops) &&
+                    categories.contains(ClothingCategory.bottoms)));
+        final incompatible =
+            categories.contains(ClothingCategory.dresses) &&
+            (categories.contains(ClothingCategory.tops) ||
+                categories.contains(ClothingCategory.bottoms));
+        if (!complete || incompatible || !seen.add((ids..sort()).join('|'))) {
+          throw const FormatException('Invalid AI outfits.');
+        }
+        return OutfitRecommendation(
+          List.unmodifiable(pieces),
+          0,
+          widget.weatherState.current != null,
+        );
+      }),
+    );
+  }
+
+  Future<void> _generateStylist() async {
+    final generation = ++_generationId;
+    final itemsFuture = widget.items;
+    setState(() {
+      _loading = true;
+      _error = false;
+      _notice = null;
+      _aiExplanations = const [];
+    });
+    try {
+      final wardrobe = await itemsFuture;
+      if (!mounted ||
+          generation != _generationId ||
+          itemsFuture != widget.items) {
+        return;
+      }
+      final service = widget.stylistService;
+      if (!widget.stylistConsent || service == null || !service.isAvailable) {
+        _showRuleFallback(
+          wardrobe,
+          widget.stylistConsent
+              ? 'AI Stylist is unavailable. Showing rule-based outfits.'
+              : 'AI upload was declined. Showing rule-based outfits.',
+        );
+        return;
+      }
+      try {
+        final suggestions = await service
+            .recommend(
+              prompt: widget.stylistPrompt,
+              wardrobe: wardrobe,
+              weather: widget.weatherState.current,
+            )
+            .timeout(const Duration(seconds: 20));
+        if (!mounted ||
+            generation != _generationId ||
+            itemsFuture != widget.items) {
+          return;
+        }
+        final results = _validatedStylistOutfits(suggestions, wardrobe);
+        if (results.isEmpty) throw const FormatException('No AI outfits.');
+        setState(() {
+          _recommendations = results;
+          _aiExplanations = List.unmodifiable(
+            suggestions.map((item) => item.explanation.trim()),
+          );
+          _loading = false;
+          _notice = 'AI Stylist suggestions';
+        });
+      } on TimeoutException {
+        if (mounted && generation == _generationId) {
+          _showRuleFallback(
+            wardrobe,
+            'AI Stylist timed out. Showing rule-based outfits.',
+          );
+        }
+      } catch (_) {
+        if (mounted && generation == _generationId) {
+          _showRuleFallback(
+            wardrobe,
+            'AI Stylist could not provide valid outfits. Showing rule-based outfits.',
+          );
+        }
+      }
+    } catch (_) {
+      if (!mounted || generation != _generationId) return;
+      setState(() {
+        _loading = false;
+        _error = true;
+      });
+    }
+  }
+
+  void _showRuleFallback(List<ClothingItem> wardrobe, String message) {
+    setState(() {
+      _recommendations = const OutfitEngine().recommend(
+        wardrobe: wardrobe,
+        occasion: _occasion,
+        season: _currentSeason,
+        weather: widget.weatherState.current,
+      );
+      _aiExplanations = const [];
+      _notice = message;
+      _loading = false;
+    });
   }
 
   Future<void> _showSwap(int outfitIndex, ClothingItem selected) async {
@@ -265,6 +422,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                       final updated = [..._recommendations!];
                       updated[outfitIndex] = alternative.outfit;
                       _recommendations = updated;
+                      if (_aiExplanations.isNotEmpty) {
+                        final explanations = [..._aiExplanations];
+                        explanations[outfitIndex] = '';
+                        _aiExplanations = explanations;
+                      }
                     });
                   },
                 ),
@@ -345,6 +507,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               const LinearProgressIndicator(
                 semanticsLabel: 'Generating outfits',
               ),
+            if (_notice != null) Text(_notice!),
             if (_error)
               const Text('Could not load your wardrobe. Please try again.'),
             if (_recommendations == null && !_loading && !_error)
@@ -391,7 +554,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
-          Text(_explanation(outfit)),
+          Text(
+            _aiExplanations.length > index && _aiExplanations[index].isNotEmpty
+                ? _aiExplanations[index]
+                : _explanation(outfit),
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
