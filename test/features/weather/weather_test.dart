@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:wardrobe_plus/features/weather/data/open_meteo_weather_service.dart';
 import 'package:wardrobe_plus/features/weather/domain/weather.dart';
+import 'package:wardrobe_plus/features/weather/domain/weather_state.dart';
 import 'package:wardrobe_plus/features/weather/presentation/widgets/weather_card.dart';
 
 class _FakeWeatherService implements WeatherService {
@@ -77,9 +78,11 @@ void main() {
     tester,
   ) async {
     final service = _FakeWeatherService()..fail = true;
+    final state = WeatherState(service);
+    addTearDown(state.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: WeatherCard(service: service)),
+        home: Scaffold(body: WeatherCard(state: state)),
       ),
     );
     await tester.pump();

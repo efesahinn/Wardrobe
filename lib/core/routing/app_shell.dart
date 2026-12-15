@@ -13,6 +13,7 @@ import '../../features/wardrobe/presentation/screens/clothing_form_screen.dart';
 import '../../features/wardrobe/presentation/screens/wardrobe_screen.dart';
 import '../../features/weather/data/open_meteo_weather_service.dart';
 import '../../features/weather/domain/weather.dart';
+import '../../features/weather/domain/weather_state.dart';
 
 /// Owns top-level navigation; feature screens supply the tab content.
 class AppShell extends StatefulWidget {
@@ -40,7 +41,14 @@ class _AppShellState extends State<AppShell> {
       widget.clothingAnalysisService ?? configuredClothingAnalysisService();
   late final WeatherService _weatherService =
       widget.weatherService ?? OpenMeteoWeatherService();
+  late final WeatherState _weatherState = WeatherState(_weatherService);
   Future<List<ClothingItem>>? _wardrobeItems;
+
+  @override
+  void dispose() {
+    _weatherState.dispose();
+    super.dispose();
+  }
 
   void _selectTab(int index) => setState(() => _selectedIndex = index);
 
@@ -81,7 +89,7 @@ class _AppShellState extends State<AppShell> {
               onViewAll: () => _selectTab(1),
               onOpenClothing: _openHomeClothing,
               onRetry: _refreshWardrobe,
-              weatherService: _weatherService,
+              weatherState: _weatherState,
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,
@@ -95,7 +103,7 @@ class _AppShellState extends State<AppShell> {
                 }
               },
             ),
-            const OutfitsScreen(),
+            OutfitsScreen(items: items, weatherState: _weatherState),
             const ProfileScreen(),
           ],
         ),
