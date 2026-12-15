@@ -6,6 +6,7 @@ import '../../features/calendar/domain/calendar_state.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import '../../features/outfit_recommendations/domain/outfit_journal.dart';
+import '../../features/outfit_recommendations/domain/outfit_engine.dart';
 import '../../features/outfit_recommendations/domain/stylist_service.dart';
 import '../../features/outfit_recommendations/data/http_stylist_service.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -71,6 +72,7 @@ class _AppShellState extends State<AppShell> {
       widget.profileStore ?? FileProfileStore();
   Future<List<ClothingItem>>? _wardrobeItems;
   int _journalVersion = 0;
+  Set<OutfitOccasion> _profileStyles = const {};
 
   @override
   void dispose() {
@@ -126,6 +128,9 @@ class _AppShellState extends State<AppShell> {
               items: items,
               weatherState: _weatherState,
               generationRequest: _outfitGenerationRequest,
+              calendarState: _calendarState,
+              preferredStyles: _profileStyles,
+              journalVersion: _journalVersion,
               stylistRequest: _stylistRequest,
               stylistPrompt: _stylistPrompt,
               stylistConsent: _stylistConsent,
@@ -154,6 +159,9 @@ class _AppShellState extends State<AppShell> {
               journalVersion: _journalVersion,
               onReuseOutfit: _reuseOutfit,
               onJournalChanged: () => setState(() => _journalVersion++),
+              onPreferencesChanged: (preferences) => setState(() {
+                _profileStyles = preferences.styles;
+              }),
             ),
           ],
         ),

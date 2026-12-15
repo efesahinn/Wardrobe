@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../outfit_recommendations/domain/outfit_engine.dart';
 import '../../../outfit_recommendations/domain/outfit_journal.dart';
+import '../../../outfit_recommendations/presentation/widgets/occasion_row.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../domain/profile_preferences.dart';
 import '../widgets/wardrobe_insights_card.dart';
@@ -17,6 +17,7 @@ class ProfileScreen extends StatefulWidget {
     this.journalVersion = 0,
     this.onReuseOutfit,
     this.onJournalChanged,
+    this.onPreferencesChanged,
   });
 
   final ProfileStore store;
@@ -25,6 +26,7 @@ class ProfileScreen extends StatefulWidget {
   final int journalVersion;
   final ValueChanged<OutfitEntry>? onReuseOutfit;
   final VoidCallback? onJournalChanged;
+  final ValueChanged<ProfilePreferences>? onPreferencesChanged;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -61,6 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _preferences = preferences;
           _loading = false;
         });
+        widget.onPreferencesChanged?.call(preferences);
       }
     } catch (_) {
       if (mounted) {
@@ -90,7 +93,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
     try {
       await widget.store.save(value);
-      if (mounted) setState(() => _preferences = value);
+      if (mounted) {
+        setState(() => _preferences = value);
+        widget.onPreferencesChanged?.call(value);
+      }
     } catch (_) {
       if (mounted) {
         setState(() => _error = 'Could not save your profile. Try again.');
@@ -219,32 +225,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Style preferences',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final style in OutfitOccasion.values)
-                          FilterChip(
-                            label: Text(style.label),
-                            selected: _preferences.styles.contains(style),
-                            onSelected: _loading || _saving
-                                ? null
-                                : (selected) {
-                                    final styles = {..._preferences.styles};
-                                    if (selected) {
-                                      styles.add(style);
-                                    } else {
-                                      styles.remove(style);
-                                    }
-                                    _save(
-                                      ProfilePreferences(
-                                        displayName: _preferences.displayName,
-                                        styles: Set.unmodifiable(styles),
-                                      ),
-                                    );
-                                  },
-                          ),
-                      ],
+                    OccasionRow(
+                      selected: _preferences.styles,
+                      onSelected: _loading || _saving
+                          ? null
+                          : (style) {
+                              final styles = {..._preferences.styles};
+                              if (!styles.add(style)) styles.remove(style);
+                              _save(
+                                ProfilePreferences(
+                                  displayName: _preferences.displayName,
+                                  styles: Set.unmodifiable(styles),
+                                ),
+                              );
+                            },
                     ),
                   ],
                 ),

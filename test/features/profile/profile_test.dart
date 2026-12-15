@@ -20,6 +20,57 @@ class _MemoryProfileStore implements ProfileStore {
 }
 
 void main() {
+  testWidgets('saved style preferences reach local outfit ranking', (
+    tester,
+  ) async {
+    final store = _MemoryProfileStore()
+      ..preferences = const ProfilePreferences(
+        styles: {OutfitOccasion.business},
+      );
+    final repository = InMemoryWardrobeRepository(
+      initialItems: const [
+        ClothingItem(
+          id: 'top',
+          name: 'Top',
+          category: ClothingCategory.tops,
+          color: 'Black',
+          season: ClothingSeason.allSeasons,
+        ),
+        ClothingItem(
+          id: 'bottom',
+          name: 'Bottom',
+          category: ClothingCategory.bottoms,
+          color: 'Black',
+          season: ClothingSeason.allSeasons,
+        ),
+        ClothingItem(
+          id: 'shoes',
+          name: 'Shoes',
+          category: ClothingCategory.shoes,
+          color: 'Black',
+          season: ClothingSeason.allSeasons,
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      WardrobeApp(wardrobeRepository: repository, profileStore: store),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Outfits'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('saved style preferences for Casual'),
+      findsOneWidget,
+    );
+  });
+
   test('file preferences survive a fresh store instance', () async {
     final directory = await Directory.systemTemp.createTemp(
       'wardrobe-profile-',
@@ -89,7 +140,7 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(store.preferences.displayName, 'Efe');
-      await tester.tap(find.widgetWithText(FilterChip, 'Business'));
+      await tester.tap(find.text('Business'));
       await tester.pumpAndSettle();
       expect(store.preferences.styles, {OutfitOccasion.business});
       await tester.tap(find.widgetWithText(OutlinedButton, 'Favorites'));

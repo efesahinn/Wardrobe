@@ -5,15 +5,18 @@ import 'package:flutter/material.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../calendar/domain/calendar_state.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../../weather/domain/weather_state.dart';
 import '../../../weather/presentation/weather_condition.dart';
 import '../../domain/outfit_engine.dart';
+import '../../domain/calendar_occasion.dart';
 import '../../domain/outfit_journal.dart';
 import '../../domain/stylist_service.dart';
 import '../../data/in_memory_outfit_journal.dart';
 import '../widgets/outfit_prompt_field.dart';
+import '../widgets/occasion_row.dart';
 
 class OutfitsScreen extends StatefulWidget {
   const OutfitsScreen({
@@ -29,6 +32,9 @@ class OutfitsScreen extends StatefulWidget {
     this.stylistService,
     this.reusedOutfit,
     this.reuseRequest = 0,
+    this.calendarState,
+    this.preferredStyles = const {},
+    this.journalVersion = 0,
   });
 
   final Future<List<ClothingItem>> items;
@@ -42,6 +48,9 @@ class OutfitsScreen extends StatefulWidget {
   final StylistService? stylistService;
   final OutfitEntry? reusedOutfit;
   final int reuseRequest;
+  final CalendarState? calendarState;
+  final Set<OutfitOccasion> preferredStyles;
+  final int journalVersion;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -59,6 +68,10 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   late final OutfitJournal _journal = widget.journal ?? InMemoryOutfitJournal();
   final Set<String> _worn = {};
   final Set<String> _pending = {};
+  Set<OutfitOccasion> _preferredStyles = const {};
+  bool _localResults = false;
+  String? _acceptedCalendarReason;
+  bool _calendarSuggestionHandled = false;
   late final TextEditingController _promptController = TextEditingController(
     text: widget.stylistPrompt,
   );
@@ -66,6 +79,40 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   String _wearKey(OutfitRecommendation outfit) =>
       '${DateTime.now().toIso8601String().substring(0, 10)}:${_occasion.name}:'
       '${(outfit.items.map((item) => item.id).toList()..sort()).join('|')}';
+
+  String _entryWearKey(OutfitEntry entry) =>
+      '${entry.createdAt.toLocal().toIso8601String().substring(0, 10)}:'
+      '${entry.occasion.name}:'
+      '${(entry.pieces.map((piece) => piece.id).toList()..sort()).join('|')}';
+
+  Future<void> _refreshWorn() async {
+    try {
+      final history = await _journal.history();
+      if (!mounted) return;
+      final today = DateTime.now().toIso8601String().substring(0, 10);
+      setState(() {
+        _worn
+          ..clear()
+          ..addAll(
+            history
+                .where((entry) => _entryWearKey(entry).startsWith('$today:'))
+                .map(_entryWearKey),
+          );
+      });
+    } catch (_) {
+      // The action still uses the repository's duplicate protection.
+    }
+  }
+
+  OccasionSuggestion? get _calendarSuggestion {
+    final calendar = widget.calendarState;
+    if (calendar == null || !calendar.connected) return null;
+    return suggestOccasion(calendar.events, DateTime.now());
+  }
+
+  void _onCalendarChanged() {
+    if (mounted) setState(() {});
+  }
 
   Future<void> _saveFavorite(OutfitRecommendation outfit) async {
     try {
@@ -131,6 +178,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     super.initState();
     _weatherSignature = _signature(widget.weatherState);
     widget.weatherState.addListener(_onWeatherChanged);
+    widget.calendarState?.addListener(_onCalendarChanged);
+    _refreshWorn();
     if (widget.generationRequest > 0) _scheduleGenerate();
     if (widget.stylistRequest > 0) _scheduleStylist();
     if (widget.reuseRequest > 0 && widget.reusedOutfit != null) {
@@ -147,6 +196,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       _weatherSignature = _signature(widget.weatherState);
       _invalidate();
     }
+    if (oldWidget.calendarState != widget.calendarState) {
+      oldWidget.calendarState?.removeListener(_onCalendarChanged);
+      widget.calendarState?.addListener(_onCalendarChanged);
+    }
+    if (oldWidget.journalVersion != widget.journalVersion) _refreshWorn();
     if (oldWidget.items != widget.items) _invalidate();
     if (oldWidget.generationRequest != widget.generationRequest) {
       _promptController.clear();
@@ -165,6 +219,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   @override
   void dispose() {
     widget.weatherState.removeListener(_onWeatherChanged);
+    widget.calendarState?.removeListener(_onCalendarChanged);
     _promptController.dispose();
     super.dispose();
   }
@@ -207,6 +262,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         return;
       }
       final pieces = entry.pieces.map((piece) => owned[piece.id]!).toList();
+      if (!isCompleteOutfit(pieces)) {
+        setState(
+          () => _notice = 'Saved outfit is incomplete and cannot be reused.',
+        );
+        return;
+      }
       _promptController.clear();
       setState(() {
         _occasion = entry.occasion;
@@ -214,6 +275,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           OutfitRecommendation(pieces, 0, widget.weatherState.current != null),
         ];
         _aiExplanations = const [];
+        _localResults = false;
         _notice = 'Saved outfit ready to edit or wear.';
         _loading = false;
         _error = false;
@@ -258,6 +320,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     _error = false;
     _notice = null;
     _aiExplanations = const [];
+    _localResults = false;
   }
 
   ClothingSeason get _currentSeason {
@@ -279,6 +342,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     });
     try {
       final wardrobe = await itemsFuture;
+      final styles = widget.preferredStyles;
       if (!mounted ||
           generation != _generationId ||
           itemsFuture != widget.items) {
@@ -289,8 +353,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         occasion: _occasion,
         season: _currentSeason,
         weather: widget.weatherState.current,
+        preferredStyles: styles,
       );
       setState(() {
+        _preferredStyles = styles;
+        _localResults = true;
         _recommendations = result;
         _loading = false;
       });
@@ -358,12 +425,14 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     });
     try {
       final wardrobe = await itemsFuture;
+      final styles = widget.preferredStyles;
       if (!mounted ||
           generation != _generationId ||
           itemsFuture != widget.items) {
         return;
       }
       final service = widget.stylistService;
+      _preferredStyles = styles;
       if (!consent || service == null || !service.isAvailable) {
         _showRuleFallback(
           wardrobe,
@@ -394,6 +463,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             suggestions.map((item) => item.explanation.trim()),
           );
           _loading = false;
+          _localResults = false;
           _notice = 'AI Stylist suggestions';
         });
       } on TimeoutException {
@@ -427,7 +497,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         occasion: _occasion,
         season: _currentSeason,
         weather: widget.weatherState.current,
+        preferredStyles: _preferredStyles,
       );
+      _localResults = true;
       _aiExplanations = const [];
       _notice = message;
       _loading = false;
@@ -447,6 +519,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       occasion: _occasion,
       season: _currentSeason,
       weather: widget.weatherState.current,
+      preferredStyles: _preferredStyles,
     );
     if (!mounted) return;
     await showModalBottomSheet<void>(
@@ -599,25 +672,46 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        for (final occasion in OutfitOccasion.values)
-                          ChoiceChip(
-                            label: Text(occasion.label),
-                            selected: _occasion == occasion,
-                            onSelected: (_) => setState(() {
-                              _occasion = occasion;
-                              _invalidate();
-                            }),
-                          ),
-                      ],
+                    OccasionRow(
+                      selected: {_occasion},
+                      onSelected: (occasion) => setState(() {
+                        _occasion = occasion;
+                        _calendarSuggestionHandled = true;
+                        _acceptedCalendarReason = null;
+                        _invalidate();
+                      }),
                     ),
                   ],
                 ),
               ),
             ),
+            if (_calendarSuggestion case final suggestion?
+                when !_calendarSuggestionHandled)
+              Card.filled(
+                margin: EdgeInsets.zero,
+                color: calendarCardColor,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Suggested: ${suggestion.occasion.label}. ${suggestion.reason}',
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() {
+                          _occasion = suggestion.occasion;
+                          _acceptedCalendarReason = suggestion.reason;
+                          _calendarSuggestionHandled = true;
+                          _invalidate();
+                        }),
+                        child: const Text('Use'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             OutfitPromptField(controller: _promptController),
             FilledButton(
               onPressed: _loading ? null : _submit,
@@ -631,6 +725,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 semanticsLabel: 'Generating outfits',
               ),
             if (_notice != null) Text(_notice!),
+            if (_acceptedCalendarReason != null) Text(_acceptedCalendarReason!),
             if (_error)
               const Text('Could not load your wardrobe. Please try again.'),
             if (_recommendations == null && !_loading && !_error)
@@ -638,6 +733,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 'Choose an occasion and generate outfits from your wardrobe.',
               ),
             if (_recommendations case final results?) ...[
+              if (results.isNotEmpty &&
+                  _localResults &&
+                  _preferredStyles.isNotEmpty)
+                Text(
+                  'Ranked with your saved style preferences for ${_occasion.label}.',
+                ),
               if (results.isEmpty)
                 const Text(
                   'Not enough clothing yet. Add a top and bottom or a dress, plus shoes.',

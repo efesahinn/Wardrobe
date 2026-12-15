@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../domain/outfit_journal.dart';
+import '../../domain/outfit_engine.dart';
 
 class SavedOutfitCard extends StatelessWidget {
   const SavedOutfitCard({
@@ -102,7 +103,9 @@ class SavedOutfitDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final complete = entry.pieces.every((piece) => owned.containsKey(piece.id));
+    final complete =
+        entry.pieces.every((piece) => owned.containsKey(piece.id)) &&
+        isCompleteOutfit([for (final piece in entry.pieces) ?owned[piece.id]]);
     return Scaffold(
       appBar: AppBar(title: const Text('Outfit Details')),
       body: SafeArea(
