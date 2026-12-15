@@ -465,3 +465,27 @@ test('stylist rejects invented and incomplete outfits without logging prompts', 
     assert.equal(logs.some((entry) => entry.includes(stylistBody.prompt)), false);
   } finally { globalThis.fetch = originalFetch; console.error = originalError; }
 });
+
+test('stylist rejects owned outfits with invalid category combinations', async () => {
+  const originalFetch = globalThis.fetch;
+  const extra = [
+    {...stylistItems[2], id: 'shoe-2'},
+    {...stylistItems[0], id: 'top-2'},
+    {...stylistItems[0], id: 'dress-1', category: 'dresses'},
+  ];
+  const body = {...stylistBody, items: [...stylistItems, ...extra]};
+  try {
+    for (const itemIds of [
+      ['top-1', 'bottom-1', 'shoe-1', 'shoe-2'],
+      ['top-1', 'top-2', 'bottom-1', 'shoe-1'],
+      ['dress-1', 'top-1', 'shoe-1'],
+    ]) {
+      globalThis.fetch = async () => new Response(JSON.stringify(geminiInteraction({outfits: [{
+        itemIds, explanation: 'Looks good',
+      }]})), {status: 200});
+      const response = await worker.fetch(stylistRequest(body), environment());
+      assert.equal(response.status, 502);
+      assert.deepEqual(await response.json(), {error: 'upstream_metadata_invalid'});
+    }
+  } finally { globalThis.fetch = originalFetch; }
+});

@@ -196,6 +196,11 @@ void main() {
       trousers,
       shoes,
     ]);
+    await journal.logWear(OutfitOccasion.business, [
+      shirt,
+      trousers,
+      shoes,
+    ], 'prior');
     await tester.pumpWidget(
       WardrobeApp(
         wardrobeRepository: InMemoryWardrobeRepository(
@@ -224,7 +229,13 @@ void main() {
     expect(find.text('Saved outfit ready to edit or wear.'), findsOneWidget);
     expect(find.text('Outfit 1'), findsOneWidget);
     expect(find.text('Save Favorite'), findsOneWidget);
-    expect(find.text('I Wore This'), findsOneWidget);
+    expect(find.text('Worn'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Worn'))
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets('deleting a wear record restores the worn action', (

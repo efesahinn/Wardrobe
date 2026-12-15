@@ -161,7 +161,7 @@ void main() {
           if (!editing) {
             await tester.tap(save);
             await tester.pumpAndSettle();
-            expect(find.text('Enter a clothing name.'), findsOneWidget);
+            expect(find.text('Enter a clothing name.'), findsNothing);
             expect(find.text('Enter a color.'), findsOneWidget);
             expect(find.text('Choose a category.'), findsOneWidget);
             expect(find.text('Choose a season.'), findsOneWidget);
@@ -206,7 +206,7 @@ void main() {
         await tester.pumpAndSettle();
         final name = find.widgetWithText(TextFormField, 'Name');
         await reveal(tester, name);
-        await tester.enterText(name, 'Keyboard shirt');
+        if (editing) await tester.enterText(name, 'Keyboard shirt');
         if (!editing) {
           for (final selection in [
             ('Category', 'Tops'),
@@ -246,8 +246,9 @@ void main() {
         expect(tester.getBottomRight(save).dy, lessThanOrEqualTo(400));
         await tester.tap(save);
         await tester.pumpAndSettle();
+        final expectedName = editing ? 'Keyboard shirt' : 'Blue Tops';
         final saved = (await repository.getAll())
-            .where((item) => item.name == 'Keyboard shirt')
+            .where((item) => item.name == expectedName)
             .single;
         expect(saved.color, 'Blue');
         expect((await repository.getAll()).length, editing ? 3 : 4);

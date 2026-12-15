@@ -114,13 +114,12 @@ function validateStylistOutput(value, items) {
       throw new Error('invalid_stylist_output');
     }
     const categories = ids.map((id) => owned.get(id).category);
-    const complete = categories.includes('shoes') &&
-      (categories.includes('dresses') ||
-       (categories.includes('tops') && categories.includes('bottoms')));
-    const incompatible = categories.includes('dresses') &&
-      (categories.includes('tops') || categories.includes('bottoms'));
+    const count = (category) => categories.filter((value) => value === category).length;
+    const complete = count('shoes') === 1 && count('outerwear') <= 1 &&
+      ((count('dresses') === 1 && count('tops') === 0 && count('bottoms') === 0) ||
+       (count('dresses') === 0 && count('tops') === 1 && count('bottoms') === 1));
     const signature = [...ids].sort().join('|');
-    if (!complete || incompatible || seen.has(signature)) throw new Error('invalid_stylist_output');
+    if (!complete || seen.has(signature)) throw new Error('invalid_stylist_output');
     seen.add(signature);
     return {itemIds: ids, explanation: outfit.explanation.trim()};
   })};

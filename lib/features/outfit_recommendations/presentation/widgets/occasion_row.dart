@@ -37,7 +37,7 @@ class OccasionRow extends StatelessWidget {
                 customBorder: const StadiumBorder(),
                 onTap: onSelected == null ? null : () => onSelected!(occasion),
                 child: SizedBox(
-                  height: 40,
+                  height: 48,
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 3),

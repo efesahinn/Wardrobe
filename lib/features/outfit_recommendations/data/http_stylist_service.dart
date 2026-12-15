@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../../wardrobe/domain/clothing_item.dart';
 import '../../weather/domain/weather.dart';
 import '../domain/stylist_service.dart';
+import '../domain/outfit_engine.dart';
 
 const _analysisUrl = String.fromEnvironment('WARDROBE_ANALYSIS_URL');
 const _stylistUrl = String.fromEnvironment('WARDROBE_STYLIST_URL');
@@ -146,18 +147,8 @@ class HttpStylistService implements StylistService {
           throw const FormatException('Invalid AI Stylist outfit.');
         }
         final pieces = ids.cast<String>().map((id) => owned[id]!).toList();
-        final categories = pieces.map((item) => item.category).toSet();
-        final complete =
-            categories.contains(ClothingCategory.shoes) &&
-            (categories.contains(ClothingCategory.dresses) ||
-                (categories.contains(ClothingCategory.tops) &&
-                    categories.contains(ClothingCategory.bottoms)));
-        final incompatible =
-            categories.contains(ClothingCategory.dresses) &&
-            (categories.contains(ClothingCategory.tops) ||
-                categories.contains(ClothingCategory.bottoms));
         final signature = (ids.cast<String>().toList()..sort()).join('|');
-        if (!complete || incompatible || !seen.add(signature)) {
+        if (!isCompleteOutfit(pieces) || !seen.add(signature)) {
           throw const FormatException('Invalid AI Stylist outfit.');
         }
         return StylistOutfit(List.unmodifiable(pieces), explanation);
