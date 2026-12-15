@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wardrobe_plus/app.dart';
 import 'package:wardrobe_plus/features/home/presentation/screens/home_screen.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/data/in_memory_outfit_journal.dart';
+import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
 
 Finder tab(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
@@ -118,10 +120,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Secondary placeholders return to their originating tab', (
+  testWidgets('Favorites and history return to their originating tab', (
     tester,
   ) async {
-    await tester.pumpWidget(const WardrobeApp());
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(),
+        outfitJournal: InMemoryOutfitJournal(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await selectTab(tester, 'Outfits');

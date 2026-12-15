@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wardrobe_plus/app.dart';
+import 'package:wardrobe_plus/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/data/in_memory_outfit_journal.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
 import 'package:wardrobe_plus/features/weather/domain/weather.dart';
@@ -43,6 +45,60 @@ Future<void> selectTab(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets('wear and favorite save the final swapped outfit once', (
+    tester,
+  ) async {
+    final journal = InMemoryOutfitJournal();
+    final wardrobe = InMemoryWardrobeRepository(
+      initialItems: [
+        item('Top A', ClothingCategory.tops),
+        item('Top B', ClothingCategory.tops),
+        item('Bottom', ClothingCategory.bottoms),
+        item('Shoes', ClothingCategory.shoes),
+      ],
+    );
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: wardrobe,
+        outfitJournal: journal,
+        weatherService: FakeWeather(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await selectTab(tester, 'Outfits');
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    final original = find.byKey(const ValueKey('outfit-1-Top A'));
+    await tester.ensureVisible(original);
+    await tester.tap(
+      find.descendant(of: original, matching: find.byType(InkWell)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Top B'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('I Wore This').first);
+    await tester.tap(find.text('I Wore This').first);
+    await tester.pumpAndSettle();
+    expect((await journal.history()).single.pieces.map((piece) => piece.id), [
+      'Top B',
+      'Bottom',
+      'Shoes',
+    ]);
+    expect(find.text('Worn'), findsWidgets);
+    await tester.ensureVisible(find.text('Save Favorite').first);
+    await tester.tap(find.text('Save Favorite').first);
+    await tester.pumpAndSettle();
+    expect((await journal.favorites()).single.pieces.first.id, 'Top B');
+    await wardrobe.delete('Top B');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FavoritesScreen(journal: journal, wardrobe: wardrobe),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Top B (removed)'), findsOneWidget);
+  });
+
   testWidgets('Home city and current weather are shared with Outfits', (
     tester,
   ) async {
@@ -141,7 +197,10 @@ void main() {
         find.descendant(of: top, matching: find.byIcon(Icons.swap_horiz)),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel(RegExp('Swap Casual shirt')), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Swap Casual shirt')),
+        findsOneWidget,
+      );
       await tester.ensureVisible(top);
       await tester.tap(
         find.descendant(of: top, matching: find.byType(InkWell)),

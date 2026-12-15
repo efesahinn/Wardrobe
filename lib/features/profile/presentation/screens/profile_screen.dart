@@ -3,14 +3,23 @@ import 'package:flutter/material.dart';
 import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../outfit_recommendations/domain/outfit_engine.dart';
+import '../../../outfit_recommendations/domain/outfit_journal.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../domain/profile_preferences.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key, required this.store, required this.items});
+  const ProfileScreen({
+    super.key,
+    required this.store,
+    required this.items,
+    this.journal,
+    this.journalVersion = 0,
+  });
 
   final ProfileStore store;
   final Future<List<ClothingItem>> items;
+  final OutfitJournal? journal;
+  final int journalVersion;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -21,11 +30,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _loading = true;
   bool _saving = false;
   String? _error;
+  Future<List<OutfitEntry>>? _history;
 
   @override
   void initState() {
     super.initState();
+    _history = widget.journal?.history();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.journalVersion != widget.journalVersion ||
+        oldWidget.journal != widget.journal) {
+      _history = widget.journal?.history();
+    }
   }
 
   Future<void> _load() async {
@@ -215,13 +235,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
-            if (_saving)
-              const LinearProgressIndicator(semanticsLabel: 'Saving profile'),
-            if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -240,6 +253,63 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ],
             ),
+            if (_history != null)
+              Card.outlined(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Clothing usage',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      FutureBuilder<List<OutfitEntry>>(
+                        future: _history,
+                        builder: (context, history) =>
+                            FutureBuilder<List<ClothingItem>>(
+                              future: widget.items,
+                              builder: (context, wardrobe) {
+                                if (history.hasError || wardrobe.hasError) {
+                                  return const Text('Usage unavailable.');
+                                }
+                                if (!history.hasData || !wardrobe.hasData) {
+                                  return const Text('Loading usage…');
+                                }
+                                final usage = calculateUsage(
+                                  history.data!,
+                                  wardrobe.data!.map((item) => item.id),
+                                  DateTime.now(),
+                                );
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'This week: ${usage.weekTotal} item wears',
+                                    ),
+                                    Text(
+                                      'This month: ${usage.monthTotal} item wears',
+                                    ),
+                                    for (final item in wardrobe.data!)
+                                      Text(
+                                        '${item.name}: ${usage.week[item.id] ?? 0} this week · ${usage.month[item.id] ?? 0} this month',
+                                      ),
+                                  ],
+                                );
+                              },
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            if (_saving)
+              const LinearProgressIndicator(semanticsLabel: 'Saving profile'),
+            if (_error != null)
+              Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
           ],
         ),
       ),

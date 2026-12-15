@@ -8,6 +8,8 @@ import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../../weather/domain/weather_state.dart';
 import '../../../weather/presentation/weather_condition.dart';
 import '../../domain/outfit_engine.dart';
+import '../../domain/outfit_journal.dart';
+import '../../data/in_memory_outfit_journal.dart';
 
 class OutfitsScreen extends StatefulWidget {
   const OutfitsScreen({
@@ -15,11 +17,15 @@ class OutfitsScreen extends StatefulWidget {
     required this.items,
     required this.weatherState,
     this.generationRequest = 0,
+    this.journal,
+    this.onJournalChanged,
   });
 
   final Future<List<ClothingItem>> items;
   final WeatherState weatherState;
   final int generationRequest;
+  final OutfitJournal? journal;
+  final VoidCallback? onJournalChanged;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -32,6 +38,65 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   bool _error = false;
   int _generationId = 0;
   late String _weatherSignature;
+  late final OutfitJournal _journal = widget.journal ?? InMemoryOutfitJournal();
+  final Set<String> _worn = {};
+  final Set<String> _pending = {};
+
+  String _wearKey(OutfitRecommendation outfit) =>
+      '${DateTime.now().toIso8601String().substring(0, 10)}:${_occasion.name}:'
+      '${(outfit.items.map((item) => item.id).toList()..sort()).join('|')}';
+
+  Future<void> _saveFavorite(OutfitRecommendation outfit) async {
+    try {
+      final added = await _journal.saveFavorite(_occasion, outfit.items);
+      if (!mounted) return;
+      widget.onJournalChanged?.call();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            added
+                ? 'Outfit saved to Favorites.'
+                : 'Outfit is already in Favorites.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save favorite.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _logWear(OutfitRecommendation outfit) async {
+    final key = _wearKey(outfit);
+    if (_pending.contains(key) || _worn.contains(key)) return;
+    setState(() => _pending.add(key));
+    try {
+      final added = await _journal.logWear(_occasion, outfit.items, key);
+      if (!mounted) return;
+      setState(() => _worn.add(key));
+      if (added) widget.onJournalChanged?.call();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            added
+                ? 'Outfit added to Wear History.'
+                : 'Outfit already recorded today.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not record outfit.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _pending.remove(key));
+    }
+  }
 
   String _signature(WeatherState state) {
     final reading = state.current;
@@ -327,6 +392,28 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
           Text(_explanation(outfit)),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _saveFavorite(outfit),
+                icon: const Icon(Icons.favorite_border),
+                label: const Text('Save Favorite'),
+              ),
+              FilledButton.icon(
+                onPressed:
+                    _pending.contains(_wearKey(outfit)) ||
+                        _worn.contains(_wearKey(outfit))
+                    ? null
+                    : () => _logWear(outfit),
+                icon: const Icon(Icons.check),
+                label: Text(
+                  _worn.contains(_wearKey(outfit)) ? 'Worn' : 'I Wore This',
+                ),
+              ),
+            ],
+          ),
           LayoutBuilder(
             builder: (context, constraints) {
               final scale = MediaQuery.textScalerOf(context).scale(1);

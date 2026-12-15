@@ -7,6 +7,7 @@ import 'core/theme/app_theme.dart';
 import 'features/wardrobe/domain/clothing_analysis_service.dart';
 import 'features/wardrobe/domain/wardrobe_repository.dart';
 import 'features/profile/domain/profile_preferences.dart';
+import 'features/outfit_recommendations/domain/outfit_journal.dart';
 import 'features/weather/domain/weather.dart';
 
 class WardrobeApp extends StatelessWidget {
@@ -17,6 +18,7 @@ class WardrobeApp extends StatelessWidget {
     this.weatherService,
     this.calendarService,
     this.profileStore,
+    this.outfitJournal,
   });
 
   final WardrobeRepository? wardrobeRepository;
@@ -24,6 +26,7 @@ class WardrobeApp extends StatelessWidget {
   final WeatherService? weatherService;
   final CalendarService? calendarService;
   final ProfileStore? profileStore;
+  final OutfitJournal? outfitJournal;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +41,7 @@ class WardrobeApp extends StatelessWidget {
         weatherService: weatherService,
         calendarService: calendarService,
         profileStore: profileStore,
+        outfitJournal: outfitJournal,
       ),
     );
   }
