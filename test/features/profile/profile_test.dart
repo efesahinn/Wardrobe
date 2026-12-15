@@ -25,9 +25,9 @@ void main() {
       'wardrobe-profile-',
     );
     addTearDown(() async {
-      final parent = Directory.systemTemp.absolute.path;
-      final target = directory.absolute.path;
-      if (!target.startsWith('$parent\\wardrobe-profile-')) {
+      final parent = await directory.parent.resolveSymbolicLinks();
+      final tempRoot = await Directory.systemTemp.resolveSymbolicLinks();
+      if (parent != tempRoot) {
         throw StateError('Unexpected profile test directory.');
       }
       await directory.delete(recursive: true);

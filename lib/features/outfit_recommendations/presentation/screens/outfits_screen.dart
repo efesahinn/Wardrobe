@@ -350,27 +350,39 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                             .colorScheme
                             .surfaceContainerLow,
                         clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onTap: () => _showSwap(index, item),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              SizedBox(
-                                height: 112,
-                                child: ClothingImage(
-                                  reference: item.imageReference,
-                                  label: 'Photo of ${item.name}',
+                        child: Semantics(
+                          label: 'Swap ${item.name}',
+                          button: true,
+                          child: InkWell(
+                            onTap: () => _showSwap(index, item),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                SizedBox(
+                                  height: 112,
+                                  child: ClothingImage(
+                                    reference: item.imageReference,
+                                    label: 'Photo of ${item.name}',
+                                  ),
                                 ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.all(8),
-                                child: Text(
-                                  item.name,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
+                                Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          item.name,
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(Icons.swap_horiz, size: 18),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),

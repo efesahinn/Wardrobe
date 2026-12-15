@@ -103,6 +103,7 @@ void main() {
   testWidgets(
     'quick swap keeps other pieces, handles no alternatives and invalidates on weather',
     (tester) async {
+      final semantics = tester.ensureSemantics();
       final wardrobe = InMemoryWardrobeRepository(
         initialItems: [
           ClothingItem(
@@ -136,6 +137,11 @@ void main() {
       await tester.tap(find.text('Generate Outfits'));
       await tester.pumpAndSettle();
       final top = find.byKey(const ValueKey('outfit-1-t1'));
+      expect(
+        find.descendant(of: top, matching: find.byIcon(Icons.swap_horiz)),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel(RegExp('Swap Casual shirt')), findsOneWidget);
       await tester.ensureVisible(top);
       await tester.tap(
         find.descendant(of: top, matching: find.byType(InkWell)),
@@ -172,6 +178,7 @@ void main() {
       await tester.tap(find.widgetWithText(ChoiceChip, 'Casual'));
       await tester.pumpAndSettle();
       expect(find.text('Outfit 1'), findsNothing);
+      semantics.dispose();
     },
   );
 
