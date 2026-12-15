@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../data/local_image_quality_service.dart';
 import '../../domain/clothing_analysis_service.dart';
@@ -9,6 +10,8 @@ import '../gallery_image_picker.dart';
 import '../widgets/clothing_image.dart';
 import 'clothing_detail_screen.dart';
 import 'clothing_form_screen.dart';
+
+enum _WardrobeView { recent, all, category }
 
 class WardrobeScreen extends StatefulWidget {
   const WardrobeScreen({
@@ -22,6 +25,7 @@ class WardrobeScreen extends StatefulWidget {
     this.checkImageQuality = checkLocalImageQuality,
     this.analysisService = const UnavailableClothingAnalysisService(),
   });
+
   final WardrobeRepository repository;
   final Future<List<ClothingItem>>? items;
   final VoidCallback? onRefresh;
@@ -37,6 +41,7 @@ class WardrobeScreen extends StatefulWidget {
 
 class _WardrobeScreenState extends State<WardrobeScreen> {
   Future<List<ClothingItem>>? _localItems;
+  _WardrobeView _view = _WardrobeView.recent;
   ClothingCategory? _category;
   String? _recoveredPhotoPath;
   bool _photoRecoveryFailed = false;
@@ -96,6 +101,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     _refresh();
   }
 
+  List<ClothingItem> _visibleItems(List<ClothingItem> items) => switch (_view) {
+    _WardrobeView.recent => items.reversed.take(4).toList(),
+    _WardrobeView.all => items,
+    _WardrobeView.category => filterClothingItems(items, _category),
+  };
+
   @override
   Widget build(BuildContext context) => FutureBuilder(
     future:
@@ -108,72 +119,160 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
     AsyncSnapshot<List<ClothingItem>> snapshot,
   ) {
     final items = snapshot.data ?? const <ClothingItem>[];
-    final visible = filterClothingItems(items, _category);
+    final visible = _visibleItems(items);
+    final counts = <ClothingCategory, int>{};
+    for (final item in items) {
+      counts.update(item.category, (count) => count + 1, ifAbsent: () => 1);
+    }
+    final scale = MediaQuery.textScalerOf(context).scale(1);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final scale = MediaQuery.textScalerOf(context).scale(1);
-        final columns = (constraints.maxWidth / (200 * scale.clamp(1, 2)))
-            .floor()
-            .clamp(1, 4);
+        final horizontal =
+            ((constraints.maxWidth - 800) / 2)
+                .clamp(0, double.infinity)
+                .toDouble() +
+            16;
+        final columns = scale >= 2.5 ? 1 : 2;
         return CustomScrollView(
           key: const PageStorageKey('wardrobe-scroll'),
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.fromLTRB(horizontal, 16, horizontal, 12),
               sliver: SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
                   children: [
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        'Your digital wardrobe',
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            'My Wardrobe',
+                            style: Theme.of(context).textTheme.headlineMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: appPrimary,
+                                ),
+                          ),
+                        ),
+                        FilledButton.icon(
+                          onPressed: () => _open(null),
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add clothing'),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Your clothing is stored locally on this device.',
+                    Text(
+                      '${items.length} items',
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (_recoveredPhotoPath case final path?) ...[
-                      const SizedBox(height: 12),
                       const Text(
-                        'A photo from your last session was recovered. '
-                        'You can review it and add it as a new item.',
+                        'A photo from your last session was recovered. You can review it and add it as a new item.',
                       ),
                       OutlinedButton(
                         onPressed: () => _open(null, recoveredPhotoPath: path),
                         child: const Text('Review recovered photo'),
                       ),
                     ],
-                    if (_photoRecoveryFailed) ...[
-                      const SizedBox(height: 12),
+                    if (_photoRecoveryFailed)
                       const Text(
                         'Could not recover the previous photo. Choose it again.',
                       ),
-                    ],
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: () => _open(null),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add clothing'),
+                    Text(
+                      'Categories',
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<ClothingCategory>(
-                      initialValue: _category,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Filter by category',
-                      ),
-                      items: [
-                        const DropdownMenuItem(value: null, child: Text('All')),
-                        for (final category in ClothingCategory.values)
-                          DropdownMenuItem(
-                            value: category,
-                            child: Text(category.label),
-                          ),
+                    LayoutBuilder(
+                      builder: (context, width) {
+                        const gap = 8.0;
+                        final count =
+                            ((width.maxWidth + gap) /
+                                    (130 * scale.clamp(1, 2) + gap))
+                                .floor()
+                                .clamp(1, 3);
+                        final cardWidth =
+                            (width.maxWidth - (count - 1) * gap) / count;
+                        return Wrap(
+                          spacing: gap,
+                          runSpacing: gap,
+                          children: [
+                            for (final category in ClothingCategory.values)
+                              SizedBox(
+                                width: cardWidth,
+                                child: Card.filled(
+                                  key: ValueKey(category),
+                                  margin: EdgeInsets.zero,
+                                  color: _categoryColor(category),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    side:
+                                        _view == _WardrobeView.category &&
+                                            _category == category
+                                        ? const BorderSide(
+                                            color: appPrimary,
+                                            width: 2,
+                                          )
+                                        : BorderSide.none,
+                                  ),
+                                  child: InkWell(
+                                    borderRadius: BorderRadius.circular(16),
+                                    onTap: () => setState(() {
+                                      _view = _WardrobeView.category;
+                                      _category = category;
+                                    }),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(12),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            category.label,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          Text(
+                                            '${counts[category] ?? 0}',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: const Text('Recently Added'),
+                          selected: _view == _WardrobeView.recent,
+                          onSelected: (_) => setState(() {
+                            _view = _WardrobeView.recent;
+                            _category = null;
+                          }),
+                        ),
+                        ChoiceChip(
+                          label: const Text('All Items'),
+                          selected: _view == _WardrobeView.all,
+                          onSelected: (_) => setState(() {
+                            _view = _WardrobeView.all;
+                            _category = null;
+                          }),
+                        ),
                       ],
-                      onChanged: (value) => setState(() => _category = value),
                     ),
                   ],
                 ),
@@ -207,22 +306,24 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       : 'No matching clothing',
                   message: items.isEmpty
                       ? 'Add your first clothing item to get started.'
-                      : 'Choose All or add clothing in this category.',
+                      : 'Choose All Items or another category.',
                 ),
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 24),
                 sliver: SliverGrid(
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: columns,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    mainAxisExtent: 180 + 100 * scale,
+                    mainAxisExtent: scale >= 2.5 ? 390 : 235 + 50 * scale,
                   ),
                   delegate: SliverChildBuilderDelegate((context, index) {
                     final item = visible[index];
                     return Card(
+                      key: ValueKey(item.id),
+                      margin: EdgeInsets.zero,
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
                         onTap: () => _open(item),
@@ -264,4 +365,13 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       },
     );
   }
+
+  Color _categoryColor(ClothingCategory category) => switch (category) {
+    ClothingCategory.tops => const Color(0xFFE8F1EC),
+    ClothingCategory.bottoms => const Color(0xFFEAF0F6),
+    ClothingCategory.dresses => const Color(0xFFF5EAF0),
+    ClothingCategory.outerwear => const Color(0xFFF3EFE4),
+    ClothingCategory.shoes => const Color(0xFFEEEAF5),
+    ClothingCategory.accessories => const Color(0xFFF5EDE6),
+  };
 }

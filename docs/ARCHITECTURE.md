@@ -1,6 +1,6 @@
 # Application architecture
 
-Wardrobe+ is a feature-first Flutter app. Home summarizes the Digital Wardrobe.
+Wardrobe+ is a feature-first Flutter app. Home presents daily context and an outfit action.
 SQLite and the app's photo directory are the local source of truth.
 Optional online clothing analysis uses a Cloudflare Worker and Gemini.
 
@@ -14,7 +14,7 @@ lib/
     routing/                # Route names, route table, and AppShell
     theme/                  # Material 3 theme
     widgets/                # Shared UI such as EmptyState
-  features/home/            # Wardrobe overview and recent items
+  features/home/            # Weather, schedule, and outfit action
   features/wardrobe/
     domain/                 # ClothingItem, metadata rules, and service contracts
     data/                   # SQLite, managed photos, local quality, and HTTP analysis
@@ -26,6 +26,7 @@ worker/
   test/                     # Node tests with mocked Gemini responses
 ```
 
+Weather, calendar, and outfit recommendations have their own feature directories.
 Other feature directories contain placeholder screens or ownership notes. The
 domain layer is pure Dart. Data implements the domain contracts. Presentation
 handles screen state and navigation, and receives repository and analysis
@@ -35,17 +36,17 @@ Material routes.
 ## Navigation
 
 The root route builds `AppShell`, which owns the AppBar, SafeArea, and navigation
-bar. An `IndexedStack` keeps Home, Wardrobe, Outfits, and Profile mounted so tab
+bar. An `IndexedStack` keeps Home, Outfits, Wardrobe, and Profile mounted so tab
 switching preserves filter and scroll position. Home is the default tab. If a
 photo is recovered at startup while Home is active, the shell selects Wardrobe
 so the recovery action is visible.
 
 Favorites opens from Outfits and Wear History opens from Profile. Those routes
 and the clothing detail, add/edit, and review routes use the root Navigator.
-Returning from a route reveals the same shell. Outfits, Profile, Favorites,
-and Wear History are placeholders. Authentication, weather and occasion input,
-outfit recommendations, Smart Quick Swap, favorites storage, and wear logging
-remain planned.
+Returning from a route reveals the same shell. Home's Generate Outfit action
+selects Outfits and requests recommendations. Profile, Favorites, and Wear
+History remain placeholders. Authentication, Smart Quick Swap, favorites
+storage, and wear logging remain planned.
 
 ## Digital Wardrobe and SQLite
 
@@ -53,12 +54,11 @@ remain planned.
 `ClothingAnalysisService` for its lifetime. Tests can inject alternatives,
 including the in-memory repository and a sample analysis provider.
 
-`AppShell` shares one wardrobe read between Home and Wardrobe. The screens get
-a fresh snapshot when the relevant add or detail route closes. Home counts all
-records and uses the last four entries of the repository's insertion order,
-newest first. Wardrobe filters the same list by category and keeps its own filter
-and scroll position. Both screens reuse the clothing detail page and add/edit
-form. The form validates category-based sizes, and the repository validates and
+`AppShell` shares one wardrobe read between Outfits and Wardrobe. The screens get
+a fresh snapshot when the relevant add or detail route closes. Wardrobe shows
+live category counts and defaults to the last four entries in insertion order,
+newest first. Category cards and All Items filter the photo grid. Wardrobe keeps
+its filter and scroll position. The form validates category-based sizes, and the repository validates and
 normalizes metadata before writing. Editing returns the saved record to the
 detail page. Deletion requires confirmation.
 
@@ -110,7 +110,7 @@ flutter test --no-pub
 npm --prefix worker test
 ```
 
-Flutter tests cover navigation, Home counts and refresh, recent item ordering,
+Flutter tests cover navigation, Home's outfit action, Wardrobe counts and recent item ordering,
 CRUD, SQLite reopening and managed photos,
 metadata validation, photo quality, consent, and recovery. Widget tests inject
 photo and analysis callbacks. Worker tests mock Gemini and cover authorization,

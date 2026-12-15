@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../domain/weather.dart';
 import '../../domain/weather_state.dart';
+import '../weather_condition.dart';
 
 class WeatherCard extends StatelessWidget {
   const WeatherCard({super.key, required this.state});
@@ -16,8 +18,12 @@ class WeatherCard extends StatelessWidget {
 
   Widget _buildCard(BuildContext context) {
     final weather = state.current;
+    final condition = weather == null
+        ? null
+        : weatherCondition(weather.weatherCode);
     return Card.outlined(
       margin: EdgeInsets.zero,
+      color: weatherCardColor,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -26,7 +32,7 @@ class WeatherCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.cloud_outlined),
+                Icon(condition?.icon ?? Icons.cloud_outlined),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -57,9 +63,18 @@ class WeatherCard extends StatelessWidget {
             if (state.error)
               const Text('Weather unavailable. Please try again.'),
             if (weather != null)
-              Text(
-                '${weather.temperatureC.toStringAsFixed(1)}°C · Feels like ${weather.apparentTemperatureC.toStringAsFixed(1)}°C · '
-                'Precipitation ${weather.precipitationMm.toStringAsFixed(1)} mm · Weather code ${weather.weatherCode}',
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${weather.temperatureC.toStringAsFixed(1)}°C · ${condition!.label}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  Text(
+                    'Feels like ${weather.apparentTemperatureC.toStringAsFixed(1)}°C · '
+                    'Precipitation ${weather.precipitationMm.toStringAsFixed(1)} mm',
+                  ),
+                ],
               ),
             Text(
               'Weather data by Open-Meteo',
