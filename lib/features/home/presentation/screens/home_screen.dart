@@ -4,6 +4,8 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/empty_state.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
+import '../../../weather/domain/weather.dart';
+import '../../../weather/presentation/widgets/weather_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -13,6 +15,7 @@ class HomeScreen extends StatelessWidget {
     required this.onViewAll,
     required this.onOpenClothing,
     required this.onRetry,
+    required this.weatherService,
   });
 
   final Future<List<ClothingItem>> items;
@@ -20,6 +23,7 @@ class HomeScreen extends StatelessWidget {
   final VoidCallback onViewAll;
   final ValueChanged<ClothingItem> onOpenClothing;
   final VoidCallback onRetry;
+  final WeatherService weatherService;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +67,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              WeatherCard(service: weatherService),
               FutureBuilder(
                 future: items,
                 builder: (context, snapshot) {
