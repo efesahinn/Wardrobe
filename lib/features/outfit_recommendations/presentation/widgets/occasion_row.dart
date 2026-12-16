@@ -24,12 +24,12 @@ class OccasionRow extends StatelessWidget {
             selected: selected.contains(occasion),
             child: Material(
               color: selected.contains(occasion)
-                  ? appSage
+                  ? appSelected
                   : Theme.of(context).colorScheme.surfaceContainerLow,
               shape: StadiumBorder(
                 side: BorderSide(
                   color: selected.contains(occasion)
-                      ? appPrimary
+                      ? appInk
                       : Theme.of(context).colorScheme.outlineVariant,
                 ),
               ),
@@ -50,7 +50,7 @@ class OccasionRow extends StatelessWidget {
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: selected.contains(occasion)
-                                ? appPrimary
+                                ? appInk
                                 : Theme.of(context).colorScheme.onSurface,
                           ),
                         ),

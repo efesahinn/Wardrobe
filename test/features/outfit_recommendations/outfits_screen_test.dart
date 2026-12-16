@@ -48,6 +48,16 @@ class _Calendar implements CalendarService {
   ]);
 }
 
+class _DeniedCalendar implements CalendarService {
+  @override
+  Future<CalendarResult> connect() async =>
+      const CalendarResult(CalendarStatus.denied, []);
+
+  @override
+  Future<CalendarResult> readToday() async =>
+      const CalendarResult(CalendarStatus.denied, []);
+}
+
 ClothingItem item(String id, ClothingCategory category) => ClothingItem(
   id: id,
   name: id,
@@ -64,6 +74,39 @@ Future<void> selectTab(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets('Smart Generate works without calendar access or weather', (
+    tester,
+  ) async {
+    final calendar = CalendarState(_DeniedCalendar());
+    final weather = WeatherState(FakeWeather()..fail = true);
+    addTearDown(calendar.dispose);
+    addTearDown(weather.dispose);
+    await calendar.connect();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OutfitsScreen(
+            items: Future.value([
+              item('Top', ClothingCategory.tops),
+              item('Bottom', ClothingCategory.bottoms),
+              item('Shoes', ClothingCategory.shoes),
+            ]),
+            weatherState: weather,
+            calendarState: calendar,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    expect(find.text('Outfit 1'), findsOneWidget);
+    expect(
+      find.text('Weather was not considered for these recommendations.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('calendar suggests Business; user accepts or overrides it', (
     tester,
   ) async {
@@ -298,11 +341,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Outfit 1'), findsNothing);
+      await tester.ensureVisible(find.text('Business'));
       await tester.tap(find.text('Business'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Generate Outfits'));
       await tester.tap(find.text('Generate Outfits'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('outfit-1-t2')), findsOneWidget);
+      await tester.ensureVisible(find.text('Casual'));
       await tester.tap(find.text('Casual'));
       await tester.pumpAndSettle();
       expect(find.text('Outfit 1'), findsNothing);

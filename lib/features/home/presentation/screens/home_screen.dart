@@ -67,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         appName,
                         style: theme.textTheme.headlineLarge?.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: appPrimary,
+                          color: appInk,
                         ),
                       ),
                     ),
@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
               TodayScheduleCard(state: widget.calendarState),
               Card.filled(
                 margin: EdgeInsets.zero,
-                color: appSage,
+                color: appCard,
                 child: Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(
@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           const Icon(
                             Icons.auto_awesome_outlined,
-                            color: appPrimary,
+                            color: appInk,
                           ),
                           const SizedBox(width: 10),
                           Expanded(

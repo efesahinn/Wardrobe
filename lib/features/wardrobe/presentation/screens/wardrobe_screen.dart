@@ -155,7 +155,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                             style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: appPrimary,
+                                  color: appInk,
                                 ),
                           ),
                         ),
@@ -207,17 +207,21 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                 child: Card.filled(
                                   key: ValueKey(category),
                                   margin: EdgeInsets.zero,
-                                  color: _categoryColor(category),
+                                  color:
+                                      _view == _WardrobeView.category &&
+                                          _category == category
+                                      ? appSelected
+                                      : appCard,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     side:
                                         _view == _WardrobeView.category &&
                                             _category == category
                                         ? const BorderSide(
-                                            color: appPrimary,
+                                            color: appInk,
                                             width: 2,
                                           )
-                                        : BorderSide.none,
+                                        : const BorderSide(color: appBorder),
                                   ),
                                   child: InkWell(
                                     borderRadius: BorderRadius.circular(16),
@@ -365,13 +369,4 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       },
     );
   }
-
-  Color _categoryColor(ClothingCategory category) => switch (category) {
-    ClothingCategory.tops => const Color(0xFFE8F1EC),
-    ClothingCategory.bottoms => const Color(0xFFEAF0F6),
-    ClothingCategory.dresses => const Color(0xFFF5EAF0),
-    ClothingCategory.outerwear => const Color(0xFFF3EFE4),
-    ClothingCategory.shoes => const Color(0xFFEEEAF5),
-    ClothingCategory.accessories => const Color(0xFFF5EDE6),
-  };
 }

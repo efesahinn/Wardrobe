@@ -109,7 +109,7 @@ class _WardrobeInsightsCardState extends State<WardrobeInsightsCard> {
     width: 150,
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: appSage,
+      color: appSelected,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Column(
@@ -118,7 +118,7 @@ class _WardrobeInsightsCardState extends State<WardrobeInsightsCard> {
         Text(
           value,
           style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.bold, color: appPrimary),
+              ?.copyWith(fontWeight: FontWeight.bold, color: appInk),
         ),
         Text(label),
       ],
@@ -156,13 +156,13 @@ class _WardrobeInsightsCardState extends State<WardrobeInsightsCard> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             if (count > 0 && count == highest)
-              const Text('Most worn', style: TextStyle(color: appPrimary)),
+              const Text('Most worn', style: TextStyle(color: appInk)),
             const SizedBox(height: 4),
             LinearProgressIndicator(
               value: highest == 0 ? 0 : count / highest,
               minHeight: 6,
-              color: appPrimary,
-              backgroundColor: appSage,
+              color: appInk,
+              backgroundColor: appSelected,
               borderRadius: BorderRadius.circular(6),
               semanticsLabel: '${item.name}: $count wears',
             ),

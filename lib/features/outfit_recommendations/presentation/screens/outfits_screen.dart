@@ -295,12 +295,13 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     if (mounted && entry != null) await _reuseSaved(entry);
   }
 
-  Future<void> _submit() async {
+  Future<void> _submitStylist() async {
     final prompt = _promptController.text.trim();
     if (prompt.isEmpty) {
-      await _generate();
+      setState(() => _notice = 'Describe your outfit to use AI Stylist.');
       return;
     }
+    setState(_invalidate);
     final consent =
         widget.stylistService?.isAvailable == true &&
         await requestStylistConsent(context);
@@ -340,6 +341,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       _error = false;
       _notice = null;
       _aiExplanations = const [];
+      _recommendations = null;
     });
     try {
       final wardrobe = await itemsFuture;
@@ -413,6 +415,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       _error = false;
       _notice = null;
       _aiExplanations = const [];
+      _recommendations = null;
     });
     try {
       final wardrobe = await itemsFuture;
@@ -609,7 +612,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             Text(
               appName,
               style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.bold, color: appPrimary),
+                  ?.copyWith(fontWeight: FontWeight.bold, color: appInk),
             ),
             Text(
               'Outfits',
@@ -651,6 +654,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 );
               },
             ),
+            Text(
+              'SMART GENERATE',
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(letterSpacing: 1.4, color: appMuted),
+            ),
             Card.outlined(
               margin: EdgeInsets.zero,
               child: Padding(
@@ -659,10 +667,16 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Occasion',
-                      style: Theme.of(context).textTheme.titleMedium,
+                      'An outfit for your day',
+                      style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Uses your wardrobe, occasion, weather and available calendar context.',
+                    ),
+                    const SizedBox(height: 12),
+                    const Text('Occasion'),
+                    const SizedBox(height: 8),
                     OccasionRow(
                       selected: {_occasion},
                       onSelected: (occasion) => setState(() {
@@ -703,12 +717,42 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                   ),
                 ),
               ),
-            OutfitPromptField(controller: _promptController),
-            FilledButton(
-              onPressed: _loading ? null : _submit,
-              child: const Text(
-                'Generate Outfits',
-                textAlign: TextAlign.center,
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: _generate,
+                child: const Text('Generate Outfits'),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'AI STYLIST',
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(letterSpacing: 1.4, color: appMuted),
+            ),
+            Card.outlined(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: [
+                    Text(
+                      'Describe your look',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const Text('Ask for an outfit in your own words.'),
+                    OutfitPromptField(
+                      controller: _promptController,
+                      aiOnly: true,
+                    ),
+                    FilledButton(
+                      onPressed: _submitStylist,
+                      child: const Text('Generate with AI'),
+                    ),
+                  ],
+                ),
               ),
             ),
             if (_loading)
@@ -721,7 +765,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               const Text('Could not load your wardrobe. Please try again.'),
             if (_recommendations == null && !_loading && !_error)
               const Text(
-                'Choose an occasion and generate outfits from your wardrobe.',
+                'Choose a method to generate outfits from your wardrobe.',
               ),
             if (_recommendations case final results?) ...[
               if (results.isNotEmpty &&
