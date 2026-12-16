@@ -207,8 +207,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   children: [
                     CircleAvatar(
                       radius: 32,
-                      backgroundColor: appSage,
-                      foregroundColor: appPrimary,
+                      backgroundColor: appSelected,
+                      foregroundColor: appInk,
                       child: _loading
                           ? const Icon(Icons.person_outline)
                           : Text(

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +69,20 @@ class _Stylist implements StylistService {
     return [
       StylistOutfit(outfitItems ?? wardrobe, 'Rahat ve hava durumuna uygun.'),
     ];
+  }
+}
+
+class _SlowStylist extends _Stylist {
+  final pending = Completer<List<StylistOutfit>>();
+
+  @override
+  Future<List<StylistOutfit>> recommend({
+    required String prompt,
+    required List<ClothingItem> wardrobe,
+    CurrentWeather? weather,
+  }) {
+    calls++;
+    return pending.future;
   }
 }
 
@@ -317,7 +332,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).last, 'Formal tonight');
-    await tester.tap(find.text('Generate Outfits'));
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
     await tester.pumpAndSettle();
     expect(find.text('Share with AI Stylist?'), findsOneWidget);
     expect(stylist.calls, 0);
@@ -325,5 +341,110 @@ void main() {
     await tester.pumpAndSettle();
     expect(stylist.calls, 1);
     expect(stylist.prompt, 'Formal tonight');
+  });
+
+  testWidgets(
+    'Smart Generate ignores a filled AI prompt and never calls stylist',
+    (tester) async {
+      final stylist = _Stylist();
+      await tester.pumpWidget(
+        WardrobeApp(
+          wardrobeRepository: InMemoryWardrobeRepository(
+            initialItems: wardrobe,
+          ),
+          weatherService: _Weather(),
+          stylistService: stylist,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Outfits'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'Formal tonight');
+      await tester.ensureVisible(find.text('Generate Outfits'));
+      await tester.tap(find.text('Generate Outfits'));
+      await tester.pumpAndSettle();
+      expect(stylist.calls, 0);
+      expect(find.text('Outfit 1'), findsOneWidget);
+      expect(find.text('Save Favorite'), findsOneWidget);
+      expect(find.text('I Wore This'), findsOneWidget);
+    },
+  );
+
+  testWidgets('new Smart result is not replaced by a late AI response', (
+    tester,
+  ) async {
+    final stylist = _SlowStylist();
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(initialItems: wardrobe),
+        weatherService: _Weather(),
+        stylistService: stylist,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Outfits'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Formal tonight');
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+    expect(stylist.calls, 1);
+    await tester.ensureVisible(find.text('Generate Outfits'));
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    expect(find.text('Outfit 1'), findsOneWidget);
+    stylist.pending.complete([StylistOutfit(wardrobe, 'Late AI result')]);
+    await tester.pumpAndSettle();
+    expect(find.text('Late AI result'), findsNothing);
+    expect(find.text('AI Stylist suggestions'), findsNothing);
+    expect(find.text('Outfit 1'), findsOneWidget);
+  });
+
+  testWidgets('AI Stylist replaces Smart results in the shared cards', (
+    tester,
+  ) async {
+    final stylist = _Stylist();
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(initialItems: wardrobe),
+        weatherService: _Weather(),
+        stylistService: stylist,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Outfits'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    expect(find.text('Outfit 1'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'A formal look');
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(stylist.calls, 1);
+    expect(find.text('AI Stylist suggestions'), findsOneWidget);
+    expect(find.text('Rahat ve hava durumuna uygun.'), findsOneWidget);
+    expect(find.text('Outfit 1'), findsOneWidget);
+    expect(find.text('Save Favorite'), findsOneWidget);
+    expect(find.text('I Wore This'), findsOneWidget);
   });
 }

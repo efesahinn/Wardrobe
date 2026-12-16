@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 
 class OutfitPromptField extends StatelessWidget {
-  const OutfitPromptField({super.key, this.controller, this.onChanged});
+  const OutfitPromptField({
+    super.key,
+    this.controller,
+    this.onChanged,
+    this.aiOnly = false,
+  });
 
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
+  final bool aiOnly;
 
   @override
   Widget build(BuildContext context) => TextField(
@@ -13,13 +19,14 @@ class OutfitPromptField extends StatelessWidget {
     maxLines: 4,
     maxLength: 600,
     onChanged: onChanged,
-    decoration: const InputDecoration(
-      labelText: 'Optional AI Stylist request',
+    decoration: InputDecoration(
+      labelText: aiOnly
+          ? 'Describe your outfit...'
+          : 'Optional AI Stylist request',
       floatingLabelBehavior: FloatingLabelBehavior.always,
       hintText: "e.g. I'm happy and going to uni.",
       hintMaxLines: 3,
-      helperText: 'Leave blank for local outfit ideas.',
-      border: OutlineInputBorder(),
+      helperText: aiOnly ? null : 'Leave blank for local outfit ideas.',
     ),
   );
 }

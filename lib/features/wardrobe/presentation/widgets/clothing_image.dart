@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
+
 /// Fits the whole photo into its responsive frame without changing its ratio.
 class ClothingImage extends StatelessWidget {
   const ClothingImage({
@@ -36,9 +38,7 @@ class ClothingImage extends StatelessWidget {
       child: ExcludeSemantics(
         child: ColoredBox(
           // Letterboxing keeps portrait, landscape, and square photos intact.
-          color: Theme.of(context).brightness == Brightness.dark
-              ? Colors.grey.shade900
-              : Colors.grey.shade200,
+          color: appBackground,
           child: reference == null
               ? placeholder
               : Image.file(

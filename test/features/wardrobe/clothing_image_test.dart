@@ -160,7 +160,7 @@ void main() {
           final background = tester.widget<ColoredBox>(
             find.descendant(of: frame, matching: find.byType(ColoredBox)),
           );
-          expect(background.color, Colors.grey.shade200);
+          expect(background.color, appBackground);
           expect(tester.takeException(), isNull);
         });
       }
