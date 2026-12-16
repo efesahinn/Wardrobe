@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:wardrobe_plus/core/network/ai_failure.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/http_clothing_analysis_service.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_analysis_service.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
@@ -47,6 +48,7 @@ void main() {
     );
 
     final suggestion = await service.analyze(image.path);
+    expect(await image.readAsBytes(), [0xff, 0xd8, 0xff, 0xd9]);
 
     expect(
       captured.headers[HttpHeaders.authorizationHeader],
@@ -175,6 +177,26 @@ void main() {
 
     await expectLater(service.analyze(image.path), throwsFormatException);
     expect(requests, 0);
+  });
+
+  test('classifies Worker quota errors for manual recovery', () async {
+    final service = HttpClothingAnalysisService(
+      endpoint: Uri.parse('https://worker.example/analyze'),
+      demoAccessToken: 'demo-token',
+      client: MockClient(
+        (_) async => http.Response('{"error":"upstream_quota_exceeded"}', 503),
+      ),
+    );
+    await expectLater(
+      service.analyze(image.path),
+      throwsA(
+        isA<AiHttpException>().having(
+          (error) => error.kind,
+          'kind',
+          AiFailureKind.quota,
+        ),
+      ),
+    );
   });
 
   test(

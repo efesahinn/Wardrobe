@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/network/ai_failure.dart';
 import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../calendar/domain/calendar_state.dart';
@@ -63,6 +66,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   OutfitOccasion _occasion = OutfitOccasion.casual;
   List<OutfitRecommendation>? _recommendations;
   bool _loading = false;
+  bool _stylistRequestPending = false;
   bool _error = false;
   int _generationId = 0;
   String? _notice;
@@ -363,16 +367,22 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   }
 
   Future<void> _submitStylist() async {
+    if (_stylistRequestPending) return;
     final prompt = _promptController.text.trim();
     if (prompt.isEmpty) {
       setState(() => _notice = 'Describe your outfit to use AI Stylist.');
       return;
     }
-    setState(_invalidate);
-    final consent =
-        widget.stylistService?.isAvailable == true &&
-        await requestStylistConsent(context);
-    if (mounted) await _generateStylist(prompt, consent);
+    _stylistRequestPending = true;
+    try {
+      setState(_invalidate);
+      final consent =
+          widget.stylistService?.isAvailable == true &&
+          await requestStylistConsent(context);
+      if (mounted) await _generateStylist(prompt, consent);
+    } finally {
+      _stylistRequestPending = false;
+    }
   }
 
   void _onWeatherChanged() {
@@ -512,7 +522,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               wardrobe: wardrobe,
               weather: widget.weatherState.current,
             )
-            .timeout(const Duration(seconds: 20));
+            .timeout(const Duration(seconds: 27));
         if (!mounted ||
             generation != _generationId ||
             itemsFuture != widget.items) {
@@ -537,11 +547,45 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             'AI Stylist timed out. Showing rule-based outfits.',
           );
         }
+      } on AiHttpException catch (error) {
+        if (mounted && generation == _generationId) {
+          final reason = switch (error.kind) {
+            AiFailureKind.authentication => 'AI Stylist access was denied.',
+            AiFailureKind.quota => 'AI Stylist is rate limited.',
+            AiFailureKind.timeout => 'AI Stylist timed out.',
+            AiFailureKind.network => 'AI Stylist could not connect.',
+            AiFailureKind.invalidResponse || AiFailureKind.invalidMetadata =>
+              'AI Stylist returned invalid outfits.',
+            AiFailureKind.server => 'AI Stylist service is unavailable.',
+          };
+          _showRuleFallback(wardrobe, '$reason Showing rule-based outfits.');
+        }
+      } on SocketException {
+        if (mounted && generation == _generationId) {
+          _showRuleFallback(
+            wardrobe,
+            'AI Stylist could not connect. Showing rule-based outfits.',
+          );
+        }
+      } on http.ClientException {
+        if (mounted && generation == _generationId) {
+          _showRuleFallback(
+            wardrobe,
+            'AI Stylist could not connect. Showing rule-based outfits.',
+          );
+        }
+      } on FormatException {
+        if (mounted && generation == _generationId) {
+          _showRuleFallback(
+            wardrobe,
+            'AI Stylist returned invalid outfits. Showing rule-based outfits.',
+          );
+        }
       } catch (_) {
         if (mounted && generation == _generationId) {
           _showRuleFallback(
             wardrobe,
-            'AI Stylist could not provide valid outfits. Showing rule-based outfits.',
+            'AI Stylist is unavailable. Showing rule-based outfits.',
           );
         }
       }
@@ -555,6 +599,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   }
 
   void _showRuleFallback(List<ClothingItem> wardrobe, String message) {
+    logAiFallback('stylist', 'rule_based');
     setState(() {
       _recommendations = const OutfitEngine().recommend(
         wardrobe: wardrobe,
@@ -690,41 +735,6 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               style: Theme.of(context).textTheme.headlineSmall
                   ?.copyWith(fontWeight: FontWeight.bold),
             ),
-            ListenableBuilder(
-              listenable: widget.weatherState,
-              builder: (context, _) {
-                final state = widget.weatherState;
-                final reading = state.current;
-                return Card.filled(
-                  margin: EdgeInsets.zero,
-                  color: weatherCardColor,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          reading == null
-                              ? Icons.cloud_off_outlined
-                              : weatherCondition(reading.weatherCode).icon,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            reading == null
-                                ? 'Weather unavailable for ${state.city.name}. You can still generate outfits.'
-                                : '${state.city.name}: ${reading.temperatureC.toStringAsFixed(1)}°C · '
-                                      '${weatherCondition(reading.weatherCode).label}',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
             Text(
               'SMART GENERATE',
               style: Theme.of(context).textTheme.labelLarge
@@ -808,7 +818,6 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
             Text(
               'AI STYLIST',
               style: Theme.of(context).textTheme.labelLarge

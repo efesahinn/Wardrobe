@@ -1,5 +1,10 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+
+import '../../../../core/network/ai_failure.dart';
 import '../../data/local_image_quality_service.dart';
 import '../../domain/clothing_analysis_service.dart';
 import '../../domain/clothing_item.dart';
@@ -12,6 +17,8 @@ import '../widgets/clothing_page_layout.dart';
 import 'clothing_metadata_review_screen.dart';
 
 enum _PhotoQualityChoice { retry, useAnyway, cancel }
+
+enum _AnalysisFailureChoice { retry, manual }
 
 class ClothingFormScreen extends StatefulWidget {
   const ClothingFormScreen({
@@ -51,6 +58,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
   bool _saving = false;
   bool _picking = false;
   bool _analyzing = false;
+  bool _analysisTakingLong = false;
 
   @override
   void initState() {
@@ -258,17 +266,77 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
 
     var analysisStatus = ClothingAnalysisStatus.manual;
     if (allowAnalysis) {
-      if (requiresConsent) setState(() => _analyzing = true);
-      try {
-        suggestion = await widget.analysisService.analyze(path);
-        analysisStatus = suggestion == null
-            ? ClothingAnalysisStatus.unavailable
-            : ClothingAnalysisStatus.suggested;
-      } catch (_) {
+      while (mounted) {
+        final stopwatch = Stopwatch()..start();
+        setState(() {
+          _analyzing = true;
+          _analysisTakingLong = false;
+        });
+        final slowNotice = Timer(const Duration(seconds: 8), () {
+          if (mounted && _analyzing) {
+            setState(() => _analysisTakingLong = true);
+          }
+        });
+        AiFailureKind? failure;
+        try {
+          suggestion = await widget.analysisService.analyze(path);
+          analysisStatus = suggestion == null
+              ? ClothingAnalysisStatus.unavailable
+              : ClothingAnalysisStatus.suggested;
+          if (suggestion == null) failure = AiFailureKind.server;
+        } on TimeoutException {
+          failure = AiFailureKind.timeout;
+        } on SocketException {
+          failure = AiFailureKind.network;
+        } on http.ClientException {
+          failure = AiFailureKind.network;
+        } on AiHttpException catch (error) {
+          failure = error.kind;
+        } on FormatException {
+          failure = AiFailureKind.invalidResponse;
+        } catch (_) {
+          failure = AiFailureKind.server;
+        } finally {
+          slowNotice.cancel();
+          if (mounted) {
+            setState(() {
+              _analyzing = false;
+              _analysisTakingLong = false;
+            });
+          }
+        }
+        if (!mounted) return false;
+        if (failure == null) {
+          logAiCompletion('clothing', stopwatch.elapsedMilliseconds);
+          break;
+        }
+        if (!requiresConsent && suggestion == null) {
+          logAiFallback(
+            'clothing',
+            'service_unavailable',
+            elapsedMs: stopwatch.elapsedMilliseconds,
+          );
+          break;
+        }
         analysisStatus = ClothingAnalysisStatus.failed;
-      } finally {
-        if (mounted && requiresConsent) setState(() => _analyzing = false);
+        final choice = await _showAnalysisFailure(failure);
+        if (!mounted) return false;
+        if (choice != _AnalysisFailureChoice.retry) {
+          logAiFallback(
+            'clothing',
+            failure.name,
+            elapsedMs: stopwatch.elapsedMilliseconds,
+          );
+          break;
+        }
+        if (requiresConsent && await _showPhotoUploadConsent() != true) {
+          logAiFallback('clothing', 'consent_declined');
+          analysisStatus = ClothingAnalysisStatus.manual;
+          break;
+        }
       }
+    } else {
+      logAiFallback('clothing', 'consent_declined');
     }
     if (!mounted) return false;
     final confirmed = await Navigator.of(context)
@@ -300,6 +368,36 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
     });
     return true;
   }
+
+  Future<_AnalysisFailureChoice?> _showAnalysisFailure(AiFailureKind kind) =>
+      showDialog<_AnalysisFailureChoice>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('Clothing analysis unavailable'),
+          content: Text(switch (kind) {
+            AiFailureKind.authentication => 'The analysis service denied access. Check its configuration or enter details manually.',
+            AiFailureKind.quota => 'The analysis service is rate limited. Try again later or enter details manually.',
+            AiFailureKind.timeout =>
+              'Analysis timed out. Try again or enter details manually.',
+            AiFailureKind.network => 'Could not connect to the analysis service. Check your connection or enter details manually.',
+            AiFailureKind.invalidResponse || AiFailureKind.invalidMetadata => 'The analysis result was incomplete. Try again or enter details manually.',
+            AiFailureKind.server => 'The analysis service is unavailable. Try again or enter details manually.',
+          }),
+          actions: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, _AnalysisFailureChoice.manual),
+              child: const Text('Enter Details Manually'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.pop(context, _AnalysisFailureChoice.retry),
+              child: const Text('Try Again'),
+            ),
+          ],
+        ),
+      );
 
   Future<bool?> _showPhotoUploadConsent() => showDialog<bool>(
     context: context,
@@ -389,7 +487,7 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final busy = _saving || _picking;
+    final busy = _saving || _picking || _analyzing;
     return PopScope(
       canPop: !busy,
       child: Scaffold(
@@ -407,10 +505,14 @@ class _ClothingFormScreenState extends State<ClothingFormScreen> {
                     children: [
                       Semantics(
                         liveRegion: true,
-                        child: const Text('Analyzing your photo…'),
+                        child: const Text('Analyzing your clothing...'),
                       ),
                       const SizedBox(height: 8),
                       const LinearProgressIndicator(),
+                      if (_analysisTakingLong) ...[
+                        const SizedBox(height: 8),
+                        const Text('This is taking longer than usual.'),
+                      ],
                     ],
                   ),
                 ),

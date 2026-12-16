@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../../../core/network/ai_failure.dart';
 import '../../wardrobe/domain/clothing_item.dart';
 import '../../weather/domain/weather.dart';
 import '../domain/stylist_service.dart';
@@ -43,7 +44,7 @@ class HttpStylistService implements StylistService {
     required this.endpoint,
     required this.demoToken,
     this.client,
-    this.timeout = const Duration(seconds: 20),
+    this.timeout = const Duration(seconds: 25),
   });
 
   final Uri endpoint;
@@ -68,43 +69,91 @@ class HttpStylistService implements StylistService {
       throw const FormatException('Invalid stylist request.');
     }
     final requestClient = client ?? http.Client();
+    final stopwatch = Stopwatch()..start();
     try {
-      final response = await requestClient
-          .post(
-            endpoint,
-            headers: {
-              HttpHeaders.authorizationHeader: 'Bearer $demoToken',
-              HttpHeaders.contentTypeHeader: 'application/json',
-            },
-            body: jsonEncode({
-              'prompt': trimmed,
-              'items': [
-                for (final item in wardrobe)
-                  {
-                    'id': item.id,
-                    'category': item.category.name,
-                    'color': item.color,
-                    'season': item.season.name,
-                    'subcategory': item.subcategory ?? '',
-                    'style': item.style ?? '',
-                  },
-              ],
-              'weather': weather == null
-                  ? null
-                  : {
-                      'temperatureC': weather.temperatureC,
-                      'precipitationMm': weather.precipitationMm,
-                      'weatherCode': weather.weatherCode,
+      final http.Response response;
+      try {
+        response = await requestClient
+            .post(
+              endpoint,
+              headers: {
+                HttpHeaders.authorizationHeader: 'Bearer $demoToken',
+                HttpHeaders.contentTypeHeader: 'application/json',
+              },
+              body: jsonEncode({
+                'prompt': trimmed,
+                'items': [
+                  for (final item in wardrobe)
+                    {
+                      'id': item.id,
+                      'category': item.category.name,
+                      'color': item.color,
+                      'season': item.season.name,
+                      'subcategory': item.subcategory ?? '',
+                      'style': item.style ?? '',
                     },
-            }),
-          )
-          .timeout(timeout);
-      if (response.statusCode != HttpStatus.ok) {
-        throw HttpException(
-          'AI Stylist request failed (${response.statusCode}).',
+                ],
+                'weather': weather == null
+                    ? null
+                    : {
+                        'temperatureC': weather.temperatureC,
+                        'precipitationMm': weather.precipitationMm,
+                        'weatherCode': weather.weatherCode,
+                      },
+              }),
+            )
+            .timeout(timeout);
+      } on TimeoutException {
+        logAiFailure(
+          'stylist',
+          AiFailureKind.timeout,
+          elapsedMs: stopwatch.elapsedMilliseconds,
         );
+        rethrow;
+      } on SocketException {
+        logAiFailure(
+          'stylist',
+          AiFailureKind.network,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
+        rethrow;
+      } on http.ClientException {
+        logAiFailure(
+          'stylist',
+          AiFailureKind.network,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
+        rethrow;
       }
-      return _parse(response.body, wardrobe);
+      if (response.statusCode != HttpStatus.ok) {
+        final failure = AiHttpException.fromResponse(
+          response.statusCode,
+          response.body,
+        );
+        logAiFailure(
+          'stylist',
+          failure.kind,
+          statusCode: failure.statusCode,
+          workerCode: failure.workerCode,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
+        throw failure;
+      }
+      try {
+        final outfits = _parse(response.body, wardrobe);
+        logAiCompletion('stylist', stopwatch.elapsedMilliseconds);
+        return outfits;
+      } on FormatException catch (error) {
+        logAiFailure(
+          'stylist',
+          error.message == 'Invalid AI Stylist outfit.'
+              ? AiFailureKind.invalidMetadata
+              : AiFailureKind.invalidResponse,
+          statusCode: response.statusCode,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
+        rethrow;
+      }
     } finally {
       if (client == null) requestClient.close();
     }

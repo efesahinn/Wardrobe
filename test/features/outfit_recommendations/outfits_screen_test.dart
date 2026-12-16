@@ -317,7 +317,8 @@ void main() {
     await tester.tap(find.text('Ankara').last);
     await tester.pumpAndSettle();
     await selectTab(tester, 'Outfits');
-    expect(find.textContaining('Ankara: 9.0°C'), findsOneWidget);
+    expect(find.text('9°C · Overcast'), findsOneWidget);
+    expect(find.textContaining('Ankara: 9.0°C'), findsNothing);
     await tester.tap(find.text('Generate Outfits'));
     await tester.pumpAndSettle();
     expect(find.text('Outfit 1'), findsOneWidget);
