@@ -14,6 +14,7 @@ import '../../features/profile/data/file_profile_store.dart';
 import '../../features/profile/domain/profile_preferences.dart';
 import '../../features/wardrobe/data/http_clothing_analysis_service.dart';
 import '../../features/wardrobe/data/sqlite_wardrobe_repository.dart';
+import '../../features/wardrobe/data/demo_wardrobe_importer.dart';
 import '../../features/wardrobe/domain/clothing_analysis_service.dart';
 import '../../features/wardrobe/domain/clothing_item.dart';
 import '../../features/wardrobe/domain/wardrobe_repository.dart';
@@ -60,6 +61,9 @@ class _AppShellState extends State<AppShell> {
       widget.stylistService ?? configuredStylistService();
   late final WardrobeRepository _wardrobeRepository =
       widget.wardrobeRepository ?? SqliteWardrobeRepository();
+  late final DemoWardrobeImporter _demoImporter = DemoWardrobeImporter(
+    repository: _wardrobeRepository,
+  );
   late final ClothingAnalysisService _clothingAnalysisService =
       widget.clothingAnalysisService ?? configuredClothingAnalysisService();
   late final WeatherService _weatherService =
@@ -155,6 +159,8 @@ class _AppShellState extends State<AppShell> {
             ProfileScreen(
               store: _profileStore,
               items: items,
+              demoImporter: _demoImporter,
+              onWardrobeChanged: _refreshWardrobe,
               journal: widget.outfitJournal,
               journalVersion: _journalVersion,
               onReuseOutfit: _reuseOutfit,

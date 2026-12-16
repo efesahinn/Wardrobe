@@ -14,6 +14,7 @@ abstract interface class WardrobeRepository {
     String? subcategory,
     String? style,
     String? imageReference,
+    String? sourceId,
   });
   Future<void> update(ClothingItem item);
   Future<void> delete(String id);

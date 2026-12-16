@@ -57,7 +57,12 @@ class InMemoryWardrobeRepository implements WardrobeRepository {
     String? subcategory,
     String? style,
     String? imageReference,
+    String? sourceId,
   }) async {
+    if (sourceId != null &&
+        _items.values.any((item) => item.sourceId == sourceId)) {
+      throw StateError('Demo clothing item already exists.');
+    }
     String id;
     do {
       id = 'clothing-${++_nextId}';
@@ -73,6 +78,7 @@ class InMemoryWardrobeRepository implements WardrobeRepository {
         subcategory: subcategory,
         style: style,
         imageReference: imageReference,
+        sourceId: sourceId,
       ),
     );
     _items[id] = item;
@@ -84,7 +90,21 @@ class InMemoryWardrobeRepository implements WardrobeRepository {
     if (!_items.containsKey(item.id)) {
       throw StateError('Clothing item not found.');
     }
-    _items[item.id] = ClothingMetadataRules.validateItem(item);
+    final previous = _items[item.id]!;
+    _items[item.id] = ClothingMetadataRules.validateItem(
+      ClothingItem(
+        id: item.id,
+        name: item.name,
+        category: item.category,
+        color: item.color,
+        season: item.season,
+        size: item.size,
+        subcategory: item.subcategory,
+        style: item.style,
+        imageReference: item.imageReference,
+        sourceId: previous.sourceId,
+      ),
+    );
   }
 
   @override

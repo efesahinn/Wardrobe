@@ -7,7 +7,9 @@ import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engi
 import 'package:wardrobe_plus/features/profile/data/file_profile_store.dart';
 import 'package:wardrobe_plus/features/profile/domain/profile_preferences.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
+import 'package:wardrobe_plus/features/wardrobe/data/demo_wardrobe_importer.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
+import 'package:wardrobe_plus/features/profile/presentation/screens/profile_screen.dart';
 
 class _MemoryProfileStore implements ProfileStore {
   ProfilePreferences preferences = const ProfilePreferences();
@@ -19,7 +21,55 @@ class _MemoryProfileStore implements ProfileStore {
   }
 }
 
+class _FakeDemoImporter extends DemoWardrobeImporter {
+  _FakeDemoImporter() : super(repository: InMemoryWardrobeRepository());
+
+  int calls = 0;
+
+  @override
+  Future<DemoImportResult> import() async => ++calls == 1
+      ? const DemoImportResult(20, 0, [])
+      : const DemoImportResult(0, 20, []);
+}
+
 void main() {
+  testWidgets('Profile imports demo wardrobe and reports repeat imports', (
+    tester,
+  ) async {
+    final repository = InMemoryWardrobeRepository();
+    final importer = _FakeDemoImporter();
+    var refreshes = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProfileScreen(
+            store: _MemoryProfileStore(),
+            items: repository.getAll(),
+            demoImporter: importer,
+            onWardrobeChanged: () => refreshes++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Import Demo Wardrobe'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('20 imported, 0 already present.'),
+      findsOneWidget,
+    );
+    expect(refreshes, 1);
+    expect(importer.calls, 1);
+    await tester.tap(find.text('Import Demo Wardrobe'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('0 imported, 20 already present.'),
+      findsOneWidget,
+    );
+    expect(refreshes, 1);
+    expect(importer.calls, 2);
+  });
+
   testWidgets('saved style preferences reach local outfit ranking', (
     tester,
   ) async {

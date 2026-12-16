@@ -33,6 +33,7 @@ class ClothingItem {
     this.subcategory,
     this.style,
     this.imageReference,
+    this.sourceId,
   });
 
   final String id;
@@ -44,6 +45,9 @@ class ClothingItem {
   final String? subcategory;
   final String? style;
   final String? imageReference;
+
+  /// Stable identifier for bundled demo items; null for user clothing.
+  final String? sourceId;
 }
 
 /// Null means All; filtering preserves repository order.

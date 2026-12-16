@@ -12,7 +12,7 @@ Future<sqflite.Database> openWardrobeDatabase({
   return (factory ?? sqflite.databaseFactory).openDatabase(
     databasePath,
     options: sqflite.OpenDatabaseOptions(
-      version: 2,
+      version: 3,
       onCreate: (database, _) async {
         await database.execute('''
           CREATE TABLE clothing_items (
@@ -24,13 +24,22 @@ Future<sqflite.Database> openWardrobeDatabase({
             size TEXT,
             subcategory TEXT,
             style TEXT,
-            image_reference TEXT
+            image_reference TEXT,
+            source_id TEXT UNIQUE
           )
         ''');
         await _createOutfitTable(database);
       },
       onUpgrade: (database, oldVersion, _) async {
         if (oldVersion < 2) await _createOutfitTable(database);
+        if (oldVersion < 3) {
+          await database.execute(
+            'ALTER TABLE clothing_items ADD COLUMN source_id TEXT',
+          );
+          await database.execute(
+            'CREATE UNIQUE INDEX clothing_source_id_unique ON clothing_items(source_id)',
+          );
+        }
       },
     ),
   );

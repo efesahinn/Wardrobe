@@ -4,6 +4,7 @@ import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../outfit_recommendations/domain/outfit_journal.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
+import '../../../wardrobe/data/demo_wardrobe_importer.dart';
 import '../../domain/profile_preferences.dart';
 import '../widgets/wardrobe_insights_card.dart';
 
@@ -12,6 +13,8 @@ class ProfileScreen extends StatefulWidget {
     super.key,
     required this.store,
     required this.items,
+    this.demoImporter,
+    this.onWardrobeChanged,
     this.journal,
     this.journalVersion = 0,
     this.onReuseOutfit,
@@ -21,6 +24,8 @@ class ProfileScreen extends StatefulWidget {
 
   final ProfileStore store;
   final Future<List<ClothingItem>> items;
+  final DemoWardrobeImporter? demoImporter;
+  final VoidCallback? onWardrobeChanged;
   final OutfitJournal? journal;
   final int journalVersion;
   final ValueChanged<OutfitEntry>? onReuseOutfit;
@@ -35,6 +40,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   ProfilePreferences _preferences = const ProfilePreferences();
   bool _loading = true;
   bool _saving = false;
+  bool _importing = false;
+  String? _importMessage;
   String? _error;
   Future<List<OutfitEntry>>? _history;
 
@@ -148,6 +155,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _importDemo() async {
+    if (_importing) return;
+    setState(() {
+      _importing = true;
+      _importMessage = null;
+    });
+    try {
+      final result = await widget.demoImporter!.import();
+      if (!mounted) return;
+      if (result.imported > 0) widget.onWardrobeChanged?.call();
+      setState(() {
+        _importMessage =
+            '${result.imported} imported, ${result.skipped} already present.';
+        if (result.failures.isNotEmpty) {
+          _importMessage =
+              '$_importMessage ${result.failures.length} failed: '
+              '${result.failures.first} Retry to add missing items.';
+        }
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _importMessage = 'Could not read the demo wardrobe. Check the bundled data and try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     key: const PageStorageKey('profile-scroll'),
@@ -227,8 +264,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   icon: const Icon(Icons.history),
                   label: const Text('Wear History'),
                 ),
+                if (widget.demoImporter != null)
+                  OutlinedButton.icon(
+                    onPressed: _importing ? null : _importDemo,
+                    icon: const Icon(Icons.download_outlined),
+                    label: const Text('Import Demo Wardrobe'),
+                  ),
               ],
             ),
+            if (_importing)
+              const LinearProgressIndicator(
+                semanticsLabel: 'Importing demo wardrobe',
+              ),
+            if (_importMessage != null)
+              Semantics(liveRegion: true, child: Text(_importMessage!)),
             if (_history != null)
               FutureBuilder<List<OutfitEntry>>(
                 future: _history,
