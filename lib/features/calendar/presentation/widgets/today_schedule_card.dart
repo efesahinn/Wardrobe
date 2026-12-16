@@ -16,10 +16,10 @@ class TodayScheduleCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: calendarCardColor,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: 6,
           children: [
             Row(
               children: [

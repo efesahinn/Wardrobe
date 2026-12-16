@@ -4,7 +4,6 @@ import 'package:wardrobe_plus/app.dart';
 import 'package:wardrobe_plus/core/theme/app_theme.dart';
 import 'package:wardrobe_plus/features/calendar/domain/calendar_service.dart';
 import 'package:wardrobe_plus/features/home/presentation/screens/home_screen.dart';
-import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/wardrobe/data/in_memory_wardrobe_repository.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
 import 'package:wardrobe_plus/features/weather/domain/weather.dart';
@@ -31,18 +30,14 @@ class _Calendar implements CalendarService {
       const CalendarResult(CalendarStatus.empty, []);
 }
 
-ClothingItem _item(String id, ClothingCategory category) => ClothingItem(
-  id: id,
-  name: id,
-  category: category,
-  color: 'Black',
-  season: ClothingSeason.allSeasons,
-);
-
 void main() {
-  testWidgets('Home shows daily context and CTA without wardrobe sections', (
+  testWidgets('Home shows daily context and exactly two curated cards', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       WardrobeApp(
         wardrobeRepository: InMemoryWardrobeRepository(),
@@ -52,69 +47,77 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.byType(AppBar), findsNothing);
     expect(find.text('Wardrobe+'), findsOneWidget);
     expect(find.text('Your day, your style.'), findsOneWidget);
+    expect(find.text("Today's Schedule"), findsOneWidget);
+    expect(find.textContaining('Partly cloudy'), findsOneWidget);
+    expect(find.text('Community Inspiration'), findsOneWidget);
     expect(
-      find.text(
-        MaterialLocalizations.of(tester.element(find.byType(HomeScreen)))
-            .formatFullDate(DateTime.now()),
-      ),
+      find.text('Curated looks to inspire your next outfit.'),
       findsOneWidget,
     );
-    expect(find.text("Today's Schedule"), findsOneWidget);
-    expect(find.text('What to wear today?'), findsOneWidget);
-    expect(find.text('Generate Outfit'), findsOneWidget);
-    expect(find.textContaining('Partly cloudy'), findsOneWidget);
-    for (final text in [
-      'Add clothing',
-      'View all',
-      'Total clothing items',
-      'Categories',
-      'Recently added',
-    ]) {
-      expect(
-        find.descendant(of: find.byType(HomeScreen), matching: find.text(text)),
-        findsNothing,
-      );
-    }
+    expect(find.byKey(const ValueKey('inspiration-Casual')), findsOneWidget);
+    expect(find.byKey(const ValueKey('inspiration-Winter')), findsOneWidget);
+    expect(find.text('What to wear today?'), findsNothing);
+    expect(find.text('Generate Outfit'), findsNothing);
     expect(
       Theme.of(tester.element(find.byType(HomeScreen))).scaffoldBackgroundColor,
       appBackground,
     );
+    final casual = tester.getRect(
+      find.byKey(const ValueKey('inspiration-Casual')),
+    );
+    final winter = tester.getRect(
+      find.byKey(const ValueKey('inspiration-Winter')),
+    );
+    expect(casual.top, winter.top);
+    expect(casual.right, lessThan(winter.left));
+    final photos = tester
+        .widgetList<Image>(find.byType(Image))
+        .where((image) => image.image is AssetImage)
+        .map((image) => (image.image as AssetImage).assetName)
+        .toList();
+    expect(photos, hasLength(7));
+    expect(
+      photos,
+      containsAll([
+        'assets/demo_wardrobe/01_white_t_shirt.png',
+        'assets/demo_wardrobe/11_blue_jeans.png',
+        'assets/demo_wardrobe/16_white_sneakers.png',
+        'assets/demo_wardrobe/05_green_sweater.png',
+        'assets/demo_wardrobe/12_black_pants.png',
+        'assets/demo_wardrobe/09_black_puffer_jacket.png',
+        'assets/demo_wardrobe/17_black_boots.png',
+      ]),
+    );
   });
 
-  testWidgets(
-    'dashboard CTA opens Outfits and generates with current occasion',
-    (tester) async {
-      final wardrobe = InMemoryWardrobeRepository(
-        initialItems: [
-          _item('Shirt', ClothingCategory.tops),
-          _item('Trousers', ClothingCategory.bottoms),
-          _item('Shoes', ClothingCategory.shoes),
-        ],
-      );
-      await tester.pumpWidget(
-        WardrobeApp(
-          wardrobeRepository: wardrobe,
-          weatherService: _Weather(),
-          calendarService: _Calendar(),
+  testWidgets('inspiration assets do not change personal wardrobe', (
+    tester,
+  ) async {
+    final repository = InMemoryWardrobeRepository(
+      initialItems: const [
+        ClothingItem(
+          id: 'personal',
+          name: 'My shirt',
+          category: ClothingCategory.tops,
+          color: 'Blue',
+          season: ClothingSeason.allSeasons,
         ),
-      );
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Generate Outfit'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Generate Outfit'));
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        1,
-      );
-      expect(find.byType(OutfitsScreen), findsOneWidget);
-      expect(find.text('Outfit 1'), findsOneWidget);
-      expect(find.textContaining('Shirt'), findsOneWidget);
-    },
-  );
+      ],
+    );
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: repository,
+        weatherService: _Weather(),
+        calendarService: _Calendar(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Casual Everyday'));
+    expect(find.text('Winter Essentials'), findsOneWidget);
+    expect((await repository.getAll()).map((item) => item.id), ['personal']);
+  });
 
   testWidgets('Home remains scrollable at large text size', (tester) async {
     tester.view.physicalSize = const Size(320, 480);
@@ -131,50 +134,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Generate Outfit'));
+    await tester.ensureVisible(find.text('Community Inspiration'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Home local generation clears an old Outfits prompt', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      WardrobeApp(
-        wardrobeRepository: InMemoryWardrobeRepository(
-          initialItems: [
-            _item('Shirt', ClothingCategory.tops),
-            _item('Trousers', ClothingCategory.bottoms),
-            _item('Shoes', ClothingCategory.shoes),
-          ],
-        ),
-        weatherService: _Weather(),
-        calendarService: _Calendar(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Outfits'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, 'Old request');
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Home'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Generate Outfit'));
-    await tester.tap(find.text('Generate Outfit'));
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<TextField>(find.byType(TextField).last).controller?.text,
-      isEmpty,
-    );
-    expect(find.text('Outfit 1'), findsOneWidget);
   });
 }

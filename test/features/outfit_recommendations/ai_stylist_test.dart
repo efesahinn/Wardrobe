@@ -86,7 +86,47 @@ class _SlowStylist extends _Stylist {
   }
 }
 
+Future<void> _openOutfits(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Outfits'),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  testWidgets('AI example is only a placeholder and empty prompt is rejected', (
+    tester,
+  ) async {
+    final stylist = _Stylist();
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(initialItems: wardrobe),
+        weatherService: _Weather(),
+        stylistService: stylist,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openOutfits(tester);
+    final field = tester.widget<TextField>(find.byType(TextField).last);
+    expect(
+      field.decoration!.hintText,
+      "I'm going to university. Create a comfortable casual outfit for me.",
+    );
+    expect(field.controller!.text, isEmpty);
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
+    await tester.pumpAndSettle();
+    expect(stylist.calls, 0);
+    expect(
+      find.text('Describe your outfit to use AI Stylist.'),
+      findsOneWidget,
+    );
+    expect(find.text('Share with AI Stylist?'), findsNothing);
+  });
+
   test(
     'HTTP stylist sends only metadata and validates owned complete IDs',
     () async {
@@ -225,14 +265,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await _openOutfits(tester);
     await tester.enterText(find.byType(TextField).last, 'Casual today');
-    await tester.ensureVisible(find.text('Generate Outfit'));
-    await tester.tap(find.text('Generate Outfit'));
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(stylist.calls, 1);
     expect(find.textContaining('Showing rule-based outfits'), findsOneWidget);
+    expect(find.text('RULE-BASED FALLBACK · YOUR OUTFIT'), findsWidgets);
     expect(find.text('Outfit 1'), findsOneWidget);
   });
 
@@ -250,13 +292,14 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openOutfits(tester);
       await tester.enterText(
         find.byType(TextField).last,
         'Bugün rahat bir kombin',
       );
       await tester.pump();
-      await tester.ensureVisible(find.text('Generate Outfit'));
-      await tester.tap(find.text('Generate Outfit'));
+      await tester.ensureVisible(find.text('Generate with AI'));
+      await tester.tap(find.text('Generate with AI'));
       await tester.pumpAndSettle();
       expect(find.text('Share with AI Stylist?'), findsOneWidget);
       expect(stylist.calls, 0);
@@ -265,9 +308,10 @@ void main() {
       expect(stylist.calls, 1);
       expect(stylist.prompt, 'Bugün rahat bir kombin');
       expect(find.text('AI Stylist suggestions'), findsOneWidget);
+      expect(find.text('AI STYLIST · YOUR OUTFIT'), findsOneWidget);
       expect(find.text('Rahat ve hava durumuna uygun.'), findsOneWidget);
       expect(find.text('I Wore This'), findsOneWidget);
-      expect(find.text('Save Favorite'), findsOneWidget);
+      expect(find.byTooltip('Save Favorite'), findsOneWidget);
     },
   );
 
@@ -285,26 +329,21 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await _openOutfits(tester);
       await tester.enterText(find.byType(TextField).last, 'Business today');
       await tester.pump();
-      await tester.ensureVisible(find.text('Generate Outfit'));
-      await tester.tap(find.text('Generate Outfit'));
+      await tester.ensureVisible(find.text('Generate with AI'));
+      await tester.tap(find.text('Generate with AI'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Use rule-based outfits'));
       await tester.pumpAndSettle();
       expect(stylist.calls, 0);
       expect(find.textContaining('AI upload was declined'), findsOneWidget);
+      expect(find.text('RULE-BASED FALLBACK · YOUR OUTFIT'), findsWidgets);
       expect(find.text('Outfit 1'), findsOneWidget);
       stylist.fail = true;
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('Home'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Generate Outfit'));
-      await tester.tap(find.text('Generate Outfit'));
+      await tester.ensureVisible(find.text('Generate with AI'));
+      await tester.tap(find.text('Generate with AI'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
@@ -370,7 +409,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(stylist.calls, 0);
       expect(find.text('Outfit 1'), findsOneWidget);
-      expect(find.text('Save Favorite'), findsOneWidget);
+      expect(find.text('SMART GENERATE · YOUR OUTFIT'), findsWidgets);
+      expect(find.byTooltip('Save Favorite'), findsOneWidget);
       expect(find.text('I Wore This'), findsOneWidget);
     },
   );
@@ -444,7 +484,7 @@ void main() {
     expect(find.text('AI Stylist suggestions'), findsOneWidget);
     expect(find.text('Rahat ve hava durumuna uygun.'), findsOneWidget);
     expect(find.text('Outfit 1'), findsOneWidget);
-    expect(find.text('Save Favorite'), findsOneWidget);
+    expect(find.byTooltip('Save Favorite'), findsOneWidget);
     expect(find.text('I Wore This'), findsOneWidget);
   });
 }

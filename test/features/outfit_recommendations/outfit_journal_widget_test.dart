@@ -228,7 +228,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Saved outfit ready to edit or wear.'), findsOneWidget);
     expect(find.text('Outfit 1'), findsOneWidget);
-    expect(find.text('Save Favorite'), findsOneWidget);
+    expect(find.byTooltip('Saved to Favorites'), findsOneWidget);
     expect(find.text('Worn'), findsOneWidget);
     expect(
       tester

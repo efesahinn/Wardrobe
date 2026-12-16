@@ -6,6 +6,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../calendar/domain/calendar_state.dart';
+import '../../../calendar/domain/calendar_service.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../../weather/domain/weather_state.dart';
@@ -17,6 +18,8 @@ import '../../domain/stylist_service.dart';
 import '../../data/in_memory_outfit_journal.dart';
 import '../widgets/outfit_prompt_field.dart';
 import '../widgets/occasion_row.dart';
+
+enum _ResultSource { smart, ai, fallback, saved }
 
 class OutfitsScreen extends StatefulWidget {
   const OutfitsScreen({
@@ -70,6 +73,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   final Set<String> _pending = {};
   Set<OutfitOccasion> _preferredStyles = const {};
   bool _localResults = false;
+  _ResultSource? _resultSource;
+  final Set<String> _favoriteKeys = {};
+  final Set<String> _savingFavorites = {};
   String? _acceptedCalendarReason;
   bool _calendarSuggestionHandled = false;
   late final TextEditingController _promptController = TextEditingController(
@@ -84,6 +90,30 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       '${entry.createdAt.toLocal().toIso8601String().substring(0, 10)}:'
       '${entry.occasion.name}:'
       '${(entry.pieces.map((piece) => piece.id).toList()..sort()).join('|')}';
+
+  String _favoriteKey(OutfitOccasion occasion, Iterable<String> ids) =>
+      '${occasion.name}:${(ids.toList()..sort()).join('|')}';
+
+  Future<void> _refreshFavorites() async {
+    try {
+      final favorites = await _journal.favorites();
+      if (!mounted) return;
+      setState(() {
+        _favoriteKeys
+          ..clear()
+          ..addAll(
+            favorites.map(
+              (entry) => _favoriteKey(
+                entry.occasion,
+                entry.pieces.map((piece) => piece.id),
+              ),
+            ),
+          );
+      });
+    } catch (_) {
+      // Saving still works when the current favorite state cannot be read.
+    }
+  }
 
   Future<void> _refreshWorn() async {
     try {
@@ -110,13 +140,42 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     return suggestOccasion(calendar.events, DateTime.now());
   }
 
+  String get _weatherSummary {
+    final state = widget.weatherState;
+    final weather = state.current;
+    if (weather == null) {
+      return state.loading ? 'Loading weather...' : 'Weather unavailable';
+    }
+    return '${weather.temperatureC.toStringAsFixed(0)}°C · ${weatherCondition(weather.weatherCode).label}';
+  }
+
+  String get _calendarSummary {
+    final state = widget.calendarState;
+    if (state == null) return 'Calendar not connected';
+    if (state.loading) return 'Loading calendar...';
+    return switch (state.status) {
+      CalendarStatus.ready when state.events.isNotEmpty =>
+        '${state.events.first.title}${state.events.length > 1 ? ' · +${state.events.length - 1} more' : ''}',
+      CalendarStatus.ready || CalendarStatus.empty => 'No events today',
+      CalendarStatus.disconnected => 'Calendar not connected',
+      CalendarStatus.denied => 'Calendar access denied',
+      CalendarStatus.unsupported => 'Calendar unavailable',
+      CalendarStatus.error => 'Calendar unavailable',
+    };
+  }
+
   void _onCalendarChanged() {
     if (mounted) setState(() {});
   }
 
   Future<void> _saveFavorite(OutfitRecommendation outfit) async {
+    final key = _favoriteKey(_occasion, outfit.items.map((item) => item.id));
+    if (_savingFavorites.contains(key) || _favoriteKeys.contains(key)) return;
+    setState(() => _savingFavorites.add(key));
     try {
       final added = await _journal.saveFavorite(_occasion, outfit.items);
+      if (!mounted) return;
+      await _refreshFavorites();
       if (!mounted) return;
       widget.onJournalChanged?.call();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -134,6 +193,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           const SnackBar(content: Text('Could not save favorite.')),
         );
       }
+    } finally {
+      if (mounted) setState(() => _savingFavorites.remove(key));
     }
   }
 
@@ -180,6 +241,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     widget.weatherState.addListener(_onWeatherChanged);
     widget.calendarState?.addListener(_onCalendarChanged);
     _refreshWorn();
+    _refreshFavorites();
     if (widget.generationRequest > 0) _scheduleGenerate();
     if (widget.stylistRequest > 0) _scheduleStylist();
     if (widget.reuseRequest > 0 && widget.reusedOutfit != null) {
@@ -200,7 +262,10 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       oldWidget.calendarState?.removeListener(_onCalendarChanged);
       widget.calendarState?.addListener(_onCalendarChanged);
     }
-    if (oldWidget.journalVersion != widget.journalVersion) _refreshWorn();
+    if (oldWidget.journalVersion != widget.journalVersion) {
+      _refreshWorn();
+      _refreshFavorites();
+    }
     if (oldWidget.items != widget.items) _invalidate();
     if (oldWidget.generationRequest != widget.generationRequest) {
       _promptController.clear();
@@ -278,6 +343,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         ];
         _aiExplanations = const [];
         _localResults = false;
+        _resultSource = _ResultSource.saved;
         _notice = 'Saved outfit ready to edit or wear.';
         _loading = false;
         _error = false;
@@ -292,6 +358,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   Future<void> _openFavorites() async {
     final entry = await Navigator.of(context)
         .pushNamed<OutfitEntry>(favoritesRoute);
+    if (mounted) await _refreshFavorites();
     if (mounted && entry != null) await _reuseSaved(entry);
   }
 
@@ -323,6 +390,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     _notice = null;
     _aiExplanations = const [];
     _localResults = false;
+    _resultSource = null;
   }
 
   ClothingSeason get _currentSeason {
@@ -361,6 +429,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       setState(() {
         _preferredStyles = styles;
         _localResults = true;
+        _resultSource = _ResultSource.smart;
         _recommendations = result;
         _loading = false;
       });
@@ -458,6 +527,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           );
           _loading = false;
           _localResults = false;
+          _resultSource = _ResultSource.ai;
           _notice = 'AI Stylist suggestions';
         });
       } on TimeoutException {
@@ -494,6 +564,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         preferredStyles: _preferredStyles,
       );
       _localResults = true;
+      _resultSource = _ResultSource.fallback;
       _aiExplanations = const [];
       _notice = message;
       _loading = false;
@@ -662,21 +733,63 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             Card.outlined(
               margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
                   children: [
                     Text(
                       'An outfit for your day',
-                      style: Theme.of(context).textTheme.titleLarge,
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Uses your wardrobe, occasion, weather and available calendar context.',
+                    const SizedBox(height: 2),
+                    Text(
+                      'Weather',
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: appMuted),
                     ),
-                    const SizedBox(height: 12),
-                    const Text('Occasion'),
-                    const SizedBox(height: 8),
+                    Text(
+                      _weatherSummary,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      'Calendar',
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: appMuted),
+                    ),
+                    Text(
+                      _calendarSummary,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    if (_calendarSuggestion case final suggestion?
+                        when !_calendarSuggestionHandled)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Suggested: ${suggestion.occasion.label}. ${suggestion.reason}',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() {
+                              _occasion = suggestion.occasion;
+                              _acceptedCalendarReason = suggestion.reason;
+                              _calendarSuggestionHandled = true;
+                              _invalidate();
+                            }),
+                            child: const Text('Use'),
+                          ),
+                        ],
+                      ),
+                    const Divider(height: 16),
+                    Text(
+                      'Occasion',
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: appMuted),
+                    ),
                     OccasionRow(
                       selected: {_occasion},
                       onSelected: (occasion) => setState(() {
@@ -686,45 +799,16 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                         _invalidate();
                       }),
                     ),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: _generate,
+                      child: const Text('Generate Outfits'),
+                    ),
                   ],
                 ),
               ),
             ),
-            if (_calendarSuggestion case final suggestion?
-                when !_calendarSuggestionHandled)
-              Card.filled(
-                margin: EdgeInsets.zero,
-                color: calendarCardColor,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'Suggested: ${suggestion.occasion.label}. ${suggestion.reason}',
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() {
-                          _occasion = suggestion.occasion;
-                          _acceptedCalendarReason = suggestion.reason;
-                          _calendarSuggestionHandled = true;
-                          _invalidate();
-                        }),
-                        child: const Text('Use'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: _generate,
-                child: const Text('Generate Outfits'),
-              ),
-            ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               'AI STYLIST',
               style: Theme.of(context).textTheme.labelLarge
@@ -733,10 +817,10 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             Card.outlined(
               margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
+                  spacing: 8,
                   children: [
                     Text(
                       'Describe your look',
@@ -800,112 +884,142 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     BuildContext context,
     int index,
     OutfitRecommendation outfit,
-  ) => Card.outlined(
-    clipBehavior: Clip.antiAlias,
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
-        children: [
-          Text(
-            'Outfit ${index + 1}',
-            style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          Text(
-            _aiExplanations.length > index && _aiExplanations[index].isNotEmpty
-                ? _aiExplanations[index]
-                : _explanation(outfit),
-          ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => _saveFavorite(outfit),
-                icon: const Icon(Icons.favorite_border),
-                label: const Text('Save Favorite'),
-              ),
-              FilledButton.icon(
-                onPressed:
-                    _pending.contains(_wearKey(outfit)) ||
-                        _worn.contains(_wearKey(outfit))
-                    ? null
-                    : () => _logWear(outfit),
-                icon: const Icon(Icons.check),
-                label: Text(
-                  _worn.contains(_wearKey(outfit)) ? 'Worn' : 'I Wore This',
+  ) {
+    final favoriteKey = _favoriteKey(
+      _occasion,
+      outfit.items.map((item) => item.id),
+    );
+    final isFavorite = _favoriteKeys.contains(favoriteKey);
+    return Card.outlined(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            Text(
+              switch (_resultSource) {
+                _ResultSource.ai => 'AI STYLIST · YOUR OUTFIT',
+                _ResultSource.fallback => 'RULE-BASED FALLBACK · YOUR OUTFIT',
+                _ResultSource.saved => 'SAVED OUTFIT',
+                _ => 'SMART GENERATE · YOUR OUTFIT',
+              },
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: appMuted, letterSpacing: 1.1),
+            ),
+            Text(
+              'Outfit ${index + 1}',
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            Text(
+              _aiExplanations.length > index &&
+                      _aiExplanations[index].isNotEmpty
+                  ? _aiExplanations[index]
+                  : _explanation(outfit),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: appMuted),
+            ),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                IconButton.outlined(
+                  tooltip: isFavorite ? 'Saved to Favorites' : 'Save Favorite',
+                  constraints: const BoxConstraints.tightFor(
+                    width: 48,
+                    height: 48,
+                  ),
+                  onPressed:
+                      isFavorite || _savingFavorites.contains(favoriteKey)
+                      ? null
+                      : () => _saveFavorite(outfit),
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final scale = MediaQuery.textScalerOf(context).scale(1);
-              final columns = constraints.maxWidth >= 280 && scale < 2.3
-                  ? 2
-                  : 1;
-              const gap = 8.0;
-              final width =
-                  (constraints.maxWidth - (columns - 1) * gap) / columns;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final item in outfit.items)
-                    SizedBox(
-                      width: width,
-                      child: Card.filled(
-                        key: ValueKey('outfit-${index + 1}-${item.id}'),
-                        margin: EdgeInsets.zero,
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerLow,
-                        clipBehavior: Clip.antiAlias,
-                        child: Semantics(
-                          label: 'Swap ${item.name}',
-                          button: true,
-                          child: InkWell(
-                            onTap: () => _showSwap(index, item),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                SizedBox(
-                                  height: 112,
-                                  child: ClothingImage(
-                                    reference: item.imageReference,
-                                    label: 'Photo of ${item.name}',
+                FilledButton.icon(
+                  onPressed:
+                      _pending.contains(_wearKey(outfit)) ||
+                          _worn.contains(_wearKey(outfit))
+                      ? null
+                      : () => _logWear(outfit),
+                  icon: const Icon(Icons.check),
+                  label: Text(
+                    _worn.contains(_wearKey(outfit)) ? 'Worn' : 'I Wore This',
+                  ),
+                ),
+              ],
+            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final columns = constraints.maxWidth >= 280 && scale < 2.3
+                    ? 2
+                    : 1;
+                const gap = 8.0;
+                final width =
+                    (constraints.maxWidth - (columns - 1) * gap) / columns;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: gap,
+                  children: [
+                    for (final item in outfit.items)
+                      SizedBox(
+                        width: width,
+                        child: Card.filled(
+                          key: ValueKey('outfit-${index + 1}-${item.id}'),
+                          margin: EdgeInsets.zero,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerLow,
+                          clipBehavior: Clip.antiAlias,
+                          child: Semantics(
+                            label: 'Swap ${item.name}',
+                            button: true,
+                            child: InkWell(
+                              onTap: () => _showSwap(index, item),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SizedBox(
+                                    height: 124,
+                                    child: ClothingImage(
+                                      reference: item.imageReference,
+                                      label: 'Photo of ${item.name}',
+                                    ),
                                   ),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.all(8),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          item.name,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
+                                  Padding(
+                                    padding: const EdgeInsets.all(8),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            item.name,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      const Icon(Icons.swap_horiz, size: 18),
-                                    ],
+                                        const SizedBox(width: 4),
+                                        const Icon(Icons.swap_horiz, size: 18),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              );
-            },
-          ),
-        ],
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

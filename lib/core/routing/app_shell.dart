@@ -51,12 +51,8 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   static const _titles = ['Home', 'Outfits', 'Wardrobe', 'Profile'];
   int _selectedIndex = 0;
-  int _outfitGenerationRequest = 0;
-  int _stylistRequest = 0;
   int _reuseRequest = 0;
   OutfitEntry? _reusedOutfit;
-  String _stylistPrompt = '';
-  bool _stylistConsent = false;
   late final StylistService _stylistService =
       widget.stylistService ?? configuredStylistService();
   late final WardrobeRepository _wardrobeRepository =
@@ -87,23 +83,10 @@ class _AppShellState extends State<AppShell> {
 
   void _selectTab(int index) => setState(() => _selectedIndex = index);
 
-  void _generateOutfit() => setState(() {
-    _selectedIndex = 1;
-    _stylistPrompt = '';
-    _outfitGenerationRequest++;
-  });
-
   void _reuseOutfit(OutfitEntry entry) => setState(() {
     _selectedIndex = 1;
     _reusedOutfit = entry;
     _reuseRequest++;
-  });
-
-  void _styleMe(String prompt, bool consent) => setState(() {
-    _selectedIndex = 1;
-    _stylistPrompt = prompt;
-    _stylistConsent = consent;
-    _stylistRequest++;
   });
 
   void _refreshWardrobe() {
@@ -124,20 +107,13 @@ class _AppShellState extends State<AppShell> {
             HomeScreen(
               weatherState: _weatherState,
               calendarState: _calendarState,
-              onGenerateOutfit: _generateOutfit,
-              onStyleMe: _styleMe,
-              stylistAvailable: _stylistService.isAvailable,
             ),
             OutfitsScreen(
               items: items,
               weatherState: _weatherState,
-              generationRequest: _outfitGenerationRequest,
               calendarState: _calendarState,
               preferredStyles: _profileStyles,
               journalVersion: _journalVersion,
-              stylistRequest: _stylistRequest,
-              stylistPrompt: _stylistPrompt,
-              stylistConsent: _stylistConsent,
               stylistService: _stylistService,
               reusedOutfit: _reusedOutfit,
               reuseRequest: _reuseRequest,

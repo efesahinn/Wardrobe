@@ -4,7 +4,7 @@ Wardrobe+ is a **Flutter and Dart** mobile wardrobe assistant for the **SE380 Mo
 
 Users photograph or select clothing items and add them to a digital wardrobe. The app checks basic image quality and supports browsing, filtering, editing, and deleting garments. SQLite stores clothing records and managed files hold the photos on the device. Size is entered manually and validated by category.
 
-Home shows weather, today's local calendar schedule, and one Generate Outfit action. Leave its optional prompt empty for local recommendations, or enter a Turkish or English request for AI Stylist with explicit consent. Outfits separates Smart Generate (local, no prompt) from the prompt-based AI Stylist; both share the same result cards and actions. The Wardrobe tab shows live category counts, the four most recently added items by default, and a photo grid with All Items and category filters.
+Home shows weather, today's local calendar schedule, and two curated inspiration looks from bundled assets. Outfit generation happens in Outfits, which separates Smart Generate (local, no prompt) from the prompt-based AI Stylist; both share the same result cards and actions. The Wardrobe tab shows live category counts, the four most recently added items by default, and a photo grid with All Items and category filters.
 
 Optional live analysis uses a Cloudflare Worker to request metadata suggestions from Gemini after explicit upload consent. Users can confirm or correct suggestions, or continue with manual entry. A default build runs in manual mode. Live analysis requires the Worker URL and demo token at build time.
 

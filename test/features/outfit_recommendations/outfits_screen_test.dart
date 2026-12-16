@@ -58,6 +58,24 @@ class _DeniedCalendar implements CalendarService {
       const CalendarResult(CalendarStatus.denied, []);
 }
 
+class _UnsupportedCalendar implements CalendarService {
+  @override
+  Future<CalendarResult> connect() async =>
+      const CalendarResult(CalendarStatus.unsupported, []);
+  @override
+  Future<CalendarResult> readToday() async =>
+      const CalendarResult(CalendarStatus.unsupported, []);
+}
+
+class _EmptyCalendar implements CalendarService {
+  @override
+  Future<CalendarResult> connect() async =>
+      const CalendarResult(CalendarStatus.empty, []);
+  @override
+  Future<CalendarResult> readToday() async =>
+      const CalendarResult(CalendarStatus.empty, []);
+}
+
 ClothingItem item(String id, ClothingCategory category) => ClothingItem(
   id: id,
   name: id,
@@ -74,6 +92,57 @@ Future<void> selectTab(WidgetTester tester, String name) async {
 }
 
 void main() {
+  testWidgets(
+    'Smart card distinguishes disconnected and unavailable calendar',
+    (tester) async {
+      final calendar = CalendarState(_UnsupportedCalendar());
+      final weather = WeatherState(FakeWeather());
+      addTearDown(calendar.dispose);
+      addTearDown(weather.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OutfitsScreen(
+              items: Future.value(const <ClothingItem>[]),
+              weatherState: weather,
+              calendarState: calendar,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Calendar not connected'), findsOneWidget);
+      expect(find.text('No events today'), findsNothing);
+      await calendar.connect();
+      await tester.pumpAndSettle();
+      expect(find.text('Calendar unavailable'), findsOneWidget);
+      expect(find.text('No events today'), findsNothing);
+    },
+  );
+
+  testWidgets('Smart card shows no events for a connected empty calendar', (
+    tester,
+  ) async {
+    final calendar = CalendarState(_EmptyCalendar());
+    final weather = WeatherState(FakeWeather());
+    addTearDown(calendar.dispose);
+    addTearDown(weather.dispose);
+    await calendar.connect();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OutfitsScreen(
+            items: Future.value(const <ClothingItem>[]),
+            weatherState: weather,
+            calendarState: calendar,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No events today'), findsOneWidget);
+  });
+
   testWidgets('Smart Generate works without calendar access or weather', (
     tester,
   ) async {
@@ -98,6 +167,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Calendar access denied'), findsOneWidget);
     await tester.tap(find.text('Generate Outfits'));
     await tester.pumpAndSettle();
     expect(find.text('Outfit 1'), findsOneWidget);
@@ -133,6 +203,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Suggested: Business'), findsOneWidget);
+    expect(find.textContaining('Müşteri toplantısı'), findsOneWidget);
+    expect(find.textContaining('9°C ·'), findsOneWidget);
     await tester.tap(find.text('Use'));
     await tester.pumpAndSettle();
     expect(tester.widget<OccasionRow>(find.byType(OccasionRow)).selected, {
@@ -172,6 +244,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await selectTab(tester, 'Outfits');
+    await tester.ensureVisible(find.text('Generate Outfits'));
     await tester.tap(find.text('Generate Outfits'));
     await tester.pumpAndSettle();
     final original = find.byKey(const ValueKey('outfit-1-Top A'));
@@ -191,10 +264,20 @@ void main() {
       'Shoes',
     ]);
     expect(find.text('Worn'), findsWidgets);
-    await tester.ensureVisible(find.text('Save Favorite').first);
-    await tester.tap(find.text('Save Favorite').first);
+    await tester.ensureVisible(find.byTooltip('Save Favorite').first);
+    await tester.tap(find.byTooltip('Save Favorite').first);
     await tester.pumpAndSettle();
     expect((await journal.favorites()).single.pieces.first.id, 'Top B');
+    expect(find.byTooltip('Saved to Favorites'), findsWidgets);
+    expect(find.byIcon(Icons.favorite), findsWidgets);
+    expect(
+      tester
+          .widget<IconButton>(
+            find.widgetWithIcon(IconButton, Icons.favorite).first,
+          )
+          .onPressed,
+      isNull,
+    );
     await wardrobe.delete('Top B');
     await tester.pumpWidget(
       MaterialApp(
@@ -259,6 +342,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     await selectTab(tester, 'Outfits');
+    await tester.ensureVisible(find.text('Generate Outfits'));
     await tester.tap(find.text('Generate Outfits'));
     await tester.pumpAndSettle();
     expect(find.text('Outfit 1'), findsOneWidget);
@@ -379,5 +463,38 @@ void main() {
     await show(Future.value([]));
     await tester.pumpAndSettle();
     expect(find.text('Outfit 1'), findsNothing);
+  });
+
+  testWidgets('outfit actions fit a narrow phone without overflow', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(
+          initialItems: [
+            item('Top', ClothingCategory.tops),
+            item('Bottom', ClothingCategory.bottoms),
+            item('Shoes', ClothingCategory.shoes),
+          ],
+        ),
+        weatherService: FakeWeather(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await selectTab(tester, 'Outfits');
+    await tester.ensureVisible(find.text('Generate Outfits'));
+    await tester.tap(find.text('Generate Outfits'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('I Wore This'));
+    await tester.pumpAndSettle();
+    final heart = tester.getRect(find.byTooltip('Save Favorite'));
+    final wear = tester.getRect(find.text('I Wore This'));
+    expect(heart.left, greaterThanOrEqualTo(0));
+    expect(wear.right, lessThanOrEqualTo(320));
+    expect(tester.takeException(), isNull);
   });
 }
