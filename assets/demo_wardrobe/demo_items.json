@@ -1,0 +1,162 @@
+﻿[
+    {
+        "id":  "demo_01",
+        "name":  "White T-Shirt",
+        "category":  "tops",
+        "subcategory":  "White T-Shirt",
+        "color":  "White",
+        "image":  "01_white_t_shirt.png"
+    },
+    {
+        "id":  "demo_02",
+        "name":  "Blue T-Shirt",
+        "category":  "tops",
+        "subcategory":  "Blue T-Shirt",
+        "color":  "Blue",
+        "image":  "02_blue_t_shirt.png"
+    },
+    {
+        "id":  "demo_03",
+        "name":  "Black Hoodie",
+        "category":  "tops",
+        "subcategory":  "Black Hoodie",
+        "color":  "Black",
+        "image":  "03_black_hoodie.png"
+    },
+    {
+        "id":  "demo_04",
+        "name":  "Grey Sweatshirt",
+        "category":  "tops",
+        "subcategory":  "Grey Sweatshirt",
+        "color":  "Grey",
+        "image":  "04_grey_sweatshirt.png"
+    },
+    {
+        "id":  "demo_05",
+        "name":  "Green Sweater",
+        "category":  "tops",
+        "subcategory":  "Green Sweater",
+        "color":  "Green",
+        "image":  "05_green_sweater.png"
+    },
+    {
+        "id":  "demo_06",
+        "name":  "White Shirt",
+        "category":  "tops",
+        "subcategory":  "White Shirt",
+        "color":  "White",
+        "image":  "06_white_shirt.png"
+    },
+    {
+        "id":  "demo_07",
+        "name":  "Black Overshirt",
+        "category":  "outerwear",
+        "subcategory":  "Black Overshirt",
+        "color":  "Black",
+        "image":  "07_black_overshirt.png"
+    },
+    {
+        "id":  "demo_08",
+        "name":  "Beige Jacket",
+        "category":  "outerwear",
+        "subcategory":  "Beige Jacket",
+        "color":  "Beige",
+        "image":  "08_beige_jacket.png"
+    },
+    {
+        "id":  "demo_09",
+        "name":  "Black Puffer Jacket",
+        "category":  "outerwear",
+        "subcategory":  "Black Puffer Jacket",
+        "color":  "Black",
+        "image":  "09_black_puffer_jacket.png"
+    },
+    {
+        "id":  "demo_10",
+        "name":  "Navy Coat",
+        "category":  "outerwear",
+        "subcategory":  "Navy Coat",
+        "color":  "Navy",
+        "image":  "10_navy_coat.png"
+    },
+    {
+        "id":  "demo_11",
+        "name":  "Blue Jeans",
+        "category":  "bottoms",
+        "subcategory":  "Blue Jeans",
+        "color":  "Blue",
+        "image":  "11_blue_jeans.png"
+    },
+    {
+        "id":  "demo_12",
+        "name":  "Black Pants",
+        "category":  "bottoms",
+        "subcategory":  "Black Pants",
+        "color":  "Black",
+        "image":  "12_black_pants.png"
+    },
+    {
+        "id":  "demo_13",
+        "name":  "Beige Chinos",
+        "category":  "bottoms",
+        "subcategory":  "Beige Chinos",
+        "color":  "Beige",
+        "image":  "13_beige_chinos.png"
+    },
+    {
+        "id":  "demo_14",
+        "name":  "Grey Sweatpants",
+        "category":  "bottoms",
+        "subcategory":  "Grey Sweatpants",
+        "color":  "Grey",
+        "image":  "14_grey_sweatpants.png"
+    },
+    {
+        "id":  "demo_15",
+        "name":  "Navy Shorts",
+        "category":  "bottoms",
+        "subcategory":  "Navy Shorts",
+        "color":  "Navy",
+        "image":  "15_navy_shorts.png"
+    },
+    {
+        "id":  "demo_16",
+        "name":  "White Sneakers",
+        "category":  "shoes",
+        "subcategory":  "White Sneakers",
+        "color":  "White",
+        "image":  "16_white_sneakers.png"
+    },
+    {
+        "id":  "demo_17",
+        "name":  "Black Boots",
+        "category":  "shoes",
+        "subcategory":  "Black Boots",
+        "color":  "Black",
+        "image":  "17_black_boots.png"
+    },
+    {
+        "id":  "demo_18",
+        "name":  "Brown Loafers",
+        "category":  "shoes",
+        "subcategory":  "Brown Loafers",
+        "color":  "Brown",
+        "image":  "18_brown_loafers.png"
+    },
+    {
+        "id":  "demo_19",
+        "name":  "Silver Watch",
+        "category":  "accessories",
+        "subcategory":  "Silver Watch",
+        "color":  "Silver",
+        "image":  "19_silver_watch.png"
+    },
+    {
+        "id":  "demo_20",
+        "name":  "Black Sunglasses",
+        "category":  "accessories",
+        "subcategory":  "Black Sunglasses",
+        "color":  "Black",
+        "image":  "20_black_sunglasses.png"
+    }
+]

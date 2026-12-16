@@ -47,6 +47,7 @@ abstract final class ClothingMetadataRules {
       subcategory: normalizedOptionalText(item.subcategory),
       style: normalizedOptionalText(item.style),
       imageReference: item.imageReference,
+      sourceId: item.sourceId,
     );
   }
 

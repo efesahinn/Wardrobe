@@ -66,6 +66,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
     String? subcategory,
     String? style,
     String? imageReference,
+    String? sourceId,
   }) async {
     final normalized = ClothingMetadataRules.validateItem(
       ClothingItem(
@@ -78,6 +79,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
         subcategory: subcategory,
         style: style,
         imageReference: imageReference,
+        sourceId: sourceId,
       ),
     );
     String? managedPhoto;
@@ -97,6 +99,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
         subcategory: normalized.subcategory,
         style: normalized.style,
         imageReference: managedPhoto,
+        sourceId: normalized.sourceId,
       );
     } catch (_) {
       await _deletePhotoBestEffort(managedPhoto);
@@ -116,7 +119,11 @@ class SqliteWardrobeRepository implements WardrobeRepository {
     try {
       final changed = await (await _database()).update(
         _table,
-        _values(normalized, imageReference: managedPhoto),
+        _values(
+          normalized,
+          imageReference: managedPhoto,
+          sourceId: previous.sourceId,
+        ),
         where: 'id = ?',
         whereArgs: [int.parse(item.id)],
       );
@@ -163,6 +170,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
   Map<String, Object?> _values(
     ClothingItem item, {
     required String? imageReference,
+    String? sourceId,
   }) => {
     'name': item.name,
     'category': item.category.name,
@@ -172,6 +180,7 @@ class SqliteWardrobeRepository implements WardrobeRepository {
     'subcategory': item.subcategory,
     'style': item.style,
     'image_reference': imageReference,
+    'source_id': sourceId ?? item.sourceId,
   };
 
   ClothingItem _fromRow(Map<String, Object?> row) => ClothingItem(
@@ -184,5 +193,6 @@ class SqliteWardrobeRepository implements WardrobeRepository {
     subcategory: row['subcategory'] as String?,
     style: row['style'] as String?,
     imageReference: row['image_reference'] as String?,
+    sourceId: row['source_id'] as String?,
   );
 }
