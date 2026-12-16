@@ -98,9 +98,12 @@ void main() {
   });
 
   testWidgets(
-    'profile edits name and style, shows actual count and navigation',
+    'profile edits name, preserves saved data, and keeps journal navigation',
     (tester) async {
-      final store = _MemoryProfileStore();
+      final store = _MemoryProfileStore()
+        ..preferences = const ProfilePreferences(
+          styles: {OutfitOccasion.business},
+        );
       final repository = InMemoryWardrobeRepository(
         initialItems: const [
           ClothingItem(
@@ -131,6 +134,9 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('2 items in your wardrobe'), findsOneWidget);
+      expect(find.text('Style preferences'), findsNothing);
+      expect(find.text('Business'), findsNothing);
+      expect(find.text('Wardrobe Insights'), findsOneWidget);
       await tester.tap(find.byTooltip('Edit display name'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -140,8 +146,6 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(store.preferences.displayName, 'Efe');
-      await tester.tap(find.text('Business'));
-      await tester.pumpAndSettle();
       expect(store.preferences.styles, {OutfitOccasion.business});
       await tester.tap(find.widgetWithText(OutlinedButton, 'Favorites'));
       await tester.pumpAndSettle();

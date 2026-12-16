@@ -113,7 +113,6 @@ void main() {
 
     expect(find.text('Add clothing'), findsOneWidget);
     expect(find.text('Size (optional)'), findsOneWidget);
-    await enter(tester, 'Name', 'Navy shirt');
     await choose(tester, 'Size (optional)', 'M');
     final save = find.text('Save clothing');
     await tester.ensureVisible(save);
@@ -121,6 +120,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final item = (await repository.getAll()).single;
+    expect(item.name, 'Navy T-Shirt');
     expect(item.category, ClothingCategory.tops);
     expect(item.subcategory, 'T-shirt');
     expect(item.color, 'Navy');
@@ -133,10 +133,11 @@ void main() {
   testWidgets('unavailable analysis keeps the complete manual path usable', (
     tester,
   ) async {
+    final repository = InMemoryWardrobeRepository();
     await tester.pumpWidget(
       MaterialApp(
         home: ClothingFormScreen(
-          repository: InMemoryWardrobeRepository(),
+          repository: repository,
           pickImage: () async => '/manual-photo.jpg',
           checkImageQuality: cleanPhoto,
         ),
@@ -164,6 +165,11 @@ void main() {
     expect(find.widgetWithText(TextFormField, 'Rain jacket'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Olive'), findsOneWidget);
     expect(find.widgetWithText(TextFormField, 'Outdoor'), findsOneWidget);
+    final save = find.text('Save clothing');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect((await repository.getAll()).single.name, 'Olive Rain Jacket');
   });
 
   testWidgets('declined upload consent never sends the selected photo', (
