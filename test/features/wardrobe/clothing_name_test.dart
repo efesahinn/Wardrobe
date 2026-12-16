@@ -14,7 +14,7 @@ void main() {
         category: ClothingCategory.tops,
         subcategory: ' T-shirt ',
       ),
-      'Blue T-shirt',
+      'Blue T-Shirt',
     );
     expect(
       generatedClothingName(
@@ -22,7 +22,7 @@ void main() {
         category: ClothingCategory.tops,
         subcategory: '  ',
       ),
-      'Blue Tops',
+      'Blue Top',
     );
     expect(
       generatedClothingName(
@@ -32,6 +32,28 @@ void main() {
       ).length,
       80,
     );
+  });
+
+  test('descriptive names use English clothing and color terms', () {
+    final examples = [
+      ('blue', ClothingCategory.tops, 't-shirt', 'Blue T-Shirt'),
+      ('black', ClothingCategory.bottoms, 'jeans', 'Black Jeans'),
+      ('grey', ClothingCategory.tops, 'hoodie', 'Grey Hoodie'),
+      ('white', ClothingCategory.shoes, 'sneakers', 'White Sneakers'),
+      ('dark green', ClothingCategory.tops, 'sweater', 'Dark Green Sweater'),
+      ('beige', ClothingCategory.outerwear, 'jacket', 'Beige Jacket'),
+      ('gri', ClothingCategory.tops, 'kapüşonlu', 'Grey Hoodie'),
+    ];
+    for (final (color, category, subcategory, expected) in examples) {
+      expect(
+        generatedClothingName(
+          color: color,
+          category: category,
+          subcategory: subcategory,
+        ),
+        expected,
+      );
+    }
   });
 
   testWidgets('manual metadata confirmation can save without entering a name', (
@@ -78,7 +100,7 @@ void main() {
     await tester.ensureVisible(find.text('Save clothing'));
     await tester.tap(find.text('Save clothing'));
     await tester.pumpAndSettle();
-    expect((await repository.getAll()).single.name, 'Blue T-shirt');
+    expect((await repository.getAll()).single.name, 'Blue T-Shirt');
   });
 
   testWidgets('clearing an existing name keeps the saved record name', (

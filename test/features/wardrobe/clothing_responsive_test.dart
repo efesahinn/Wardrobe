@@ -246,7 +246,7 @@ void main() {
         expect(tester.getBottomRight(save).dy, lessThanOrEqualTo(400));
         await tester.tap(save);
         await tester.pumpAndSettle();
-        final expectedName = editing ? 'Keyboard shirt' : 'Blue Tops';
+        final expectedName = editing ? 'Keyboard shirt' : 'Blue Top';
         final saved = (await repository.getAll())
             .where((item) => item.name == expectedName)
             .single;

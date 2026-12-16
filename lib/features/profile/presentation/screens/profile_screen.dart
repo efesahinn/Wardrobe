@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../outfit_recommendations/domain/outfit_journal.dart';
-import '../../../outfit_recommendations/presentation/widgets/occasion_row.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../domain/profile_preferences.dart';
 import '../widgets/wardrobe_insights_card.dart';
@@ -209,36 +208,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       tooltip: 'Edit display name',
                       onPressed: _loading || _saving ? null : _editName,
                       icon: const Icon(Icons.edit_outlined),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Card.outlined(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 12,
-                  children: [
-                    Text(
-                      'Style preferences',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    OccasionRow(
-                      selected: _preferences.styles,
-                      onSelected: _loading || _saving
-                          ? null
-                          : (style) {
-                              final styles = {..._preferences.styles};
-                              if (!styles.add(style)) styles.remove(style);
-                              _save(
-                                ProfilePreferences(
-                                  displayName: _preferences.displayName,
-                                  styles: Set.unmodifiable(styles),
-                                ),
-                              );
-                            },
                     ),
                   ],
                 ),
