@@ -24,7 +24,8 @@ class OutfitPromptField extends StatelessWidget {
           ? 'Describe your outfit...'
           : 'Optional AI Stylist request',
       floatingLabelBehavior: FloatingLabelBehavior.always,
-      hintText: "e.g. I'm happy and going to uni.",
+      hintText:
+          "I'm going to university. Create a comfortable casual outfit for me.",
       hintMaxLines: 3,
       helperText: aiOnly ? null : 'Leave blank for local outfit ideas.',
     ),

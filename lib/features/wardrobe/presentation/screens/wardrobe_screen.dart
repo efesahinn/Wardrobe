@@ -211,7 +211,7 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                       _view == _WardrobeView.category &&
                                           _category == category
                                       ? appSelected
-                                      : appCard,
+                                      : _categoryColor(category),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     side:
@@ -230,21 +230,41 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                       _category = category;
                                     }),
                                     child: Padding(
-                                      padding: const EdgeInsets.all(12),
+                                      padding: const EdgeInsets.all(14),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
+                                        spacing: 6,
                                         children: [
-                                          Text(
-                                            category.label,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  category.label,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    color: appInk,
+                                                  ),
+                                                ),
+                                              ),
+                                              Icon(
+                                                _categoryIcon(category),
+                                                size: 17,
+                                                color: appMuted,
+                                              ),
+                                            ],
                                           ),
                                           Text(
                                             '${counts[category] ?? 0}',
                                             style: Theme.of(context)
                                                 .textTheme
-                                                .titleLarge,
+                                                .headlineSmall
+                                                ?.copyWith(
+                                                  color: appInk,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
                                           ),
                                         ],
                                       ),
@@ -262,6 +282,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       children: [
                         ChoiceChip(
                           label: const Text('Recently Added'),
+                          labelStyle: const TextStyle(
+                            color: appInk,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          selectedColor: appSelected,
+                          backgroundColor: appCard,
                           selected: _view == _WardrobeView.recent,
                           onSelected: (_) => setState(() {
                             _view = _WardrobeView.recent;
@@ -270,6 +296,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                         ),
                         ChoiceChip(
                           label: const Text('All Items'),
+                          labelStyle: const TextStyle(
+                            color: appInk,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          selectedColor: appSelected,
+                          backgroundColor: appCard,
                           selected: _view == _WardrobeView.all,
                           onSelected: (_) => setState(() {
                             _view = _WardrobeView.all;
@@ -369,4 +401,22 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
       },
     );
   }
+
+  Color _categoryColor(ClothingCategory category) => switch (category) {
+    ClothingCategory.tops => const Color(0xFFF4EFE7),
+    ClothingCategory.bottoms => const Color(0xFFEEECE8),
+    ClothingCategory.dresses => const Color(0xFFF5ECEB),
+    ClothingCategory.outerwear => const Color(0xFFEFE8DE),
+    ClothingCategory.shoes => const Color(0xFFF0F1F0),
+    ClothingCategory.accessories => const Color(0xFFECE7E2),
+  };
+
+  IconData _categoryIcon(ClothingCategory category) => switch (category) {
+    ClothingCategory.tops => Icons.checkroom_outlined,
+    ClothingCategory.bottoms => Icons.straighten_outlined,
+    ClothingCategory.dresses => Icons.dry_cleaning_outlined,
+    ClothingCategory.outerwear => Icons.layers_outlined,
+    ClothingCategory.shoes => Icons.hiking_outlined,
+    ClothingCategory.accessories => Icons.watch_outlined,
+  };
 }

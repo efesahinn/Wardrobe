@@ -38,7 +38,7 @@ class ClothingImage extends StatelessWidget {
       child: ExcludeSemantics(
         child: ColoredBox(
           // Letterboxing keeps portrait, landscape, and square photos intact.
-          color: appBackground,
+          color: appCard,
           child: reference == null
               ? placeholder
               : Image.file(

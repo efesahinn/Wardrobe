@@ -268,6 +268,26 @@ void main() {
   });
 
   testWidgets(
+    'category surfaces and selected filters keep dark readable text',
+    (tester) async {
+      await start(tester, InMemoryWardrobeRepository.seeded());
+      final tops = find.byKey(const ValueKey(ClothingCategory.tops));
+      expect(tester.widget<Card>(tops).color, const Color(0xFFF4EFE7));
+      await selectCategory(tester, ClothingCategory.tops);
+      expect(tester.widget<Card>(tops).color, appSelected);
+      final selectedCard = tester.widget<Card>(tops);
+      expect((selectedCard.shape as RoundedRectangleBorder).side.color, appInk);
+      await tapText(tester, 'All Items');
+      final all = tester.widget<ChoiceChip>(
+        find.widgetWithText(ChoiceChip, 'All Items'),
+      );
+      expect(all.selected, isTrue);
+      expect(all.selectedColor, appSelected);
+      expect(all.labelStyle!.color, appInk);
+    },
+  );
+
+  testWidgets(
     'Recently Added shows four, categories count and grid uses two columns',
     (tester) async {
       final repo = InMemoryWardrobeRepository(

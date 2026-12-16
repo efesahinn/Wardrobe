@@ -25,14 +25,14 @@ class WeatherCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       color: weatherCardColor,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: 6,
           children: [
             Row(
               children: [
-                Icon(condition?.icon ?? Icons.cloud_outlined, size: 36),
+                Icon(condition?.icon ?? Icons.cloud_outlined, size: 30),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
