@@ -71,7 +71,10 @@ The same Worker also serves `POST /stylist`, using the existing demo token, rate
 
 - Maximum decoded image size: 4 MiB.
 - Accepted types: JPEG, PNG, WebP, HEIC, and HEIF.
-- Worker-to-Gemini timeout: 12 seconds; Flutter photo-analysis timeout: 60 seconds; Flutter AI Stylist timeout: 20 seconds.
+- Worker-to-Gemini timeout: 12 seconds; Flutter photo-analysis HTTP timeout: 30 seconds; Flutter AI Stylist HTTP timeout: 25 seconds, with a 27-second screen-level safeguard.
+- Clothing analysis shows a longer-wait notice after 8 seconds. A failed attempt offers a manual retry (with fresh upload consent) or manual metadata entry. AI Stylist distinguishes access, quota, timeout, invalid response, and service failures while retaining local outfit fallback.
+- Flutter debug diagnostics include only the feature, failure category, HTTP status, safe Worker error code, elapsed time, and manual fallback reason. They never include request bodies, prompts, images, tokens, or personal metadata.
+- The selected photo is used unchanged for wardrobe storage. Images over 4 MiB remain unsupported for AI upload; no image resizing is performed by this change.
 - Unsupported, oversized, timed-out, unauthorized, rate-limited, malformed, or out-of-contract responses fall back to manual metadata entry.
 - Diagnostic stages distinguish demo authentication, Worker rate limiting, request parsing/validation, Gemini authentication, Gemini quota, upstream HTTP/transport, response parsing, metadata validation, and timeout failures without recording payloads.
 - The Worker parses the documented raw REST `steps` response and does not rely on SDK-only `output_text` convenience properties.

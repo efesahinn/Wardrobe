@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:wardrobe_plus/core/network/ai_failure.dart';
 import 'package:wardrobe_plus/app.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/data/http_stylist_service.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/stylist_service.dart';
@@ -84,6 +85,19 @@ class _SlowStylist extends _Stylist {
     calls++;
     return pending.future;
   }
+}
+
+class _FailingStylist implements StylistService {
+  _FailingStylist(this.failure);
+  final AiHttpException failure;
+  @override
+  bool get isAvailable => true;
+  @override
+  Future<List<StylistOutfit>> recommend({
+    required String prompt,
+    required List<ClothingItem> wardrobe,
+    CurrentWeather? weather,
+  }) async => throw failure;
 }
 
 Future<void> _openOutfits(WidgetTester tester) async {
@@ -244,6 +258,34 @@ void main() {
     client.close();
   });
 
+  test(
+    'HTTP stylist distinguishes authentication, quota and Worker failures',
+    () async {
+      for (final (status, code, kind) in [
+        (401, 'unauthorized', AiFailureKind.authentication),
+        (503, 'upstream_quota_exceeded', AiFailureKind.quota),
+        (502, 'upstream_response_invalid', AiFailureKind.invalidResponse),
+        (503, 'service_not_configured', AiFailureKind.server),
+      ]) {
+        final client = MockClient(
+          (_) async => http.Response('{"error":"$code"}', status),
+        );
+        final service = HttpStylistService(
+          endpoint: Uri.parse('https://worker.example/stylist'),
+          demoToken: 'test-token',
+          client: client,
+        );
+        await expectLater(
+          service.recommend(prompt: 'Casual', wardrobe: wardrobe),
+          throwsA(
+            isA<AiHttpException>().having((error) => error.kind, 'kind', kind),
+          ),
+        );
+        client.close();
+      }
+    },
+  );
+
   testWidgets('invalid AI category combination falls back to local outfits', (
     tester,
   ) async {
@@ -275,6 +317,34 @@ void main() {
     expect(stylist.calls, 1);
     expect(find.textContaining('Showing rule-based outfits'), findsOneWidget);
     expect(find.text('RULE-BASED FALLBACK · YOUR OUTFIT'), findsWidgets);
+    expect(find.text('Outfit 1'), findsOneWidget);
+  });
+
+  testWidgets('quota failure is explained while local outfits remain usable', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(initialItems: wardrobe),
+        weatherService: _Weather(),
+        stylistService: _FailingStylist(
+          const AiHttpException(
+            AiFailureKind.quota,
+            503,
+            'upstream_quota_exceeded',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openOutfits(tester);
+    await tester.enterText(find.byType(TextField).last, 'Casual today');
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('AI Stylist is rate limited.'), findsOneWidget);
     expect(find.text('Outfit 1'), findsOneWidget);
   });
 
@@ -439,6 +509,10 @@ void main() {
     await tester.tap(find.text('Generate with AI'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
+    await tester.pump();
+    expect(stylist.calls, 1);
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
     await tester.pump();
     expect(stylist.calls, 1);
     await tester.ensureVisible(find.text('Generate Outfits'));

@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../core/network/ai_failure.dart';
 import '../domain/clothing_analysis_service.dart';
 import '../domain/clothing_item.dart';
 import '../domain/clothing_metadata.dart';
@@ -38,7 +38,7 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
     required this.endpoint,
     required this.demoAccessToken,
     this.client,
-    this.timeout = const Duration(seconds: 60),
+    this.timeout = const Duration(seconds: 30),
     this.maxImageBytes = 4 * 1024 * 1024,
   });
 
@@ -55,19 +55,6 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
     'style',
     'season',
   };
-
-  void _diagnostic(String stage, {int? status, String? code, int? elapsedMs}) {
-    if (!kDebugMode) return;
-    final safeCode = code != null && RegExp(r'^[a-z_]{1,64}$').hasMatch(code)
-        ? code
-        : 'unrecognized';
-    debugPrint(
-      'wardrobe_analysis stage=$stage'
-      '${status == null ? '' : ' status=$status'}'
-      '${code == null ? '' : ' code=$safeCode'}'
-      '${elapsedMs == null ? '' : ' elapsedMs=$elapsedMs'}',
-    );
-  }
 
   @override
   bool get isDevelopmentStub => false;
@@ -106,44 +93,52 @@ class HttpClothingAnalysisService implements ClothingAnalysisService {
             )
             .timeout(timeout);
       } on TimeoutException {
-        _diagnostic('timeout', elapsedMs: stopwatch.elapsedMilliseconds);
-        rethrow;
-      } on SocketException {
-        _diagnostic('connection', elapsedMs: stopwatch.elapsedMilliseconds);
-        rethrow;
-      } on http.ClientException {
-        _diagnostic('connection', elapsedMs: stopwatch.elapsedMilliseconds);
-        rethrow;
-      }
-      String? workerError;
-      if (response.statusCode != HttpStatus.ok) {
-        try {
-          final decoded = jsonDecode(response.body);
-          if (decoded is Map<String, dynamic> && decoded['error'] is String) {
-            workerError = decoded['error'] as String;
-          }
-        } on FormatException {
-          // A malformed error response still reports its HTTP status.
-        }
-        _diagnostic(
-          'http',
-          status: response.statusCode,
-          code: workerError,
+        logAiFailure(
+          'clothing',
+          AiFailureKind.timeout,
           elapsedMs: stopwatch.elapsedMilliseconds,
         );
-        throw HttpException(
-          'Clothing analysis failed with status ${response.statusCode}.',
+        rethrow;
+      } on SocketException {
+        logAiFailure(
+          'clothing',
+          AiFailureKind.network,
+          elapsedMs: stopwatch.elapsedMilliseconds,
         );
+        rethrow;
+      } on http.ClientException {
+        logAiFailure(
+          'clothing',
+          AiFailureKind.network,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
+        rethrow;
       }
-      _diagnostic(
-        'http',
-        status: response.statusCode,
-        elapsedMs: stopwatch.elapsedMilliseconds,
-      );
+      if (response.statusCode != HttpStatus.ok) {
+        final failure = AiHttpException.fromResponse(
+          response.statusCode,
+          response.body,
+        );
+        logAiFailure(
+          'clothing',
+          failure.kind,
+          statusCode: failure.statusCode,
+          workerCode: failure.workerCode,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
+        throw failure;
+      }
       try {
         return _parseSuggestion(response.body);
-      } on FormatException {
-        _diagnostic('metadata_parse', elapsedMs: stopwatch.elapsedMilliseconds);
+      } on FormatException catch (error) {
+        logAiFailure(
+          'clothing',
+          error.message == 'Invalid analysis metadata.'
+              ? AiFailureKind.invalidMetadata
+              : AiFailureKind.invalidResponse,
+          statusCode: response.statusCode,
+          elapsedMs: stopwatch.elapsedMilliseconds,
+        );
         rethrow;
       }
     } finally {

@@ -32,6 +32,24 @@ class RecordingUploadAnalysisService implements ClothingAnalysisService {
   }
 }
 
+class _RetryAnalysisService implements ClothingAnalysisService {
+  int calls = 0;
+  @override
+  bool get isDevelopmentStub => false;
+  @override
+  bool get requiresPhotoUploadConsent => true;
+  @override
+  Future<ClothingAnalysisSuggestion> analyze(String imagePath) async {
+    calls++;
+    if (calls == 1) throw TimeoutException('late response');
+    return const ClothingAnalysisSuggestion(
+      category: ClothingCategory.tops,
+      color: 'Blue',
+      season: ClothingSeason.summer,
+    );
+  }
+}
+
 Future<void> choose(WidgetTester tester, String label, String option) async {
   final field = find.byWidgetPredicate(
     (widget) =>
@@ -241,7 +259,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
 
-    expect(find.text('Analyzing your photo…'), findsOneWidget);
+    expect(find.text('Analyzing your clothing...'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     await tester.tap(selectPhoto);
     await tester.pump();
@@ -283,6 +301,10 @@ void main() {
 
     expect(service.calls, 1);
     expect(find.byType(LinearProgressIndicator), findsNothing);
+    expect(find.text('Try Again'), findsOneWidget);
+    expect(find.text('Enter Details Manually'), findsOneWidget);
+    await tester.tap(find.text('Enter Details Manually'));
+    await tester.pumpAndSettle();
     expect(
       find.text(
         'We could not analyze this photo. Enter the metadata manually to continue.',
@@ -295,6 +317,69 @@ void main() {
     await confirmMetadata(tester);
     expect(find.widgetWithText(TextFormField, 'Green'), findsOneWidget);
     expect(find.text('Remove image'), findsOneWidget);
+  });
+
+  testWidgets(
+    'slow analysis shows honest notice and cannot be submitted twice',
+    (tester) async {
+      final pending = Completer<ClothingAnalysisSuggestion>();
+      final service = RecordingUploadAnalysisService(
+        suggestion: suggestion,
+        pending: pending.future,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ClothingFormScreen(
+            repository: InMemoryWardrobeRepository(),
+            pickImage: () async => '/slow.jpg',
+            checkImageQuality: cleanPhoto,
+            analysisService: service,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Choose gallery image'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Allow upload'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 9));
+      expect(find.text('This is taking longer than usual.'), findsOneWidget);
+      await tester.tap(find.text('Choose gallery image'));
+      await tester.pump();
+      expect(service.calls, 1);
+      pending.complete(suggestion);
+      await tester.pumpAndSettle();
+      expect(find.text('This is taking longer than usual.'), findsNothing);
+    },
+  );
+
+  testWidgets('manual retry repeats consent and accepts the later suggestion', (
+    tester,
+  ) async {
+    final service = _RetryAnalysisService();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ClothingFormScreen(
+          repository: InMemoryWardrobeRepository(),
+          pickImage: () async => '/retry.jpg',
+          checkImageQuality: cleanPhoto,
+          analysisService: service,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Choose gallery image'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Allow upload'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('timed out'), findsOneWidget);
+    await tester.tap(find.text('Try Again'));
+    await tester.pumpAndSettle();
+    expect(service.calls, 1);
+    expect(find.text('Upload photo for analysis?'), findsOneWidget);
+    await tester.tap(find.text('Allow upload'));
+    await tester.pumpAndSettle();
+    expect(service.calls, 2);
+    expect(find.text('Review clothing metadata'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'Blue'), findsOneWidget);
   });
 
   testWidgets('recovered photo needs quality approval and upload consent', (
