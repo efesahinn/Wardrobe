@@ -1,34 +1,33 @@
 # Wardrobe+
 
-Wardrobe+ is a mobile wardrobe assistant proposed for the **SE380 Mobile Application Development course**. The mobile client will be developed with **Flutter and Dart**.
+Wardrobe+ is a **Flutter and Dart** mobile wardrobe assistant for the **SE380 Mobile Application Development course**.
 
-Users photograph and add their real clothing items to a digital wardrobe, preferably against a plain white background. The application checks basic image quality, suggests clothing metadata with AI, and asks the user to confirm or correct the result. It then recommends several daily outfits made only from the user's own wardrobe, considering weather, occasion or destination, wearing history, and—at a later stage—optional calendar context.
+Users photograph or select clothing items and add them to a digital wardrobe. The app checks basic image quality and supports browsing, filtering, editing, and deleting garments. SQLite stores clothing records and managed files hold the photos on the device. Size is entered manually and validated by category.
 
-A key interaction is **Smart Quick Swap**: the user can tap an item in a suggested outfit and immediately see compatible alternatives while the remaining outfit items stay fixed. Selecting **“I Wore This”** records the latest edited version of the outfit.
+Home shows weather, today's local calendar schedule, and two curated inspiration looks from bundled assets. Outfit generation happens in Outfits, which separates Smart Generate (local, no prompt) from the prompt-based AI Stylist; both share the same result cards and actions. The Wardrobe tab shows live category counts, the four most recently added items by default, and a photo grid with All Items and category filters.
 
-## Confirmed MVP scope
+Optional live analysis uses a Cloudflare Worker to request metadata suggestions from Gemini after explicit upload consent. Users can confirm or correct suggestions, or continue with manual entry. A default build runs in manual mode. Live analysis requires the Worker URL and demo token at build time.
+
+## Planned MVP capabilities
 
 - User authentication
-- Clothing photo capture/upload and image-quality feedback
-- AI-suggested category, subcategory, color, season, and style
-- User confirmation and correction of AI metadata
-- Digital wardrobe browsing and item management
-- Optional, category-appropriate size entered manually by the user
 - Weather and occasion/destination input
 - Multiple daily AI outfit recommendations
-- Smart Quick Swap for a selected outfit item
-- “I Wore This” logging of the final edited outfit
-- Favorite outfits organized under categories such as Casual, Business, Formal, and Sport
+- Smart Quick Swap for a selected outfit item while the rest of the outfit stays fixed
 
-Advanced analytics and optional calendar integration are planned for a later phase.
+Outfits provides local rule-based recommendations for four occasions, with ranked same-category Smart Quick Swap alternatives from owned clothing. With explicit consent and a configured Worker, AI Stylist can suggest up to three owned-item outfits from a natural-language request; invalid or unavailable AI results fall back to local rules. Users can save favorites by occasion and record the final edited outfit with “I Wore This.” SQLite stores both across restarts; duplicate same-day wear records are ignored. Wear History groups records by date. Profile's Wardrobe Insights shows weekly or monthly garment wears, wardrobe utilization, most worn and never worn garments from saved wear history. Deleted clothing remains named in past outfit records. The Profile screen saves a local display name. Saved style preferences remain readable for compatibility, while occasion selection stays in Outfits.
 
 ## Documentation
 
 See the full [Project Proposal](docs/PROJECT_PROPOSAL.md) for requirements, user flow, architecture candidates, feasibility, milestones, risks, deliverables, and evaluation criteria. A formatted [PDF version](docs/Wardrobe_Plus_Project_Proposal.pdf) is also available for submission and download.
 
-## Technology status
+See [Architecture](docs/ARCHITECTURE.md) for the current app structure, local storage, navigation, and tests. See [Live Clothing Analysis](docs/LIVE_CLOTHING_ANALYSIS.md) for the Worker setup, privacy boundary, and Flutter configuration.
 
-- **Confirmed:** Flutter and Dart mobile client
-- **Proposed / subject to evaluation:** Firebase Authentication, Cloud Firestore, Cloud Storage, an external or hosted AI service, and a weather API
+## Run locally
 
-> Project status: proposal and planning. Features described here have not yet been presented as implemented.
+Run these commands from the project root with Flutter installed.
+
+```sh
+flutter pub get
+flutter run
+```
