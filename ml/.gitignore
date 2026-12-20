@@ -1,0 +1,13 @@
+# Third-party datasets are downloaded locally and never committed.
+data/raw/
+data/processed/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# Dart reference package
+dart_reference/.dart_tool/
+dart_reference/pubspec.lock
+dart_reference/build/

@@ -1,0 +1,28 @@
+{
+  "fashionstylist_v1_en": {
+    "name": "FashionStylist V1 (English annotation files)",
+    "homepage": "https://github.com/recsys-benchmark/FashionStylist",
+    "paper": "https://arxiv.org/abs/2604.09249",
+    "license": "CC BY-NC 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-nc/4.0/legalcode",
+    "license_source": "LICENSE file at the pinned commit (verified 2026-12-20). The arXiv paper itself carries CC BY-NC-SA 4.0; that applies to the paper, not the data.",
+    "commercial_use": false,
+    "attribution": "FashionStylist Authors (2026). FashionStylist: An Expert Knowledge-enhanced Multimodal Dataset for Fashion Understanding.",
+    "license_tag": "cc-by-nc-4.0:fashionstylist",
+    "pinned_commit": "f834484cecaed20d08fea97be7781426063a7275",
+    "base_url": "https://raw.githubusercontent.com/recsys-benchmark/FashionStylist/f834484cecaed20d08fea97be7781426063a7275/Dataset",
+    "files": {
+      "Female/look_en.csv": "6ec0c54b435179de918c95dcf02cbfc2379c5fee4847b757d851c0844d8abe5b",
+      "Female/label_en.csv": "73b33c3ae7bfd60e69177f8d404007b768c09419f6343de9698c4e9695a3f29a",
+      "Male/look_en.csv": "a0e05c304c3e9fd21b37a9e0445f1499178359f47f6345126838359aec4fe923",
+      "Male/label_en.csv": "6bdd207332f9c6bf075bbfadc804c103cb4c601fea703bdac30be93d87b6176b",
+      "Child/look_en.csv": "83d85a52726c8f126ed7d0bea9f3f4737b2c9f075353d750f19e63b032bca0d1",
+      "Child/label_en.csv": "6750dc97d2a5a3712ba460cd36fd833493cdf3e983014b69cc2952869748ba39"
+    },
+    "subsets": {
+      "Female": {"gender": "women", "adult": true},
+      "Male": {"gender": "men", "adult": true},
+      "Child": {"gender": "children", "adult": false}
+    }
+  }
+}

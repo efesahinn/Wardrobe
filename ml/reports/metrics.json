@@ -1,0 +1,3005 @@
+{
+  "engine_source": "dart_outfit_engine",
+  "splits": {
+    "train": 484,
+    "val": 104,
+    "test": 104
+  },
+  "split_by_gender": {
+    "train": {
+      "women": 298,
+      "men": 186
+    },
+    "val": {
+      "women": 64,
+      "men": 40
+    },
+    "test": {
+      "women": 64,
+      "men": 40
+    }
+  },
+  "leakage_audit": {
+    "item_ids_shared_between_splits": 0,
+    "normalized_titles_shared_between_splits": 338,
+    "linked_groups": 689,
+    "largest_linked_group": 3,
+    "outfits_in_multi_outfit_groups": 5,
+    "title_novel_test_outfits": 18
+  },
+  "examples": {
+    "train": {
+      "positive": 484,
+      "random_all": 968,
+      "one_swap": 968,
+      "hard_style": 696
+    },
+    "val": {
+      "positive": 104,
+      "random_all": 104,
+      "one_swap": 104,
+      "hard_style": 67
+    },
+    "test": {
+      "positive": 104,
+      "random_all": 104,
+      "one_swap": 103,
+      "hard_style": 75
+    },
+    "val_fitb_questions": 387,
+    "test_fitb_questions": 383
+  },
+  "selection": [
+    {
+      "feature_set": "color_only",
+      "C": 0.01,
+      "val_auc": 0.5837762237762237,
+      "val_fitb": 0.3979328165374677,
+      "n_features": 7
+    },
+    {
+      "feature_set": "color_only",
+      "C": 0.03,
+      "val_auc": 0.5847202797202797,
+      "val_fitb": 0.3992248062015504,
+      "n_features": 7
+    },
+    {
+      "feature_set": "color_only",
+      "C": 0.1,
+      "val_auc": 0.583986013986014,
+      "val_fitb": 0.4043927648578811,
+      "n_features": 7
+    },
+    {
+      "feature_set": "color_only",
+      "C": 0.3,
+      "val_auc": 0.5831818181818182,
+      "val_fitb": 0.4043927648578811,
+      "n_features": 7
+    },
+    {
+      "feature_set": "color_only",
+      "C": 1.0,
+      "val_auc": 0.5832517482517483,
+      "val_fitb": 0.4069767441860465,
+      "n_features": 7
+    },
+    {
+      "feature_set": "color_only",
+      "C": 3.0,
+      "val_auc": 0.5832167832167832,
+      "val_fitb": 0.4069767441860465,
+      "n_features": 7
+    },
+    {
+      "feature_set": "color_only",
+      "C": 10.0,
+      "val_auc": 0.5831468531468531,
+      "val_fitb": 0.4069767441860465,
+      "n_features": 7
+    },
+    {
+      "feature_set": "style_only",
+      "C": 0.01,
+      "val_auc": 0.6484790209790211,
+      "val_fitb": 0.3835055986218777,
+      "n_features": 5
+    },
+    {
+      "feature_set": "style_only",
+      "C": 0.03,
+      "val_auc": 0.6568006993006993,
+      "val_fitb": 0.3835055986218777,
+      "n_features": 5
+    },
+    {
+      "feature_set": "style_only",
+      "C": 0.1,
+      "val_auc": 0.6546503496503496,
+      "val_fitb": 0.37058570198105084,
+      "n_features": 5
+    },
+    {
+      "feature_set": "style_only",
+      "C": 0.3,
+      "val_auc": 0.6548951048951049,
+      "val_fitb": 0.3671403962101636,
+      "n_features": 5
+    },
+    {
+      "feature_set": "style_only",
+      "C": 1.0,
+      "val_auc": 0.6543006993006993,
+      "val_fitb": 0.3671403962101636,
+      "n_features": 5
+    },
+    {
+      "feature_set": "style_only",
+      "C": 3.0,
+      "val_auc": 0.6542482517482517,
+      "val_fitb": 0.3671403962101636,
+      "n_features": 5
+    },
+    {
+      "feature_set": "style_only",
+      "C": 10.0,
+      "val_auc": 0.6541083916083916,
+      "val_fitb": 0.3671403962101636,
+      "n_features": 5
+    },
+    {
+      "feature_set": "color_style",
+      "C": 0.01,
+      "val_auc": 0.6649475524475524,
+      "val_fitb": 0.4745908699397071,
+      "n_features": 12
+    },
+    {
+      "feature_set": "color_style",
+      "C": 0.03,
+      "val_auc": 0.6717307692307692,
+      "val_fitb": 0.47717484926787257,
+      "n_features": 12
+    },
+    {
+      "feature_set": "color_style",
+      "C": 0.1,
+      "val_auc": 0.6742132867132867,
+      "val_fitb": 0.4836347975882859,
+      "n_features": 12
+    },
+    {
+      "feature_set": "color_style",
+      "C": 0.3,
+      "val_auc": 0.6745629370629371,
+      "val_fitb": 0.4862187769164513,
+      "n_features": 12
+    },
+    {
+      "feature_set": "color_style",
+      "C": 1.0,
+      "val_auc": 0.6752272727272728,
+      "val_fitb": 0.4836347975882859,
+      "n_features": 12
+    },
+    {
+      "feature_set": "color_style",
+      "C": 3.0,
+      "val_auc": 0.675297202797203,
+      "val_fitb": 0.4810508182601206,
+      "n_features": 12
+    },
+    {
+      "feature_set": "color_style",
+      "C": 10.0,
+      "val_auc": 0.675506993006993,
+      "val_fitb": 0.4810508182601206,
+      "n_features": 12
+    },
+    {
+      "feature_set": "full",
+      "C": 0.01,
+      "val_auc": 0.6635664335664335,
+      "val_fitb": 0.49870801033591733,
+      "n_features": 17
+    },
+    {
+      "feature_set": "full",
+      "C": 0.03,
+      "val_auc": 0.6795104895104895,
+      "val_fitb": 0.5064599483204134,
+      "n_features": 17
+    },
+    {
+      "feature_set": "full",
+      "C": 0.1,
+      "val_auc": 0.6826223776223777,
+      "val_fitb": 0.5064599483204134,
+      "n_features": 17
+    },
+    {
+      "feature_set": "full",
+      "C": 0.3,
+      "val_auc": 0.6840909090909092,
+      "val_fitb": 0.49870801033591733,
+      "n_features": 17
+    },
+    {
+      "feature_set": "full",
+      "C": 1.0,
+      "val_auc": 0.6843356643356644,
+      "val_fitb": 0.49870801033591733,
+      "n_features": 17
+    },
+    {
+      "feature_set": "full",
+      "C": 3.0,
+      "val_auc": 0.6846503496503497,
+      "val_fitb": 0.5012919896640827,
+      "n_features": 17
+    },
+    {
+      "feature_set": "full",
+      "C": 10.0,
+      "val_auc": 0.6845804195804196,
+      "val_fitb": 0.5012919896640827,
+      "n_features": 17
+    }
+  ],
+  "selected": {
+    "feature_set": "full",
+    "C": 3.0,
+    "val_auc": 0.6846503496503497,
+    "val_fitb": 0.5012919896640827,
+    "n_features": 17
+  },
+  "boosted_trees": {
+    "val_auc": 0.6625174825174827,
+    "val_fitb": 0.3992248062015504,
+    "val_auc_gain_over_lr": -0.022132867132866996,
+    "kept": false
+  },
+  "hybrid_selection": [
+    {
+      "lambda": 0.5,
+      "val_auc": 0.5611363636363637,
+      "val_fitb": 0.3178294573643411
+    },
+    {
+      "lambda": 1,
+      "val_auc": 0.5742482517482519,
+      "val_fitb": 0.3774763135228252
+    },
+    {
+      "lambda": 2,
+      "val_auc": 0.5938986013986013,
+      "val_fitb": 0.40094745908699403
+    },
+    {
+      "lambda": 4,
+      "val_auc": 0.6246853146853146,
+      "val_fitb": 0.42721791559000855
+    },
+    {
+      "lambda": 8,
+      "val_auc": 0.6568706293706295,
+      "val_fitb": 0.4608096468561585
+    },
+    {
+      "lambda": 16,
+      "val_auc": 0.6732692307692307,
+      "val_fitb": 0.49569336778639106
+    }
+  ],
+  "hybrid_lambda": 16,
+  "label_shuffle_sanity_val": {
+    "auc": 0.5474125874125875,
+    "fitb": 0.2454780361757106
+  },
+  "learning_curve_val": [
+    {
+      "train_outfits": 121,
+      "val_auc": 0.6448601398601399,
+      "val_fitb": 0.4134366925064599
+    },
+    {
+      "train_outfits": 242,
+      "val_auc": 0.6961363636363638,
+      "val_fitb": 0.4702842377260982
+    },
+    {
+      "train_outfits": 363,
+      "val_auc": 0.7036013986013987,
+      "val_fitb": 0.4599483204134367
+    },
+    {
+      "train_outfits": 484,
+      "val_auc": 0.6853146853146854,
+      "val_fitb": 0.4883720930232558
+    }
+  ],
+  "test_results": {
+    "constant (naive)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.5,
+        "low": 0.5,
+        "high": 0.5
+      },
+      "fitb": {
+        "value": 0.25,
+        "low": 0.25,
+        "high": 0.25
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.5,
+            "low": 0.5,
+            "high": 0.5
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.5,
+            "low": 0.5,
+            "high": 0.5
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.5,
+            "low": 0.5,
+            "high": 0.5
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.25
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.25
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.25
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.25
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.5,
+              "low": 0.5,
+              "high": 0.5
+            },
+            "fitb": {
+              "value": 0.25,
+              "low": 0.25,
+              "high": 0.25
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5
+        },
+        "fitb": {
+          "value": 0.25,
+          "low": 0.25,
+          "high": 0.25
+        }
+      }
+    },
+    "simple rules (category/colour/style)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.5411211129296236,
+        "low": 0.5026393066780808,
+        "high": 0.5846444897406863
+      },
+      "fitb": {
+        "value": 0.2667536988685814,
+        "low": 0.23091891348202548,
+        "high": 0.30696007127200475
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.492603550295858,
+            "low": 0.4235715606508876,
+            "high": 0.5673088480029586
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.46443241224794624,
+            "low": 0.42676056676404694,
+            "high": 0.5013934059200603
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.7137179487179487,
+            "low": 0.6659224759615384,
+            "high": 0.7627007107475857
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.29692556634304207
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.24885844748858443
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.2700320512820513
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.24595469255663427
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.6096874999999999,
+              "low": 0.538560738477273,
+              "high": 0.6766384479717813
+            },
+            "fitb": {
+              "value": 0.35458612975391496,
+              "low": 0.2814802663555944,
+              "high": 0.4272781385281385
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.48022762345679015,
+              "low": 0.43086969251307716,
+              "high": 0.5340678052401977
+            },
+            "fitb": {
+              "value": 0.21082621082621084,
+              "low": 0.17492778675766288,
+              "high": 0.24964689452894712
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.5771059782608696,
+              "low": 0.4955256892230577,
+              "high": 0.6544706320028011
+            },
+            "fitb": {
+              "value": 0.2764227642276422,
+              "low": 0.20833333333333337,
+              "high": 0.3505901067323481
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.48578319370398587,
+              "low": 0.43985904077053095,
+              "high": 0.5362376132464155
+            },
+            "fitb": {
+              "value": 0.21845238095238095,
+              "low": 0.17234993846950997,
+              "high": 0.27390725231646484
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.5190373563218391,
+              "low": 0.4352224991827395,
+              "high": 0.6074834528737846
+            },
+            "fitb": {
+              "value": 0.2620967741935484,
+              "low": 0.19936756710839282,
+              "high": 0.32343806797528163
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.5192592592592593,
+              "low": 0.45293134093915344,
+              "high": 0.5851451884581583
+            },
+            "fitb": {
+              "value": 0.2738095238095238,
+              "low": 0.2065097945532728,
+              "high": 0.35858585858585856
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.5749434389140271,
+              "low": 0.48860588235294117,
+              "high": 0.6636390730587786
+            },
+            "fitb": {
+              "value": 0.2934027777777778,
+              "low": 0.22293281653746774,
+              "high": 0.38052339432056415
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.5429487179487179,
+              "low": 0.45980826465201463,
+              "high": 0.6195487570028011
+            },
+            "fitb": {
+              "value": 0.252906976744186,
+              "low": 0.17054163640764952,
+              "high": 0.3333749999999999
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.555990318676886,
+              "low": 0.5068106235050835,
+              "high": 0.6101597924659924
+            },
+            "fitb": {
+              "value": 0.29401881720430106,
+              "low": 0.24961826182618266,
+              "high": 0.34613052897507557
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.5429487179487179,
+              "low": 0.45980826465201463,
+              "high": 0.6195487570028011
+            },
+            "fitb": {
+              "value": 0.252906976744186,
+              "low": 0.17054163640764952,
+              "high": 0.3333749999999999
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.6426767676767677,
+          "low": 0.5387867647058824,
+          "high": 0.7461181925748356
+        },
+        "fitb": {
+          "value": 0.35416666666666663,
+          "low": 0.2527064514330322,
+          "high": 0.47110792233560084
+        }
+      }
+    },
+    "Wardrobe+ OutfitEngine (normalized inputs)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.49815875613747945,
+        "low": 0.4734522662806432,
+        "high": 0.524360245195452
+      },
+      "fitb": {
+        "value": 0.2558746736292428,
+        "low": 0.22488316005339318,
+        "high": 0.29046030819599655
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.5040680473372781,
+            "low": 0.4562892936390533,
+            "high": 0.557379114275148
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.49355862584017923,
+            "low": 0.46918812070934107,
+            "high": 0.5188165141896938
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.4962820512820513,
+            "low": 0.4563550235070994,
+            "high": 0.5366198489010988
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.2904530744336569
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.2568493150684932
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.23958333333333331
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.23705501618122976
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.4959374999999999,
+              "low": 0.44877371700352353,
+              "high": 0.5462645488980716
+            },
+            "fitb": {
+              "value": 0.23769574944071592,
+              "low": 0.17142526455026455,
+              "high": 0.304649737679539
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.5040991512345678,
+              "low": 0.47410975032004793,
+              "high": 0.5320820296765055
+            },
+            "fitb": {
+              "value": 0.2674501424501424,
+              "low": 0.23604616225895822,
+              "high": 0.3038632831181252
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.49796195652173914,
+              "low": 0.4351686507936508,
+              "high": 0.5676236091944109
+            },
+            "fitb": {
+              "value": 0.2388211382113821,
+              "low": 0.17324317738791423,
+              "high": 0.3086516203703703
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.502030972328002,
+              "low": 0.45476609220344183,
+              "high": 0.5479114942577434
+            },
+            "fitb": {
+              "value": 0.26964285714285713,
+              "low": 0.22328128192269828,
+              "high": 0.3170459692028985
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.4725215517241379,
+              "low": 0.41438319047759914,
+              "high": 0.5341716933428889
+            },
+            "fitb": {
+              "value": 0.24865591397849462,
+              "low": 0.19673205885296768,
+              "high": 0.31044485373613806
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.4696296296296296,
+              "low": 0.3995706322662845,
+              "high": 0.544314935064935
+            },
+            "fitb": {
+              "value": 0.2576530612244898,
+              "low": 0.17948008849557523,
+              "high": 0.34579821200510846
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.5384615384615384,
+              "low": 0.5039436274509804,
+              "high": 0.5823943957150455
+            },
+            "fitb": {
+              "value": 0.2560763888888889,
+              "low": 0.19641476435935196,
+              "high": 0.3228129737925059
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.49230769230769234,
+              "low": 0.4256749700828648,
+              "high": 0.5546331957516168
+            },
+            "fitb": {
+              "value": 0.21996124031007752,
+              "low": 0.17168236901092743,
+              "high": 0.2666810344827586
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.49705526421944324,
+              "low": 0.461773489540232,
+              "high": 0.5355980462033041
+            },
+            "fitb": {
+              "value": 0.2560483870967742,
+              "low": 0.21673089591567854,
+              "high": 0.3001481526441247
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.49230769230769234,
+              "low": 0.4256749700828648,
+              "high": 0.5546331957516168
+            },
+            "fitb": {
+              "value": 0.21996124031007752,
+              "low": 0.17168236901092743,
+              "high": 0.2666810344827586
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.5587121212121212,
+          "low": 0.4880427170868347,
+          "high": 0.6323549284578696
+        },
+        "fitb": {
+          "value": 0.2734375,
+          "low": 0.20366700542005423,
+          "high": 0.34316993464052287
+        }
+      }
+    },
+    "Wardrobe+ OutfitEngine (raw dataset strings)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.4737452264048009,
+        "low": 0.4503231364173188,
+        "high": 0.4957482003271429
+      },
+      "fitb": {
+        "value": 0.2530461270670148,
+        "low": 0.21261846011736074,
+        "high": 0.29123053516489444
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.49121671597633143,
+            "low": 0.4526546320266272,
+            "high": 0.5327928531804733
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.49691934279312916,
+            "low": 0.47519173368128664,
+            "high": 0.5192786127707244
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.4176923076923077,
+            "low": 0.37718378817873305,
+            "high": 0.45113737535612536
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.261326860841424
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.23515981735159813
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.2636217948717949
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.24676375404530743
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.48979166666666674,
+              "low": 0.4353524246550791,
+              "high": 0.5313789086085738
+            },
+            "fitb": {
+              "value": 0.28859060402684567,
+              "low": 0.22617296918767504,
+              "high": 0.34673753665689144
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.47371720679012347,
+              "low": 0.4301060606060606,
+              "high": 0.516907444434625
+            },
+            "fitb": {
+              "value": 0.23041310541310545,
+              "low": 0.18339444444444442,
+              "high": 0.2797339509199113
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.45278532608695654,
+              "low": 0.3846136363636364,
+              "high": 0.5131601133361147
+            },
+            "fitb": {
+              "value": 0.22052845528455284,
+              "low": 0.14681599419831223,
+              "high": 0.29761904761904756
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.48007108403147997,
+              "low": 0.4305541647830018,
+              "high": 0.5338710635769459
+            },
+            "fitb": {
+              "value": 0.24166666666666664,
+              "low": 0.18351303867009133,
+              "high": 0.3014482368896926
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.4694683908045977,
+              "low": 0.42726965641375403,
+              "high": 0.5110334354474696
+            },
+            "fitb": {
+              "value": 0.2775537634408602,
+              "low": 0.20317906836055655,
+              "high": 0.3563732840197254
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.43851851851851853,
+              "low": 0.37767305107526883,
+              "high": 0.48427093086766543
+            },
+            "fitb": {
+              "value": 0.2389455782312925,
+              "low": 0.1686896281091524,
+              "high": 0.3188448256340579
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.45050904977375567,
+              "low": 0.38199009433962267,
+              "high": 0.5144191176470588
+            },
+            "fitb": {
+              "value": 0.2152777777777778,
+              "low": 0.14215529160382104,
+              "high": 0.28452880931329205
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.5086538461538461,
+              "low": 0.44841195806680884,
+              "high": 0.5666689560439561
+            },
+            "fitb": {
+              "value": 0.23740310077519378,
+              "low": 0.1583200354609929,
+              "high": 0.31789143041237117
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.4612747075433643,
+              "low": 0.42879083994709,
+              "high": 0.4900636727793744
+            },
+            "fitb": {
+              "value": 0.2674731182795699,
+              "low": 0.21877743525682358,
+              "high": 0.31661293654441774
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.5086538461538461,
+              "low": 0.44841195806680884,
+              "high": 0.5666689560439561
+            },
+            "fitb": {
+              "value": 0.23740310077519378,
+              "low": 0.1583200354609929,
+              "high": 0.31789143041237117
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.44696969696969696,
+          "low": 0.3220631729302353,
+          "high": 0.560614346590909
+        },
+        "fitb": {
+          "value": 0.140625,
+          "low": 0.06665094339622642,
+          "high": 0.21097046413502107
+        }
+      }
+    },
+    "logistic regression [full] (selected)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.7050941080196399,
+        "low": 0.6605955096357916,
+        "high": 0.7443411237339174
+      },
+      "fitb": {
+        "value": 0.5065274151436031,
+        "low": 0.4438435733879763,
+        "high": 0.5677083333333334
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.7238350591715976,
+            "low": 0.6408099112426036,
+            "high": 0.7890625
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.6442307692307693,
+            "low": 0.5872851080025278,
+            "high": 0.7003647011689291
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.7626923076923078,
+            "low": 0.7086201968806399,
+            "high": 0.8164931943056943
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.5728155339805825
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.5068493150684932
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.49038461538461536
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.4563106796116505
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.6829166666666667,
+              "low": 0.6040872709702947,
+              "high": 0.7668775077160493
+            },
+            "fitb": {
+              "value": 0.44966442953020136,
+              "low": 0.3599820359281437,
+              "high": 0.5454720279720279
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.728684413580247,
+              "low": 0.6795387633823263,
+              "high": 0.7749504286917461
+            },
+            "fitb": {
+              "value": 0.5427350427350427,
+              "low": 0.45999193548387096,
+              "high": 0.6154000000000001
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.7038043478260869,
+              "low": 0.6032550416864738,
+              "high": 0.7903532762955153
+            },
+            "fitb": {
+              "value": 0.45121951219512196,
+              "low": 0.32393330571665285,
+              "high": 0.5851128697457187
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.7047473978167047,
+              "low": 0.62522951007326,
+              "high": 0.7780751390855233
+            },
+            "fitb": {
+              "value": 0.4857142857142857,
+              "low": 0.375,
+              "high": 0.5874125874125874
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.7112068965517242,
+              "low": 0.6495949464177686,
+              "high": 0.7771161342527442
+            },
+            "fitb": {
+              "value": 0.5967741935483871,
+              "low": 0.5026069518716577,
+              "high": 0.6864966421490245
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.6641975308641975,
+              "low": 0.5742781245566747,
+              "high": 0.7556192118187952
+            },
+            "fitb": {
+              "value": 0.3979591836734694,
+              "low": 0.27527437737441957,
+              "high": 0.5256578947368421
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.6821266968325792,
+              "low": 0.5761421048675898,
+              "high": 0.7778993055555555
+            },
+            "fitb": {
+              "value": 0.5104166666666666,
+              "low": 0.39995145631067963,
+              "high": 0.613340909090909
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7403846153846154,
+              "low": 0.6676191356069405,
+              "high": 0.8142640689720583
+            },
+            "fitb": {
+              "value": 0.47674418604651164,
+              "low": 0.3332386363636364,
+              "high": 0.6097664324100868
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.6875352964905204,
+              "low": 0.6271522793199094,
+              "high": 0.7476541556433701
+            },
+            "fitb": {
+              "value": 0.4879032258064516,
+              "low": 0.4115175867691591,
+              "high": 0.559501317899471
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7403846153846154,
+              "low": 0.6676191356069405,
+              "high": 0.8142640689720583
+            },
+            "fitb": {
+              "value": 0.47674418604651164,
+              "low": 0.3332386363636364,
+              "high": 0.6097664324100868
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.7323232323232323,
+          "low": 0.6146656162464986,
+          "high": 0.8317772457820337
+        },
+        "fitb": {
+          "value": 0.484375,
+          "low": 0.30905594405594405,
+          "high": 0.6428571428571429
+        }
+      }
+    },
+    "boosted trees (same features)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.6879262138570648,
+        "low": 0.6444671764533543,
+        "high": 0.7304466432788191
+      },
+      "fitb": {
+        "value": 0.3981723237597911,
+        "low": 0.33545001278875664,
+        "high": 0.4613502366509806
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.6901812130177515,
+            "low": 0.6165749815088757,
+            "high": 0.7558293269230769
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.6207991038088125,
+            "low": 0.5609796351524293,
+            "high": 0.6804569910811742
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.7769871794871795,
+            "low": 0.7226527306551862,
+            "high": 0.8342261578232785
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.47572815533980584
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.3219178082191781
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.36538461538461536
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.4077669902912621
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.6348958333333333,
+              "low": 0.5532462619817832,
+              "high": 0.7211268245660301
+            },
+            "fitb": {
+              "value": 0.3624161073825503,
+              "low": 0.2598399631864199,
+              "high": 0.47692810457516344
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.7123842592592593,
+              "low": 0.6632427242420147,
+              "high": 0.7621637302917795
+            },
+            "fitb": {
+              "value": 0.42094017094017094,
+              "low": 0.3490453281214763,
+              "high": 0.4979495009193591
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.6773097826086956,
+              "low": 0.5783144394394395,
+              "high": 0.7762592853370885
+            },
+            "fitb": {
+              "value": 0.36585365853658536,
+              "low": 0.2417487684729064,
+              "high": 0.48725490196078425
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.7000507743082001,
+              "low": 0.6218898381155787,
+              "high": 0.7718039357063675
+            },
+            "fitb": {
+              "value": 0.42142857142857143,
+              "low": 0.3208955223880597,
+              "high": 0.5333435582822086
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.7007902298850575,
+              "low": 0.6407530199579833,
+              "high": 0.7650486765332303
+            },
+            "fitb": {
+              "value": 0.43951612903225806,
+              "low": 0.3357460491814896,
+              "high": 0.5556315104166666
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.705679012345679,
+              "low": 0.6123370370370371,
+              "high": 0.8000422932330827
+            },
+            "fitb": {
+              "value": 0.4030612244897959,
+              "low": 0.2892306757413709,
+              "high": 0.5208619505494506
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.6136877828054299,
+              "low": 0.5245258131303012,
+              "high": 0.6971961152882206
+            },
+            "fitb": {
+              "value": 0.34375,
+              "low": 0.23849664239099594,
+              "high": 0.45001760563380283
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7525641025641026,
+              "low": 0.6789434523809524,
+              "high": 0.8314339019189765
+            },
+            "fitb": {
+              "value": 0.4186046511627907,
+              "low": 0.2794556451612903,
+              "high": 0.5614309210526315
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.6745865268253328,
+              "low": 0.6163011874648118,
+              "high": 0.7314745888340694
+            },
+            "fitb": {
+              "value": 0.39314516129032256,
+              "low": 0.32124081692624157,
+              "high": 0.4693888690847518
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7525641025641026,
+              "low": 0.6789434523809524,
+              "high": 0.8314339019189765
+            },
+            "fitb": {
+              "value": 0.4186046511627907,
+              "low": 0.2794556451612903,
+              "high": 0.5614309210526315
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.6856060606060606,
+          "low": 0.5565573152337858,
+          "high": 0.7937165775401069
+        },
+        "fitb": {
+          "value": 0.3671875,
+          "low": 0.23607954545454546,
+          "high": 0.4902053274139844
+        }
+      }
+    },
+    "hybrid: engine context + ML (lambda=16)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.6645526459356247,
+        "low": 0.6232343122303229,
+        "high": 0.7055436524526197
+      },
+      "fitb": {
+        "value": 0.4751958224543081,
+        "low": 0.41071197261287934,
+        "high": 0.5365535248041775
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.6818139792899408,
+            "low": 0.6044760077662722,
+            "high": 0.7501617973372781
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.6096433905899925,
+            "low": 0.5576202169924456,
+            "high": 0.6624893375946346
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.716025641025641,
+            "low": 0.6642738644989878,
+            "high": 0.7702374904324532
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.5145631067961165
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.5
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.4519230769230769
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.441747572815534
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.6096874999999999,
+              "low": 0.5448167061570508,
+              "high": 0.6793718570466993
+            },
+            "fitb": {
+              "value": 0.3724832214765101,
+              "low": 0.28415675995788736,
+              "high": 0.46431650246305417
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.7044753086419753,
+              "low": 0.6543530015126365,
+              "high": 0.7538833348521176
+            },
+            "fitb": {
+              "value": 0.5405982905982906,
+              "low": 0.46063822059507203,
+              "high": 0.6118198172172908
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.6494565217391304,
+              "low": 0.5528141872691105,
+              "high": 0.745872390169639
+            },
+            "fitb": {
+              "value": 0.40853658536585363,
+              "low": 0.293850114416476,
+              "high": 0.5238498789346246
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.6999238385376999,
+              "low": 0.6210070836674686,
+              "high": 0.7762490759966777
+            },
+            "fitb": {
+              "value": 0.4714285714285714,
+              "low": 0.3610833333333333,
+              "high": 0.5726515151515151
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.65625,
+              "low": 0.584328180368533,
+              "high": 0.7326808031007161
+            },
+            "fitb": {
+              "value": 0.5524193548387096,
+              "low": 0.44442204301075267,
+              "high": 0.6514774061032863
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.6096296296296296,
+              "low": 0.5205246962014143,
+              "high": 0.7026313272982277
+            },
+            "fitb": {
+              "value": 0.3520408163265306,
+              "low": 0.23492564006024097,
+              "high": 0.46970827679782906
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.6826923076923077,
+              "low": 0.5860588161838162,
+              "high": 0.769699074074074
+            },
+            "fitb": {
+              "value": 0.4739583333333333,
+              "low": 0.3598089850795212,
+              "high": 0.580479525862069
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7083333333333334,
+              "low": 0.6374344053541815,
+              "high": 0.7816132798985124
+            },
+            "fitb": {
+              "value": 0.46511627906976744,
+              "low": 0.32109578255511434,
+              "high": 0.6044091710758377
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.645542557482856,
+              "low": 0.5903029227746419,
+              "high": 0.7031167485566608
+            },
+            "fitb": {
+              "value": 0.43951612903225806,
+              "low": 0.3641643225503985,
+              "high": 0.509939713064713
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7083333333333334,
+              "low": 0.6374344053541815,
+              "high": 0.7816132798985124
+            },
+            "fitb": {
+              "value": 0.46511627906976744,
+              "low": 0.32109578255511434,
+              "high": 0.6044091710758377
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.7222222222222222,
+          "low": 0.6328492980072464,
+          "high": 0.7956188378063378
+        },
+        "fitb": {
+          "value": 0.484375,
+          "low": 0.3225716845878136,
+          "high": 0.6351496138996139
+        }
+      }
+    },
+    "logistic regression [color_only] (ablation)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.6214539007092199,
+        "low": 0.5668488092826603,
+        "high": 0.668746350708724
+      },
+      "fitb": {
+        "value": 0.3866405570060922,
+        "low": 0.33871024647187437,
+        "high": 0.43560036354076004
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.636926775147929,
+            "low": 0.5536231046597633,
+            "high": 0.709463988535503
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.5791168782673637,
+            "low": 0.522813424556213,
+            "high": 0.632710192918079
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.6581410256410256,
+            "low": 0.58597334682861,
+            "high": 0.7274680584826133
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.4482200647249191
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.3789954337899543
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.3493589743589744
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.3681229773462783
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.6602083333333333,
+              "low": 0.5799225732806286,
+              "high": 0.7454879434071353
+            },
+            "fitb": {
+              "value": 0.412751677852349,
+              "low": 0.3403994576554025,
+              "high": 0.4955183108603925
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.6119791666666667,
+              "low": 0.5409867237845489,
+              "high": 0.6849245226177234
+            },
+            "fitb": {
+              "value": 0.37001424501424507,
+              "low": 0.3039767942483,
+              "high": 0.43329050044590783
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.6351902173913043,
+              "low": 0.5219655126849895,
+              "high": 0.7413316738432069
+            },
+            "fitb": {
+              "value": 0.40853658536585374,
+              "low": 0.32127834467120175,
+              "high": 0.5029114628194086
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.5719725818735721,
+              "low": 0.4781503123856593,
+              "high": 0.6625197975140337
+            },
+            "fitb": {
+              "value": 0.3398809523809524,
+              "low": 0.24931483614951355,
+              "high": 0.42621279761904757
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.6842672413793104,
+              "low": 0.5861597156954887,
+              "high": 0.7609924700178449
+            },
+            "fitb": {
+              "value": 0.4227150537634408,
+              "low": 0.34743223512981664,
+              "high": 0.4916041763927794
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.625432098765432,
+              "low": 0.49791531086308694,
+              "high": 0.7455094780219781
+            },
+            "fitb": {
+              "value": 0.36139455782312924,
+              "low": 0.26071565275084213,
+              "high": 0.45250904882154885
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.5893665158371041,
+              "low": 0.4750548574643661,
+              "high": 0.6943306010928961
+            },
+            "fitb": {
+              "value": 0.40451388888888884,
+              "low": 0.3055555555555556,
+              "high": 0.49464232377538825
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.6041666666666667,
+              "low": 0.5,
+              "high": 0.7029535842447027
+            },
+            "fitb": {
+              "value": 0.3643410852713178,
+              "low": 0.25632713607594937,
+              "high": 0.47493636040729337
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.627511093182735,
+              "low": 0.5562255531132352,
+              "high": 0.6906609107408526
+            },
+            "fitb": {
+              "value": 0.4102822580645161,
+              "low": 0.3498611111111111,
+              "high": 0.47092808699404026
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.6041666666666667,
+              "low": 0.5,
+              "high": 0.7029535842447027
+            },
+            "fitb": {
+              "value": 0.3643410852713178,
+              "low": 0.25632713607594937,
+              "high": 0.47493636040729337
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.639520202020202,
+          "low": 0.47630051691729325,
+          "high": 0.7709972958328222
+        },
+        "fitb": {
+          "value": 0.40234375,
+          "low": 0.25,
+          "high": 0.5416666666666667
+        }
+      }
+    },
+    "logistic regression [style_only] (ablation)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.660051827605019,
+        "low": 0.6227869649128827,
+        "high": 0.6964928241383566
+      },
+      "fitb": {
+        "value": 0.38859878154917316,
+        "low": 0.34199537743850705,
+        "high": 0.433431247933201
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.6589312130177515,
+            "low": 0.5888394508136094,
+            "high": 0.7238928439349113
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.6070761762509336,
+            "low": 0.5512497666168782,
+            "high": 0.6605722554144885
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.7343589743589742,
+            "low": 0.6812968766220284,
+            "high": 0.7897382255858715
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.4053398058252427
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.3710045662100457
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.3958333333333333
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.37702265372168287
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.5905208333333333,
+              "low": 0.5219224897561363,
+              "high": 0.6598049099269336
+            },
+            "fitb": {
+              "value": 0.3076062639821029,
+              "low": 0.22963089568893708,
+              "high": 0.3942307692307693
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.6983024691358024,
+              "low": 0.659871180813035,
+              "high": 0.7387647193902169
+            },
+            "fitb": {
+              "value": 0.44017094017094016,
+              "low": 0.39126316879734846,
+              "high": 0.48796689566770335
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.6650815217391304,
+              "low": 0.6025534361471861,
+              "high": 0.7277285986049461
+            },
+            "fitb": {
+              "value": 0.3638211382113821,
+              "low": 0.25512804471137807,
+              "high": 0.4740527193113401
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.6755521706016756,
+              "low": 0.6117238634487911,
+              "high": 0.7365729005417956
+            },
+            "fitb": {
+              "value": 0.39880952380952384,
+              "low": 0.33006566136448967,
+              "high": 0.4682642857142857
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.6251795977011494,
+              "low": 0.5379093995945506,
+              "high": 0.7062734588393633
+            },
+            "fitb": {
+              "value": 0.4153225806451613,
+              "low": 0.3396914457070707,
+              "high": 0.491484941848058
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.6103703703703702,
+              "low": 0.5441239025919733,
+              "high": 0.6811490287729511
+            },
+            "fitb": {
+              "value": 0.3018707482993197,
+              "low": 0.23009374052952036,
+              "high": 0.3795315016103059
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.6456447963800904,
+              "low": 0.5666181272509003,
+              "high": 0.7239872049247049
+            },
+            "fitb": {
+              "value": 0.38715277777777785,
+              "low": 0.29392424242424237,
+              "high": 0.4761936090225563
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.728525641025641,
+              "low": 0.6664358766233766,
+              "high": 0.7971211772291821
+            },
+            "fitb": {
+              "value": 0.3875968992248062,
+              "low": 0.3096485373311427,
+              "high": 0.47066167840375595
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.6242839854780153,
+              "low": 0.5725561678879563,
+              "high": 0.6768325976938547
+            },
+            "fitb": {
+              "value": 0.3639112903225806,
+              "low": 0.3010730003175899,
+              "high": 0.4277267250126839
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.728525641025641,
+              "low": 0.6664358766233766,
+              "high": 0.7971211772291821
+            },
+            "fitb": {
+              "value": 0.3875968992248062,
+              "low": 0.3096485373311427,
+              "high": 0.47066167840375595
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.7209595959595959,
+          "low": 0.6188625970066518,
+          "high": 0.8247297482211274
+        },
+        "fitb": {
+          "value": 0.375,
+          "low": 0.2935081417624521,
+          "high": 0.46556484657899744
+        }
+      }
+    },
+    "logistic regression [color_style] (ablation)": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.6848915711947627,
+        "low": 0.6411737441111823,
+        "high": 0.724175399875613
+      },
+      "fitb": {
+        "value": 0.47693646649260224,
+        "low": 0.4155836940836941,
+        "high": 0.5358734962114312
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.6967455621301775,
+            "low": 0.6175735022189349,
+            "high": 0.761378975591716
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.6313013442867811,
+            "low": 0.573222787528006,
+            "high": 0.6873609766576749
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.742051282051282,
+            "low": 0.685766597985348,
+            "high": 0.7983474968400145
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.5339805825242718
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.5136986301369864
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.4262820512820512
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.44498381877022647
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.6553125000000001,
+              "low": 0.5747820675733006,
+              "high": 0.7389496072649225
+            },
+            "fitb": {
+              "value": 0.43288590604026844,
+              "low": 0.3441506741665977,
+              "high": 0.5290417457305503
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.7121913580246914,
+              "low": 0.6640695415695416,
+              "high": 0.7604294029656608
+            },
+            "fitb": {
+              "value": 0.5049857549857549,
+              "low": 0.4286679897386175,
+              "high": 0.5749925709427942
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.7078804347826086,
+              "low": 0.6178985377142059,
+              "high": 0.7990562421777222
+            },
+            "fitb": {
+              "value": 0.4878048780487805,
+              "low": 0.38883333333333336,
+              "high": 0.5888988095238096
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.6747905559786749,
+              "low": 0.5981630700948882,
+              "high": 0.7468738451589061
+            },
+            "fitb": {
+              "value": 0.43333333333333335,
+              "low": 0.32915530048682223,
+              "high": 0.5345744345744344
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.6986350574712643,
+              "low": 0.6192252703599143,
+              "high": 0.7715763137212874
+            },
+            "fitb": {
+              "value": 0.5403225806451613,
+              "low": 0.43636363636363634,
+              "high": 0.6379827586206896
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.628641975308642,
+              "low": 0.5388429214929215,
+              "high": 0.7241291452064696
+            },
+            "fitb": {
+              "value": 0.3979591836734694,
+              "low": 0.28999789915966384,
+              "high": 0.513207735247209
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.6744909502262444,
+              "low": 0.5754816614145658,
+              "high": 0.7739555954957741
+            },
+            "fitb": {
+              "value": 0.46875,
+              "low": 0.3514480198019802,
+              "high": 0.5841597186034393
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7048076923076924,
+              "low": 0.6274929353054353,
+              "high": 0.7800189393939394
+            },
+            "fitb": {
+              "value": 0.4554263565891473,
+              "low": 0.31275077160493825,
+              "high": 0.5912698412698413
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.6668414683340056,
+              "low": 0.606842609480373,
+              "high": 0.7282194348708418
+            },
+            "fitb": {
+              "value": 0.46975806451612906,
+              "low": 0.393435617206109,
+              "high": 0.5452776293922127
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.7048076923076924,
+              "low": 0.6274929353054353,
+              "high": 0.7800189393939394
+            },
+            "fitb": {
+              "value": 0.4554263565891473,
+              "low": 0.31275077160493825,
+              "high": 0.5912698412698413
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.7095959595959596,
+          "low": 0.5881787330316742,
+          "high": 0.8219009238310708
+        },
+        "fitb": {
+          "value": 0.4739583333333333,
+          "low": 0.3255112278005464,
+          "high": 0.6130028248587571
+        }
+      }
+    },
+    "logistic regression (selected), style removed at test time": {
+      "outfits": 104,
+      "auc": {
+        "value": 0.6103723404255319,
+        "low": 0.5611705665684814,
+        "high": 0.6533469257056264
+      },
+      "fitb": {
+        "value": 0.4046997389033943,
+        "low": 0.3513213584545465,
+        "high": 0.45790470249781856
+      },
+      "by_negative_type": {
+        "random_all": {
+          "negatives": 104,
+          "auc": {
+            "value": 0.6483912721893491,
+            "low": 0.5697670118343195,
+            "high": 0.7146981323964497
+          }
+        },
+        "one_swap": {
+          "negatives": 103,
+          "auc": {
+            "value": 0.5780433159073936,
+            "low": 0.526444641523525,
+            "high": 0.6286874533233756
+          }
+        },
+        "hard_style": {
+          "negatives": 75,
+          "auc": {
+            "value": 0.602051282051282,
+            "low": 0.5383857028388278,
+            "high": 0.6676230752988566
+          }
+        }
+      },
+      "by_fitb_slot": {
+        "bottoms": {
+          "questions": 103,
+          "fitb": 0.4368932038834951
+        },
+        "outerwear": {
+          "questions": 73,
+          "fitb": 0.37214611872146114
+        },
+        "shoes": {
+          "questions": 104,
+          "fitb": 0.37820512820512814
+        },
+        "tops": {
+          "questions": 103,
+          "fitb": 0.4223300970873786
+        }
+      },
+      "breakdowns": {
+        "gender_group": {
+          "men": {
+            "outfits": 40,
+            "auc": {
+              "value": 0.6208333333333333,
+              "low": 0.5429868320732736,
+              "high": 0.7040847059042236
+            },
+            "fitb": {
+              "value": 0.44966442953020136,
+              "low": 0.3746246992363218,
+              "high": 0.5333884803921568
+            }
+          },
+          "women": {
+            "outfits": 64,
+            "auc": {
+              "value": 0.6221064814814815,
+              "low": 0.5539032181247221,
+              "high": 0.6891987602702923
+            },
+            "fitb": {
+              "value": 0.37606837606837606,
+              "low": 0.30363365009746585,
+              "high": 0.4403413958175863
+            }
+          }
+        },
+        "season_raw": {
+          "Autumn": {
+            "outfits": 23,
+            "auc": {
+              "value": 0.5726902173913043,
+              "low": 0.4622223736364309,
+              "high": 0.6751389400638663
+            },
+            "fitb": {
+              "value": 0.39227642276422764,
+              "low": 0.287872678396872,
+              "high": 0.4963768115942029
+            }
+          },
+          "Autumn/Winter": {
+            "outfits": 39,
+            "auc": {
+              "value": 0.5934247270880935,
+              "low": 0.5044455138357578,
+              "high": 0.6787527056277056
+            },
+            "fitb": {
+              "value": 0.3464285714285714,
+              "low": 0.2541649590163934,
+              "high": 0.440183615819209
+            }
+          },
+          "Spring": {
+            "outfits": 10,
+            "insufficient": true
+          },
+          "Winter": {
+            "outfits": 32,
+            "auc": {
+              "value": 0.6905531609195401,
+              "low": 0.6102934611344538,
+              "high": 0.7601823631284396
+            },
+            "fitb": {
+              "value": 0.47446236559139787,
+              "low": 0.4005963302752294,
+              "high": 0.5408700980392156
+            }
+          }
+        },
+        "occasion_raw": {
+          "Business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "Home": {
+            "outfits": 27,
+            "auc": {
+              "value": 0.5992592592592593,
+              "low": 0.5023318845924502,
+              "high": 0.7001312828207052
+            },
+            "fitb": {
+              "value": 0.37074829931972786,
+              "low": 0.27641183669901215,
+              "high": 0.4628363992505536
+            }
+          },
+          "School": {
+            "outfits": 26,
+            "auc": {
+              "value": 0.5910633484162896,
+              "low": 0.47611348915599777,
+              "high": 0.6983475045243116
+            },
+            "fitb": {
+              "value": 0.38888888888888884,
+              "low": 0.28204787234042555,
+              "high": 0.48132369614512466
+            }
+          },
+          "Social": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.6057692307692307,
+              "low": 0.5051329580745342,
+              "high": 0.700812251984127
+            },
+            "fitb": {
+              "value": 0.36046511627906974,
+              "low": 0.23743371212121211,
+              "high": 0.47917380136986304
+            }
+          },
+          "Travel": {
+            "outfits": 14,
+            "insufficient": true
+          }
+        },
+        "app_occasion": {
+          "business": {
+            "outfits": 13,
+            "insufficient": true
+          },
+          "casual": {
+            "outfits": 67,
+            "auc": {
+              "value": 0.608793868495361,
+              "low": 0.5460144253862983,
+              "high": 0.6657008554537623
+            },
+            "fitb": {
+              "value": 0.4213709677419355,
+              "low": 0.35791925465838503,
+              "high": 0.4866040404751842
+            }
+          },
+          "formal": {
+            "outfits": 24,
+            "auc": {
+              "value": 0.6057692307692307,
+              "low": 0.5051329580745342,
+              "high": 0.700812251984127
+            },
+            "fitb": {
+              "value": 0.36046511627906974,
+              "low": 0.23743371212121211,
+              "high": 0.47917380136986304
+            }
+          }
+        }
+      },
+      "title_novel_subset": {
+        "outfits": 18,
+        "auc": {
+          "value": 0.69760101010101,
+          "low": 0.5857095864661654,
+          "high": 0.8050647926634769
+        },
+        "fitb": {
+          "value": 0.390625,
+          "low": 0.26998076923076925,
+          "high": 0.5070555911224925
+        }
+      }
+    }
+  },
+  "paired_comparisons": {
+    "logistic regression [full] (selected) minus Wardrobe+ OutfitEngine (normalized inputs)": {
+      "auc": {
+        "value": 0.20693535188216045,
+        "low": 0.15620006356648902,
+        "high": 0.2540904490514532,
+        "p_a_not_better": 0.0
+      },
+      "fitb": {
+        "value": 0.2506527415143603,
+        "low": 0.1840788351554635,
+        "high": 0.3164024390243902,
+        "p_a_not_better": 0.0
+      }
+    },
+    "logistic regression [full] (selected) minus simple rules (category/colour/style)": {
+      "auc": {
+        "value": 0.16397299509001628,
+        "low": 0.10520187234957097,
+        "high": 0.2210858594167262,
+        "p_a_not_better": 0.0
+      },
+      "fitb": {
+        "value": 0.2397737162750217,
+        "low": 0.15556388095270648,
+        "high": 0.3154199050086356,
+        "p_a_not_better": 0.0
+      }
+    },
+    "logistic regression [full] (selected) minus constant (naive)": {
+      "auc": {
+        "value": 0.2050941080196399,
+        "low": 0.1605955096357916,
+        "high": 0.24434112373391736,
+        "p_a_not_better": 0.0
+      },
+      "fitb": {
+        "value": 0.2565274151436031,
+        "low": 0.19384357338797634,
+        "high": 0.31770833333333337,
+        "p_a_not_better": 0.0
+      }
+    },
+    "hybrid: engine context + ML (lambda=16) minus Wardrobe+ OutfitEngine (normalized inputs)": {
+      "auc": {
+        "value": 0.16639388979814523,
+        "low": 0.1264561475701024,
+        "high": 0.20163201749259782,
+        "p_a_not_better": 0.0
+      },
+      "fitb": {
+        "value": 0.21932114882506526,
+        "low": 0.15745371952608783,
+        "high": 0.2758907013022247,
+        "p_a_not_better": 0.0
+      }
+    },
+    "boosted trees (same features) minus logistic regression [full] (selected)": {
+      "auc": {
+        "value": -0.017167894162575137,
+        "low": -0.06091823927098834,
+        "high": 0.023043407914201234,
+        "p_a_not_better": 0.799
+      },
+      "fitb": {
+        "value": -0.108355091383812,
+        "low": -0.17766632107608832,
+        "high": -0.04155574994953235,
+        "p_a_not_better": 0.999
+      }
+    }
+  },
+  "grouped_cv": [
+    {
+      "fold": 0,
+      "train_outfits": 553,
+      "test_outfits": 139,
+      "lr_auc": 0.7042429048886876,
+      "lr_fitb": 0.48638132295719844,
+      "engine_port_auc": 0.5028512622972487,
+      "engine_port_fitb": 0.2538910505836576,
+      "simple_rules_auc": 0.5356313374497252,
+      "simple_rules_fitb": 0.2389753566796368
+    },
+    {
+      "fold": 1,
+      "train_outfits": 553,
+      "test_outfits": 139,
+      "lr_auc": 0.6939301018201831,
+      "lr_fitb": 0.468503937007874,
+      "engine_port_auc": 0.5096316389511342,
+      "engine_port_fitb": 0.2609908136482939,
+      "simple_rules_auc": 0.5423300703699336,
+      "simple_rules_fitb": 0.24671916010498685
+    },
+    {
+      "fold": 2,
+      "train_outfits": 554,
+      "test_outfits": 138,
+      "lr_auc": 0.7033329384354144,
+      "lr_fitb": 0.49320388349514566,
+      "engine_port_auc": 0.5371105319274967,
+      "engine_port_fitb": 0.263915857605178,
+      "simple_rules_auc": 0.5543774434308731,
+      "simple_rules_fitb": 0.25906148867313916
+    },
+    {
+      "fold": 3,
+      "train_outfits": 554,
+      "test_outfits": 138,
+      "lr_auc": 0.7220812670587783,
+      "lr_fitb": 0.4931506849315068,
+      "engine_port_auc": 0.5066120785760966,
+      "engine_port_fitb": 0.2658186562296151,
+      "simple_rules_auc": 0.5540306769692077,
+      "simple_rules_fitb": 0.2521200260926288
+    },
+    {
+      "fold": 4,
+      "train_outfits": 554,
+      "test_outfits": 138,
+      "lr_auc": 0.6694006130094222,
+      "lr_fitb": 0.4723320158102767,
+      "engine_port_auc": 0.49141976009384347,
+      "engine_port_fitb": 0.23600131752305664,
+      "simple_rules_auc": 0.5270556627691377,
+      "simple_rules_fitb": 0.2544466403162055
+    }
+  ],
+  "export": {
+    "model_bytes": 63826,
+    "model_gzip_bytes": 17279,
+    "parity_examples": 274,
+    "max_abs_logit_diff_json_vs_training": 7.771561172376096e-16
+  },
+  "python_latency": {
+    "candidates": 2880,
+    "best_total_ms": 394.87,
+    "per_outfit_us": 137.11,
+    "cached_normalization_total_ms": 32.23,
+    "cached_normalization_per_outfit_us": 11.19,
+    "note": "CPython, single thread, best of 5. First figure re-normalizes item text for every candidate; second normalizes each item once."
+  },
+  "dart_parity": {
+    "jit": {
+      "examples_checked": 274,
+      "failures": 0,
+      "max_abs_difference": 0.0,
+      "tolerance": 1e-09,
+      "model_load_ms": 15.872,
+      "model_bytes": 63826,
+      "benchmark_candidates": 2880,
+      "benchmark_total_ms": 111.891,
+      "benchmark_per_outfit_us": 38.85104166666667,
+      "benchmark_cached_normalization_total_ms": 6.178,
+      "benchmark_cached_normalization_per_outfit_us": 2.145138888888889,
+      "dart_version": "3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on \"windows_x64\"",
+      "runtime": "dart_vm_jit"
+    },
+    "aot": {
+      "examples_checked": 274,
+      "failures": 0,
+      "max_abs_difference": 0.0,
+      "tolerance": 1e-09,
+      "model_load_ms": 0.643,
+      "model_bytes": 63826,
+      "benchmark_candidates": 2880,
+      "benchmark_total_ms": 167.731,
+      "benchmark_per_outfit_us": 58.23993055555555,
+      "benchmark_cached_normalization_total_ms": 5.783,
+      "benchmark_cached_normalization_per_outfit_us": 2.0079861111111112,
+      "dart_version": "3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on \"windows_x64\"",
+      "runtime": "aot_executable"
+    }
+  },
+  "coefficients": {
+    "color_pmi_mean": 0.26186820818960466,
+    "color_pmi_min": -0.14786431556455004,
+    "slot_color_pmi_mean": 0.14933785644861838,
+    "slot_color_pmi_min": -0.0033213941031265052,
+    "style_pmi_mean": 0.1696330824702591,
+    "style_pmi_min": 0.012489028665374822,
+    "subtype_pmi_mean": 0.08464207580478297,
+    "subtype_pmi_min": 0.04630916803719439,
+    "accent_color_count": 0.006843781099079062,
+    "distinct_color_count": -0.14219631315983403,
+    "distinct_style_count": -1.3171792263090387,
+    "style_conflict_rate": 1.393751261157641,
+    "unknown_color_rate": 0.0023308907343123344,
+    "unknown_style_rate": 0.25306790791468625,
+    "unknown_subtype_rate": 0.0422211299920805,
+    "has_outerwear": 0.23018494419718255,
+    "is_dress_outfit": -0.06980459703184616
+  },
+  "runtime_seconds": 11.4
+}
