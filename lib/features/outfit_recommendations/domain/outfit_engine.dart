@@ -1,5 +1,7 @@
 import '../../wardrobe/domain/clothing_item.dart';
 import '../../weather/domain/weather.dart';
+import 'compatibility_scorer.dart';
+import 'learned_compatibility.dart';
 
 enum OutfitOccasion {
   casual('Casual'),
@@ -45,8 +47,15 @@ bool isCompleteOutfit(List<ClothingItem> items) {
 }
 
 /// Deterministic, local recommendations; no network or image inference.
+///
+/// With [compatibility], the offline model replaces only the pairwise colour
+/// rule; season, occasion, preferred-style, weather and outerwear terms stay
+/// as they are. Without it (or when the model cannot score an outfit) the
+/// engine behaves exactly as the rule-only version.
 class OutfitEngine {
-  const OutfitEngine();
+  const OutfitEngine({this.compatibility});
+
+  final LearnedCompatibility? compatibility;
 
   List<OutfitRecommendation> recommend({
     required List<ClothingItem> wardrobe,
@@ -81,6 +90,7 @@ class OutfitEngine {
 
     final needsOuterwear = _needsOuterwear(season, weather);
     final outerwear = byCategory[ClothingCategory.outerwear] ?? [];
+    final normalized = _normalizeAll(wardrobe);
     final candidates = <OutfitRecommendation>[];
     for (final base in bases) {
       final pieces = [...base];
@@ -100,6 +110,7 @@ class OutfitEngine {
         season,
         weather,
         preferredStyles,
+        normalized,
       );
       candidates.add(
         OutfitRecommendation(List.unmodifiable(pieces), score, weather != null),
@@ -129,6 +140,7 @@ class OutfitEngine {
     final index = outfit.items.indexWhere((item) => item.id == selected.id);
     if (index < 0) return const [];
     final usedIds = outfit.items.map((item) => item.id).toSet();
+    final normalized = _normalizeAll([...outfit.items, ...wardrobe]);
     final alternatives = <SwapAlternative>[];
     for (final item in wardrobe) {
       if (item.category != selected.category || usedIds.contains(item.id)) {
@@ -137,7 +149,14 @@ class OutfitEngine {
       final pieces = [...outfit.items]..[index] = item;
       final replacement = OutfitRecommendation(
         List.unmodifiable(pieces),
-        _scorePieces(pieces, occasion, season, weather, preferredStyles),
+        _scorePieces(
+          pieces,
+          occasion,
+          season,
+          weather,
+          preferredStyles,
+          normalized,
+        ),
         weather != null,
       );
       alternatives.add(SwapAlternative(item, replacement));
@@ -162,14 +181,20 @@ class OutfitEngine {
     ClothingSeason season,
     CurrentWeather? weather,
     Set<OutfitOccasion> preferredStyles,
+    Map<ClothingItem, NormalizedItem>? normalized,
   ) {
     var score = 0;
     for (final item in pieces) {
       score += _itemScore(item, occasion, season, weather, preferredStyles);
     }
-    for (var i = 0; i < pieces.length; i++) {
-      for (var j = i + 1; j < pieces.length; j++) {
-        score += _colorScore(pieces[i].color, pieces[j].color);
+    final learned = _learnedPoints(pieces, normalized);
+    if (learned != null) {
+      score += learned;
+    } else {
+      for (var i = 0; i < pieces.length; i++) {
+        for (var j = i + 1; j < pieces.length; j++) {
+          score += _colorScore(pieces[i].color, pieces[j].color);
+        }
       }
     }
     if (_needsOuterwear(season, weather) &&
@@ -177,6 +202,37 @@ class OutfitEngine {
       score += 3;
     }
     return score;
+  }
+
+  /// Normalizes each item once per ranking pass (keyed by identity, so an
+  /// edited item is never served a stale entry).
+  Map<ClothingItem, NormalizedItem>? _normalizeAll(List<ClothingItem> items) {
+    final model = compatibility;
+    if (model == null) return null;
+    final normalized = Map<ClothingItem, NormalizedItem>.identity();
+    try {
+      for (final item in items) {
+        normalized[item] ??= model.normalize(item);
+      }
+    } catch (_) {
+      return null;
+    }
+    return normalized;
+  }
+
+  int? _learnedPoints(
+    List<ClothingItem> pieces,
+    Map<ClothingItem, NormalizedItem>? normalized,
+  ) {
+    final model = compatibility;
+    if (model == null) return null;
+    try {
+      return model.points([
+        for (final item in pieces) normalized?[item] ?? model.normalize(item),
+      ]);
+    } catch (_) {
+      return null;
+    }
   }
 
   String _key(OutfitRecommendation outfit) =>

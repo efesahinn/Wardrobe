@@ -8,6 +8,8 @@ import '../../features/outfit_recommendations/presentation/screens/outfits_scree
 import '../../features/outfit_recommendations/domain/outfit_journal.dart';
 import '../../features/outfit_recommendations/domain/outfit_engine.dart';
 import '../../features/outfit_recommendations/domain/stylist_service.dart';
+import '../../features/outfit_recommendations/domain/learned_compatibility.dart';
+import '../../features/outfit_recommendations/data/asset_compatibility_loader.dart';
 import '../../features/outfit_recommendations/data/http_stylist_service.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/data/file_profile_store.dart';
@@ -70,6 +72,8 @@ class _AppShellState extends State<AppShell> {
   );
   late final ProfileStore _profileStore =
       widget.profileStore ?? FileProfileStore();
+  late final Future<LearnedCompatibility?>? _compatibility =
+      learnedCompatibilityEnabled ? loadLearnedCompatibility() : null;
   Future<List<ClothingItem>>? _wardrobeItems;
   int _journalVersion = 0;
   Set<OutfitOccasion> _profileStyles = const {};
@@ -119,6 +123,7 @@ class _AppShellState extends State<AppShell> {
               reuseRequest: _reuseRequest,
               journal: widget.outfitJournal,
               onJournalChanged: () => setState(() => _journalVersion++),
+              compatibility: _compatibility,
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,

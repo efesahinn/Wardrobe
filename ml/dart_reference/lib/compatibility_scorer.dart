@@ -79,7 +79,12 @@ String normalizeText(String? text) {
 }
 
 class KeywordTable {
-  KeywordTable._(this._phrases, this._values, this._matchLast, this._lowPriority);
+  KeywordTable._(
+    this._phrases,
+    this._values,
+    this._matchLast,
+    this._lowPriority,
+  );
 
   factory KeywordTable.fromJson(Map<String, dynamic> json) {
     final match = json['match'] as String;
@@ -93,12 +98,9 @@ class KeywordTable {
       phrases.add(pair[0] as String);
       values.add(pair[1] as String);
     }
-    return KeywordTable._(
-      phrases,
-      values,
-      match == 'last',
-      {for (final v in json['low_priority_values'] as List<dynamic>) v as String},
-    );
+    return KeywordTable._(phrases, values, match == 'last', {
+      for (final v in json['low_priority_values'] as List<dynamic>) v as String,
+    });
   }
 
   final List<String> _phrases;
@@ -154,7 +156,8 @@ class _PairTable {
 }
 
 class CompatibilityModel {
-  CompatibilityModel._({
+  CompatibilityModel._(
+    this._tables, {
     required this.modelVersion,
     required this.scoredCategories,
     required this.featureOrder,
@@ -166,8 +169,7 @@ class CompatibilityModel {
     required this.style,
     required this.subtype,
     required this.neutral,
-    required Map<String, _PairTable> tables,
-  }) : _tables = tables;
+  });
 
   /// Validates and loads a decoded model_v1.json. Throws [FormatException]
   /// on any schema problem so the caller can fall back to OutfitEngine.
@@ -198,13 +200,17 @@ class CompatibilityModel {
         means.length != featureOrder.length ||
         scales.length != featureOrder.length ||
         scales.any((s) => s == 0 || !s.isFinite)) {
-      throw const FormatException('Parameter vectors do not match feature_order');
+      throw const FormatException(
+        'Parameter vectors do not match feature_order',
+      );
     }
     final tables = <String, _PairTable>{};
     final rawTables = json['compatibility_tables'] as Map<String, dynamic>;
     for (final name in const ['color', 'slot_color', 'style', 'subtype']) {
       final table = rawTables[name] as Map<String, dynamic>;
-      final keys = [for (final k in table['keys'] as List<dynamic>) k as String];
+      final keys = [
+        for (final k in table['keys'] as List<dynamic>) k as String,
+      ];
       final matrix = [
         for (final row in table['matrix'] as List<dynamic>)
           [for (final v in row as List<dynamic>) (v as num).toDouble()],
@@ -218,9 +224,11 @@ class CompatibilityModel {
       }, matrix);
     }
     return CompatibilityModel._(
+      tables,
       modelVersion: json['model_version'] as String,
       scoredCategories: [
-        for (final c in vocab['scored_categories'] as List<dynamic>) c as String,
+        for (final c in vocab['scored_categories'] as List<dynamic>)
+          c as String,
       ],
       featureOrder: featureOrder,
       intercept: (params['intercept'] as num).toDouble(),
@@ -230,8 +238,9 @@ class CompatibilityModel {
       color: KeywordTable.fromJson(vocab['color'] as Map<String, dynamic>),
       style: KeywordTable.fromJson(vocab['style'] as Map<String, dynamic>),
       subtype: KeywordTable.fromJson(vocab['subtype'] as Map<String, dynamic>),
-      neutral: {for (final c in vocab['neutral_colors'] as List<dynamic>) c as String},
-      tables: tables,
+      neutral: {
+        for (final c in vocab['neutral_colors'] as List<dynamic>) c as String,
+      },
     );
   }
 

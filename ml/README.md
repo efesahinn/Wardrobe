@@ -5,8 +5,9 @@ go together. It uses only metadata the app already stores (category, colour, sty
 Training runs offline in Python. The result is one versioned JSON file (`artifacts/model_v1.json`, 62 KiB)
 that plain Dart can evaluate on the phone, with no Gemini call, paid API, network, native plugin or Python.
 
-**Status: prototype for review. Nothing in the Flutter app has been changed or wired up yet.**
-Next step: `reports/integration_contract.md`.
+**Status: prototype for review.** On the `feature/smart-generate-ml-integration` branch the model is wired into
+Smart Generate and Quick Swap as described in `reports/integration_contract.md` (section 9), behind the
+`LEARNED_COMPATIBILITY` flag (on by default; `--dart-define=LEARNED_COMPATIBILITY=false` restores the rule-only engine).
 
 ## Results (test split, measured)
 

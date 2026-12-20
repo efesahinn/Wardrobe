@@ -16,6 +16,7 @@ import '../../../weather/domain/weather_state.dart';
 import '../../../weather/presentation/weather_condition.dart';
 import '../../domain/outfit_engine.dart';
 import '../../domain/calendar_occasion.dart';
+import '../../domain/learned_compatibility.dart';
 import '../../domain/outfit_journal.dart';
 import '../../domain/stylist_service.dart';
 import '../../data/in_memory_outfit_journal.dart';
@@ -41,6 +42,7 @@ class OutfitsScreen extends StatefulWidget {
     this.calendarState,
     this.preferredStyles = const {},
     this.journalVersion = 0,
+    this.compatibility,
   });
 
   final Future<List<ClothingItem>> items;
@@ -57,6 +59,10 @@ class OutfitsScreen extends StatefulWidget {
   final CalendarState? calendarState;
   final Set<OutfitOccasion> preferredStyles;
   final int journalVersion;
+
+  /// Offline compatibility model for Smart Generate and Quick Swap. Null, or a
+  /// future that completes with null, keeps the rule-only engine.
+  final Future<LearnedCompatibility?>? compatibility;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -85,6 +91,20 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   late final TextEditingController _promptController = TextEditingController(
     text: widget.stylistPrompt,
   );
+  LearnedCompatibility? _learned;
+
+  OutfitEngine get _engine => OutfitEngine(compatibility: _learned);
+
+  /// Null when there is nothing to wait for, so the rule-only path keeps its
+  /// original timing.
+  Future<void>? _compatibilityReady() {
+    final pending = widget.compatibility;
+    if (pending == null || _learned != null) return null;
+    return pending.then<void>(
+      (model) => _learned = model,
+      onError: (Object _) => _learned = null,
+    );
+  }
 
   String _wearKey(OutfitRecommendation outfit) =>
       '${DateTime.now().toIso8601String().substring(0, 10)}:${_occasion.name}:'
@@ -423,13 +443,15 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     });
     try {
       final wardrobe = await itemsFuture;
+      final ready = _compatibilityReady();
+      if (ready != null) await ready;
       final styles = widget.preferredStyles;
       if (!mounted ||
           generation != _generationId ||
           itemsFuture != widget.items) {
         return;
       }
-      final result = const OutfitEngine().recommend(
+      final result = _engine.recommend(
         wardrobe: wardrobe,
         occasion: _occasion,
         season: _currentSeason,
@@ -498,6 +520,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     });
     try {
       final wardrobe = await itemsFuture;
+      final ready = _compatibilityReady();
+      if (ready != null) await ready;
       final styles = widget.preferredStyles;
       if (!mounted ||
           generation != _generationId ||
@@ -601,7 +625,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   void _showRuleFallback(List<ClothingItem> wardrobe, String message) {
     logAiFallback('stylist', 'rule_based');
     setState(() {
-      _recommendations = const OutfitEngine().recommend(
+      _recommendations = _engine.recommend(
         wardrobe: wardrobe,
         occasion: _occasion,
         season: _currentSeason,
@@ -621,8 +645,10 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     final outfits = _recommendations;
     if (outfits == null || outfitIndex >= outfits.length) return;
     final wardrobe = await widget.items;
+    final ready = _compatibilityReady();
+    if (ready != null) await ready;
     if (!mounted || token != _generationId) return;
-    final alternatives = const OutfitEngine().rankAlternatives(
+    final alternatives = _engine.rankAlternatives(
       outfit: outfits[outfitIndex],
       selected: selected,
       wardrobe: wardrobe,
