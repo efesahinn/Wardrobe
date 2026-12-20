@@ -83,7 +83,10 @@ List<ClothingItem> demoWardrobe() {
         category: ClothingCategory.values.byName(raw['category'] as String),
         color: raw['color'] as String,
         subcategory: raw['subcategory'] as String,
-        season: ClothingSeason.allSeasons,
+        season: ClothingSeason.values.byName(
+          (raw['season'] as String?) ?? 'allSeasons',
+        ),
+        style: raw['style'] as String?,
       ),
   ];
 }
@@ -316,7 +319,7 @@ void main() {
 
     test('demo wardrobe stays complete, deterministic and top-3', () {
       final wardrobe = demoWardrobe();
-      expect(wardrobe, hasLength(20));
+      expect(wardrobe, hasLength(91));
       for (final occasion in OutfitOccasion.values) {
         for (final season in ClothingSeason.values) {
           final first = hybrid.recommend(

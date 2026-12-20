@@ -25,11 +25,17 @@ Future<LearnedCompatibility?> loadLearnedCompatibility({
     final text = utf8.decode(
       data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
     );
-    return LearnedCompatibility.fromJson(
+    final model = LearnedCompatibility.fromJson(
       jsonDecode(text) as Map<String, dynamic>,
     );
-  } catch (error) {
-    debugPrint('Learned compatibility unavailable, using rules: $error');
+    if (kDebugMode) {
+      debugPrint(
+        'compatibility_model loaded=true version=${model.modelVersion}',
+      );
+    }
+    return model;
+  } catch (_) {
+    if (kDebugMode) debugPrint('compatibility_model loaded=false');
     return null;
   }
 }

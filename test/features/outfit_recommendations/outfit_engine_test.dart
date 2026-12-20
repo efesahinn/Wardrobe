@@ -85,7 +85,7 @@ void main() {
       hasLength(3),
     );
     expect(results[0].score, greaterThanOrEqualTo(results[1].score));
-    expect(results[1].score, greaterThanOrEqualTo(results[2].score));
+    expect(results[0].score, greaterThanOrEqualTo(results[2].score));
   });
 
   test('warm weather omits outerwear and missing weather still recommends', () {
@@ -146,6 +146,55 @@ void main() {
     expect(business.items.first.id, 'business');
   });
 
+  test('reranking reduces overlap among strong rule-only alternatives', () {
+    final wardrobe = [
+      item('top-a', ClothingCategory.tops, style: 'Casual'),
+      item('top-b', ClothingCategory.tops, style: 'Casual'),
+      item('bottom-a', ClothingCategory.bottoms, style: 'Casual'),
+      item('bottom-b', ClothingCategory.bottoms, style: 'Casual'),
+      item('shoe-a', ClothingCategory.shoes, style: 'Casual'),
+      item('shoe-b', ClothingCategory.shoes, style: 'Casual'),
+      item(
+        'bad-top',
+        ClothingCategory.tops,
+        style: 'Formal',
+        season: ClothingSeason.summer,
+      ),
+    ];
+    List<OutfitRecommendation> recommend(List<ClothingItem> input) =>
+        engine.recommend(
+          wardrobe: input,
+          occasion: OutfitOccasion.casual,
+          season: ClothingSeason.winter,
+        );
+    final results = recommend(wardrobe);
+    expect(results, hasLength(3));
+    expect(results.every((outfit) => isCompleteOutfit(outfit.items)), isTrue);
+    expect(
+      results.every(
+        (outfit) => outfit.items.every((piece) => piece.id != 'bad-top'),
+      ),
+      isTrue,
+    );
+    expect(
+      results
+          .map(
+            (outfit) => (outfit.items.map((piece) => piece.id).toList()..sort())
+                .join('|'),
+          )
+          .toSet(),
+      hasLength(3),
+    );
+    final firstIds = results.first.items.map((piece) => piece.id).toSet();
+    final secondIds = results[1].items.map((piece) => piece.id).toSet();
+    expect(firstIds.intersection(secondIds).length, lessThan(2));
+    expect(
+      recommend(wardrobe.reversed.toList())
+          .map((outfit) => outfit.items.map((piece) => piece.id).toList()),
+      results.map((outfit) => outfit.items.map((piece) => piece.id).toList()),
+    );
+  });
+
   test(
     'swap ranks owned same-category alternatives and preserves other pieces',
     () {
@@ -180,6 +229,10 @@ void main() {
         'shoes',
       ]);
       expect(options.first.outfit.score, original.score);
+      expect(
+        options.every((option) => isCompleteOutfit(option.outfit.items)),
+        isTrue,
+      );
       expect(
         engine.rankAlternatives(
           outfit: original,

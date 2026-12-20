@@ -27,6 +27,12 @@ class SwapAlternative {
   final OutfitRecommendation outfit;
 }
 
+/// Optional, per-operation counters for debug diagnostics only.
+class ScoringDiagnostics {
+  int learned = 0;
+  int rules = 0;
+}
+
 bool isCompleteOutfit(List<ClothingItem> items) {
   if (items.map((item) => item.id).toSet().length != items.length) {
     return false;
@@ -63,6 +69,7 @@ class OutfitEngine {
     required ClothingSeason season,
     CurrentWeather? weather,
     Set<OutfitOccasion> preferredStyles = const {},
+    ScoringDiagnostics? diagnostics,
   }) {
     final byCategory = <ClothingCategory, List<ClothingItem>>{};
     for (final item in wardrobe) {
@@ -90,20 +97,20 @@ class OutfitEngine {
 
     final needsOuterwear = _needsOuterwear(season, weather);
     final outerwear = byCategory[ClothingCategory.outerwear] ?? [];
+    final bestOuterwear = needsOuterwear && outerwear.isNotEmpty
+        ? ([...outerwear]..sort((a, b) {
+                final difference =
+                    _itemScore(b, occasion, season, weather, preferredStyles) -
+                    _itemScore(a, occasion, season, weather, preferredStyles);
+                return difference != 0 ? difference : a.id.compareTo(b.id);
+              }))
+              .first
+        : null;
     final normalized = _normalizeAll(wardrobe);
     final candidates = <OutfitRecommendation>[];
     for (final base in bases) {
       final pieces = [...base];
-      if (needsOuterwear && outerwear.isNotEmpty) {
-        final sorted = [...outerwear]
-          ..sort((a, b) {
-            final difference =
-                _itemScore(b, occasion, season, weather, preferredStyles) -
-                _itemScore(a, occasion, season, weather, preferredStyles);
-            return difference != 0 ? difference : a.id.compareTo(b.id);
-          });
-        pieces.add(sorted.first);
-      }
+      if (bestOuterwear != null) pieces.add(bestOuterwear);
       final score = _scorePieces(
         pieces,
         occasion,
@@ -111,6 +118,7 @@ class OutfitEngine {
         weather,
         preferredStyles,
         normalized,
+        diagnostics,
       );
       candidates.add(
         OutfitRecommendation(List.unmodifiable(pieces), score, weather != null),
@@ -121,10 +129,7 @@ class OutfitEngine {
       if (difference != 0) return difference;
       return _key(a).compareTo(_key(b));
     });
-    final seen = <String>{};
-    return List.unmodifiable(
-      candidates.where((outfit) => seen.add(_key(outfit))).take(3),
-    );
+    return List.unmodifiable(_rerank(candidates));
   }
 
   /// Same-category, owned replacements; all other pieces retain their IDs.
@@ -136,6 +141,7 @@ class OutfitEngine {
     required ClothingSeason season,
     CurrentWeather? weather,
     Set<OutfitOccasion> preferredStyles = const {},
+    ScoringDiagnostics? diagnostics,
   }) {
     final index = outfit.items.indexWhere((item) => item.id == selected.id);
     if (index < 0) return const [];
@@ -156,6 +162,7 @@ class OutfitEngine {
           weather,
           preferredStyles,
           normalized,
+          diagnostics,
         ),
         weather != null,
       );
@@ -182,6 +189,7 @@ class OutfitEngine {
     CurrentWeather? weather,
     Set<OutfitOccasion> preferredStyles,
     Map<ClothingItem, NormalizedItem>? normalized,
+    ScoringDiagnostics? diagnostics,
   ) {
     var score = 0;
     for (final item in pieces) {
@@ -189,8 +197,10 @@ class OutfitEngine {
     }
     final learned = _learnedPoints(pieces, normalized);
     if (learned != null) {
+      if (diagnostics != null) diagnostics.learned++;
       score += learned;
     } else {
+      if (diagnostics != null) diagnostics.rules++;
       for (var i = 0; i < pieces.length; i++) {
         for (var j = i + 1; j < pieces.length; j++) {
           score += _colorScore(pieces[i].color, pieces[j].color);
@@ -237,6 +247,55 @@ class OutfitEngine {
 
   String _key(OutfitRecommendation outfit) =>
       (outfit.items.map((item) => item.id).toList()..sort()).join('|');
+
+  /// Keep the best outfit first, then prefer strong alternatives with fewer
+  /// shared garments. The quality window prevents diversity from rescuing a
+  /// substantially worse candidate.
+  List<OutfitRecommendation> _rerank(List<OutfitRecommendation> sorted) {
+    if (sorted.isEmpty) return const [];
+    final best = sorted.first.score;
+    final window = (best.abs() * 0.15).clamp(8.0, 24.0).toDouble();
+    final pool = sorted
+        .take(160)
+        .where((outfit) => best - outfit.score <= window)
+        .toList();
+    final selected = <OutfitRecommendation>[sorted.first];
+    final used = <String>{_key(sorted.first)};
+    while (selected.length < 3) {
+      OutfitRecommendation? winner;
+      var winnerValue = double.negativeInfinity;
+      for (final candidate in pool) {
+        final key = _key(candidate);
+        if (used.contains(key)) continue;
+        final ids = candidate.items.map((item) => item.id).toSet();
+        final overlap = selected
+            .map((chosen) {
+              final chosenIds = chosen.items.map((item) => item.id).toSet();
+              return ids.intersection(chosenIds).length /
+                  ids.union(chosenIds).length;
+            })
+            .reduce((a, b) => a > b ? a : b);
+        final value = 1 - (best - candidate.score) / window - 0.4 * overlap;
+        if (value > winnerValue ||
+            (value == winnerValue &&
+                winner != null &&
+                key.compareTo(_key(winner)) < 0)) {
+          winner = candidate;
+          winnerValue = value;
+        }
+      }
+      if (winner == null) break;
+      selected.add(winner);
+      used.add(_key(winner));
+    }
+    // If the quality band has fewer than three outfits, fill by original
+    // quality rank rather than promoting a weak outfit for diversity.
+    for (final candidate in sorted) {
+      if (selected.length == 3) break;
+      if (used.add(_key(candidate))) selected.add(candidate);
+    }
+    return selected;
+  }
 
   int _itemScore(
     ClothingItem item,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../core/constants/app_constants.dart';
@@ -451,13 +452,20 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           itemsFuture != widget.items) {
         return;
       }
+      final scoring = ScoringDiagnostics();
       final result = _engine.recommend(
         wardrobe: wardrobe,
         occasion: _occasion,
         season: _currentSeason,
         weather: widget.weatherState.current,
         preferredStyles: styles,
+        diagnostics: scoring,
       );
+      if (kDebugMode) {
+        debugPrint(
+          'smart_generate scoring=learned:${scoring.learned},rules:${scoring.rules} version=${_learned?.modelVersion ?? 'none'}',
+        );
+      }
       setState(() {
         _preferredStyles = styles;
         _localResults = true;
@@ -648,6 +656,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     final ready = _compatibilityReady();
     if (ready != null) await ready;
     if (!mounted || token != _generationId) return;
+    final scoring = ScoringDiagnostics();
     final alternatives = _engine.rankAlternatives(
       outfit: outfits[outfitIndex],
       selected: selected,
@@ -656,7 +665,13 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       season: _currentSeason,
       weather: widget.weatherState.current,
       preferredStyles: _preferredStyles,
+      diagnostics: scoring,
     );
+    if (kDebugMode) {
+      debugPrint(
+        'quick_swap scoring=learned:${scoring.learned},rules:${scoring.rules} version=${_learned?.modelVersion ?? 'none'}',
+      );
+    }
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,

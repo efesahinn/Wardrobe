@@ -73,6 +73,12 @@ class DemoWardrobeImporter {
           final category = ClothingCategory.values.byName(
             _required(entry, 'category'),
           );
+          final season = entry.containsKey('season')
+              ? ClothingSeason.values.byName(_required(entry, 'season'))
+              : ClothingSeason.allSeasons;
+          final style = entry.containsKey('style')
+              ? _required(entry, 'style')
+              : null;
           final item = ClothingMetadataRules.validateItem(
             ClothingItem(
               id: sourceId,
@@ -80,7 +86,8 @@ class DemoWardrobeImporter {
               category: category,
               color: _required(entry, 'color'),
               subcategory: _required(entry, 'subcategory'),
-              season: ClothingSeason.allSeasons,
+              season: season,
+              style: style,
             ),
           );
           final bytes = (await _assets.load('$_assetRoot$image')).buffer
@@ -104,6 +111,7 @@ class DemoWardrobeImporter {
             color: item.color,
             season: item.season,
             subcategory: item.subcategory,
+            style: item.style,
             imageReference: photo.path,
             sourceId: sourceId,
           );
