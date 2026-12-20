@@ -210,7 +210,8 @@ through section 9 without new code. Requirements:
 
 ## 12. Python-vs-Dart parity tests (required before merging)
 
-1. Copy `ml/artifacts/parity_examples.json` to `test/fixtures/ml/parity_examples.json` and the model asset as above.
+1. Copy the model asset as above. The Flutter test reads `ml/artifacts/parity_examples.json` in place (no second copy)
+   and asserts that `assets/ml/model_v1.json` and the app's scorer are identical to the `ml/` versions.
 2. Add a Flutter unit test that, for every example:
    * builds `CompatibilityItem`s from `items` (keys `category`, `color`, `style`, `subcategory`, `name`);
    * if `expected.error` exists, asserts `score(...) == null`;
