@@ -1,0 +1,10 @@
+name: wardrobe_ml_reference
+description: >-
+  Standalone Dart reference for the Wardrobe+ compatibility model: parity
+  check against Python, latency benchmark, and an evaluation harness that
+  runs the app's real OutfitEngine. Not part of the Flutter app; it has no
+  dependencies and is never bundled.
+publish_to: none
+
+environment:
+  sdk: ^3.8.0

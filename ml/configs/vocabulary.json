@@ -1,0 +1,78 @@
+{
+  "_comment": "Keyword normalization tables. Exported verbatim into model_v1.json; the Dart scorer must apply the same algorithm (see reports/integration_contract.md).",
+  "text_normalization": "ascii_lowercase_then_non_alnum_to_space",
+  "scored_categories": ["tops", "bottoms", "dresses", "outerwear", "shoes"],
+  "ignored_categories": ["accessories"],
+  "neutral_colors": ["black", "white", "gray", "navy", "beige", "brown"],
+  "color": {
+    "values": ["black", "white", "gray", "navy", "blue", "brown", "beige", "red", "pink", "green", "yellow", "orange", "purple"],
+    "match": "first",
+    "low_priority_values": [],
+    "phrases": [
+      ["black", "black"], ["jet black", "black"], ["onyx", "black"], ["ebony", "black"],
+      ["white", "white"], ["off white", "white"], ["ivory", "white"], ["cream", "white"], ["creamy", "white"], ["milk", "white"], ["milky", "white"], ["pearl", "white"], ["ecru", "white"], ["snow", "white"],
+      ["gray", "gray"], ["grey", "gray"], ["charcoal", "gray"], ["silver", "gray"], ["graphite", "gray"], ["ash", "gray"], ["slate", "gray"], ["anthracite", "gray"], ["gunmetal", "gray"], ["heather", "gray"],
+      ["navy", "navy"], ["navy blue", "navy"], ["dark blue", "navy"], ["deep blue", "navy"], ["midnight", "navy"], ["midnight blue", "navy"], ["indigo", "navy"],
+      ["blue", "blue"], ["light blue", "blue"], ["sky blue", "blue"], ["baby blue", "blue"], ["powder blue", "blue"], ["royal blue", "blue"], ["cobalt", "blue"], ["denim", "blue"], ["turquoise", "blue"], ["aqua", "blue"], ["cyan", "blue"],
+      ["brown", "brown"], ["dark brown", "brown"], ["coffee", "brown"], ["chocolate", "brown"], ["camel", "brown"], ["cognac", "brown"], ["chestnut", "brown"], ["mocha", "brown"], ["espresso", "brown"], ["caramel", "brown"], ["tobacco", "brown"], ["walnut", "brown"], ["mahogany", "brown"], ["coffee brown", "brown"],
+      ["beige", "beige"], ["tan", "beige"], ["khaki", "beige"], ["sand", "beige"], ["oatmeal", "beige"], ["oat", "beige"], ["taupe", "beige"], ["wheat", "beige"], ["nude", "beige"], ["stone", "beige"], ["apricot beige", "beige"],
+      ["red", "red"], ["burgundy", "red"], ["wine", "red"], ["wine red", "red"], ["maroon", "red"], ["crimson", "red"], ["scarlet", "red"], ["cherry", "red"], ["brick", "red"], ["claret", "red"], ["oxblood", "red"], ["bordeaux", "red"],
+      ["pink", "pink"], ["rose", "pink"], ["blush", "pink"], ["fuchsia", "pink"], ["magenta", "pink"], ["dusty pink", "pink"], ["hot pink", "pink"],
+      ["green", "green"], ["olive", "green"], ["army green", "green"], ["khaki green", "green"], ["emerald", "green"], ["sage", "green"], ["mint", "green"], ["forest", "green"], ["moss", "green"], ["teal", "green"], ["lime", "green"], ["military green", "green"],
+      ["yellow", "yellow"], ["mustard", "yellow"], ["gold", "yellow"], ["golden", "yellow"], ["lemon", "yellow"],
+      ["orange", "orange"], ["rust", "orange"], ["burnt orange", "orange"], ["apricot", "orange"], ["peach", "orange"], ["terracotta", "orange"], ["coral", "orange"],
+      ["purple", "purple"], ["violet", "purple"], ["lavender", "purple"], ["lilac", "purple"], ["plum", "purple"], ["mauve", "purple"], ["grape", "purple"]
+    ]
+  },
+  "style": {
+    "values": ["sport", "formal", "business", "street", "vintage", "romantic", "outdoor", "minimal", "casual"],
+    "match": "first",
+    "low_priority_values": ["casual"],
+    "phrases": [
+      ["sport", "sport"], ["sports", "sport"], ["sporty", "sport"], ["athletic", "sport"], ["athleisure", "sport"], ["active", "sport"], ["activewear", "sport"], ["gym", "sport"], ["running", "sport"], ["training", "sport"], ["yoga", "sport"], ["tennis", "sport"],
+      ["formal", "formal"], ["elegant", "formal"], ["dressy", "formal"], ["evening", "formal"], ["cocktail", "formal"], ["black tie", "formal"], ["luxury", "formal"], ["light luxury", "formal"], ["quiet luxury", "formal"], ["old money", "formal"], ["sophisticated", "formal"], ["refined", "formal"], ["glamorous", "formal"], ["socialite", "formal"], ["lady", "formal"], ["ladylike", "formal"],
+      ["business", "business"], ["office", "business"], ["work", "business"], ["commuter", "business"], ["commute", "business"], ["commuting", "business"], ["smart casual", "business"], ["business casual", "business"], ["professional", "business"], ["tailored", "business"],
+      ["street", "street"], ["streetwear", "street"], ["urban", "street"], ["trendy", "street"], ["hip hop", "street"], ["edgy", "street"], ["cool", "street"], ["punk", "street"], ["grunge", "street"], ["techwear", "street"], ["avant garde", "street"], ["deconstructed", "street"], ["y2k", "street"], ["skater", "street"], ["rock", "street"], ["cityboy", "street"], ["hiphop", "street"],
+      ["vintage", "vintage"], ["retro", "vintage"], ["preppy", "vintage"], ["americana", "vintage"], ["heritage", "vintage"], ["western", "vintage"], ["british", "vintage"], ["college", "vintage"], ["academic", "vintage"],
+      ["romantic", "romantic"], ["sweet", "romantic"], ["cute", "romantic"], ["feminine", "romantic"], ["girly", "romantic"], ["bohemian", "romantic"], ["boho", "romantic"], ["gentle", "romantic"], ["french", "romantic"],
+      ["outdoor", "outdoor"], ["utility", "outdoor"], ["workwear", "outdoor"], ["cargo", "outdoor"], ["hiking", "outdoor"], ["mountain", "outdoor"], ["camping", "outdoor"], ["military", "outdoor"], ["functional", "outdoor"], ["gorpcore", "outdoor"],
+      ["minimalist", "minimal"], ["minimal", "minimal"], ["minimalism", "minimal"], ["basic", "minimal"], ["simple", "minimal"], ["clean", "minimal"], ["essential", "minimal"], ["plain", "minimal"], ["versatile", "minimal"],
+      ["casual", "casual"], ["everyday", "casual"], ["daily", "casual"], ["relaxed", "casual"], ["leisure", "casual"], ["laid back", "casual"], ["comfortable", "casual"], ["comfy", "casual"], ["lounge", "casual"], ["loungewear", "casual"], ["home", "casual"]
+    ]
+  },
+  "subtype": {
+    "values": ["tshirt", "shirt", "polo", "sweater", "sweatshirt", "tank", "cardigan", "vest", "jeans", "trousers", "shorts", "skirt", "leggings", "sweatpants", "dress", "jumpsuit", "coat", "jacket", "puffer", "blazer", "sneakers", "boots", "loafers", "heels", "flats", "sandals", "mules", "dress_shoes"],
+    "match": "last",
+    "low_priority_values": [],
+    "phrases": [
+      ["t shirt", "tshirt"], ["tshirt", "tshirt"], ["tee", "tshirt"], ["t shirts", "tshirt"], ["henley", "tshirt"],
+      ["shirt", "shirt"], ["blouse", "shirt"], ["button down", "shirt"], ["button up", "shirt"], ["shirts", "shirt"],
+      ["polo", "polo"], ["polo shirt", "polo"],
+      ["sweater", "sweater"], ["jumper", "sweater"], ["pullover", "sweater"], ["turtleneck", "sweater"], ["knitwear", "sweater"], ["knit sweater", "sweater"], ["knit top", "sweater"],
+      ["sweatshirt", "sweatshirt"], ["hoodie", "sweatshirt"], ["hooded sweatshirt", "sweatshirt"], ["hooded top", "sweatshirt"],
+      ["tank", "tank"], ["tank top", "tank"], ["camisole", "tank"], ["cami", "tank"],
+      ["cardigan", "cardigan"],
+      ["vest", "vest"], ["gilet", "vest"], ["waistcoat", "vest"], ["sweater vest", "vest"],
+      ["jeans", "jeans"], ["jean", "jeans"],
+      ["trousers", "trousers"], ["pants", "trousers"], ["chinos", "trousers"], ["chino", "trousers"], ["slacks", "trousers"],
+      ["shorts", "shorts"],
+      ["skirt", "skirt"], ["skort", "skirt"],
+      ["leggings", "leggings"], ["tights", "leggings"],
+      ["sweatpants", "sweatpants"], ["joggers", "sweatpants"], ["track pants", "sweatpants"], ["jogger", "sweatpants"],
+      ["dress", "dress"], ["gown", "dress"],
+      ["jumpsuit", "jumpsuit"], ["romper", "jumpsuit"], ["playsuit", "jumpsuit"], ["overalls", "jumpsuit"],
+      ["coat", "coat"], ["overcoat", "coat"], ["trench", "coat"], ["trench coat", "coat"], ["parka", "coat"], ["peacoat", "coat"],
+      ["jacket", "jacket"], ["bomber", "jacket"], ["windbreaker", "jacket"], ["overshirt", "jacket"], ["shacket", "jacket"],
+      ["puffer", "puffer"], ["down jacket", "puffer"], ["puffer jacket", "puffer"], ["padded jacket", "puffer"], ["down coat", "puffer"], ["quilted jacket", "puffer"],
+      ["blazer", "blazer"], ["suit jacket", "blazer"],
+      ["sneakers", "sneakers"], ["sneaker", "sneakers"], ["trainers", "sneakers"], ["running shoes", "sneakers"], ["hiking shoes", "sneakers"], ["trail shoes", "sneakers"],
+      ["boots", "boots"], ["boot", "boots"], ["booties", "boots"],
+      ["loafers", "loafers"], ["loafer", "loafers"], ["moccasins", "loafers"],
+      ["heels", "heels"], ["pumps", "heels"], ["stilettos", "heels"], ["slingbacks", "heels"], ["high heels", "heels"],
+      ["flats", "flats"], ["ballet flats", "flats"], ["mary janes", "flats"], ["mary jane shoes", "flats"],
+      ["sandals", "sandals"], ["slides", "sandals"], ["slippers", "sandals"], ["flip flops", "sandals"],
+      ["mules", "mules"], ["clogs", "mules"],
+      ["leather shoes", "dress_shoes"], ["oxfords", "dress_shoes"], ["derby", "dress_shoes"], ["derbies", "dress_shoes"], ["brogues", "dress_shoes"], ["dress shoes", "dress_shoes"], ["lace up shoes", "dress_shoes"]
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "seed": 42,
+  "dataset": "fashionstylist_v1_en",
+  "training_subsets": ["Female", "Male"],
+  "audit_only_subsets": ["Child"],
+  "split_fractions": {"train": 0.70, "val": 0.15, "test": 0.15},
+  "pmi_smoothing_k": 2.0,
+  "oof_folds": 5,
+  "train_negatives_per_type": 2,
+  "eval_negatives_per_type": 1,
+  "fitb_distractors": 3,
+  "max_resample_attempts": 50,
+  "lr_c_grid": [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0],
+  "boosted_trees": {"max_iter": 200, "learning_rate": 0.05, "max_leaf_nodes": 15, "min_samples_leaf": 20},
+  "boosted_keep_min_val_auc_gain": 0.02,
+  "hybrid_lambda_grid": [0.5, 1, 2, 4, 8, 16],
+  "bootstrap_resamples": 1000,
+  "cv_folds": 5,
+  "table_decimals": 6,
+  "model_version": "1.0.0"
+}
