@@ -319,7 +319,7 @@ void main() {
 
     test('demo wardrobe stays complete, deterministic and top-3', () {
       final wardrobe = demoWardrobe();
-      expect(wardrobe, hasLength(91));
+      expect(wardrobe, hasLength(88));
       for (final occasion in OutfitOccasion.values) {
         for (final season in ClothingSeason.values) {
           final first = hybrid.recommend(

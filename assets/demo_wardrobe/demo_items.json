@@ -610,26 +610,6 @@
     "image": "65_beige_overshirt.png"
   },
   {
-    "id": "demo_66",
-    "name": "Gray Wool Coat",
-    "category": "outerwear",
-    "subcategory": "Wool Coat",
-    "color": "Gray",
-    "style": "Formal",
-    "season": "winter",
-    "image": "66_gray_wool_coat.png"
-  },
-  {
-    "id": "demo_67",
-    "name": "Brown Wool Coat",
-    "category": "outerwear",
-    "subcategory": "Wool Coat",
-    "color": "Brown",
-    "style": "Business",
-    "season": "winter",
-    "image": "67_brown_wool_coat.png"
-  },
-  {
     "id": "demo_68",
     "name": "Green Puffer Jacket",
     "category": "outerwear",
@@ -678,16 +658,6 @@
     "style": "Business",
     "season": "allSeasons",
     "image": "72_navy_blazer.png"
-  },
-  {
-    "id": "demo_73",
-    "name": "Black Blazer",
-    "category": "outerwear",
-    "subcategory": "Blazer",
-    "color": "Black",
-    "style": "Formal",
-    "season": "allSeasons",
-    "image": "73_black_blazer.png"
   },
   {
     "id": "demo_74",

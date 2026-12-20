@@ -23,7 +23,7 @@ void main() {
           (raw['season'] as String?) ?? 'allSeasons',
         ),
       ),
-    for (var i = 0; i < 9; i++)
+    for (var i = 0; i < 12; i++)
       ClothingItem(
         id: 'personal-sample-$i',
         name: 'Sample ${i + 1}',

@@ -95,12 +95,12 @@ void main() {
       );
 
   test(
-    'all 91 catalog entries have unique IDs and matching PNG assets',
+    'all 88 catalog entries have unique IDs and matching PNG assets',
     () async {
       final catalog = jsonDecode(
         await rootBundle.loadString('assets/demo_wardrobe/demo_items.json'),
       ) as List<dynamic>;
-      expect(catalog, hasLength(91));
+      expect(catalog, hasLength(88));
       final added = catalog.skip(20).cast<Map<String, dynamic>>();
       expect(
         {
@@ -118,7 +118,7 @@ void main() {
         {
           'tops': 22,
           'bottoms': 17,
-          'outerwear': 14,
+          'outerwear': 11,
           'shoes': 12,
           'accessories': 6,
         },
@@ -141,11 +141,21 @@ void main() {
         )).buffer.asUint8List();
         expect(bytes.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
       }
+      expect(ids, isNot(contains('demo_66')));
+      expect(ids, isNot(contains('demo_67')));
+      expect(ids, isNot(contains('demo_73')));
+      for (final image in [
+        '66_gray_wool_coat.png',
+        '67_brown_wool_coat.png',
+        '73_black_blazer.png',
+      ]) {
+        expect(File('assets/demo_wardrobe/$image').existsSync(), isFalse);
+      }
     },
   );
 
   test(
-    'imports 91 items once, survives restart and preserves user data',
+    'imports 88 items once, survives restart and preserves user data',
     () async {
       final repo = repository();
       final personal = await repo.create(
@@ -162,14 +172,14 @@ void main() {
       await journal.logWear(OutfitOccasion.casual, [personal], 'personal-wear');
 
       final first = await importer(repo).import();
-      expect(first.imported, 91);
+      expect(first.imported, 88);
       expect(first.skipped, 0);
       expect(first.failures, isEmpty);
       final items = await repo.getAll();
-      expect(items.length, 92);
+      expect(items.length, 89);
       expect(items.first.name, 'My blue shirt');
       final demo = items.where((item) => item.sourceId != null).toList();
-      expect(demo.map((item) => item.sourceId).toSet().length, 91);
+      expect(demo.map((item) => item.sourceId).toSet().length, 88);
       expect(demo.first.name, 'White T-Shirt');
       expect(demo.first.category, ClothingCategory.tops);
       expect(demo.first.color, 'White');
@@ -194,9 +204,9 @@ void main() {
       final restarted = repository();
       final second = await importer(restarted).import();
       expect(second.imported, 0);
-      expect(second.skipped, 91);
+      expect(second.skipped, 88);
       expect(second.failures, isEmpty);
-      expect((await restarted.getAll()).length, 92);
+      expect((await restarted.getAll()).length, 89);
       expect(
         (await restarted.getById(demo.first.id))!.name,
         'My edited demo shirt',
@@ -219,19 +229,19 @@ void main() {
       photoStore: photos,
     );
     final first = await importer(repo).import();
-    expect(first.imported, 90);
+    expect(first.imported, 87);
     expect(first.failures, hasLength(1));
     expect(first.failures.single, contains('Item 7'));
-    expect((await repo.getAll()).length, 90);
+    expect((await repo.getAll()).length, 87);
     await repo.close();
 
     final restarted = repository();
     final second = await importer(restarted).import();
     expect(second.imported, 1);
-    expect(second.skipped, 90);
+    expect(second.skipped, 87);
     expect(second.failures, isEmpty);
     final items = await restarted.getAll();
-    expect(items.length, 91);
+    expect(items.length, 88);
     expect(
       items.where((item) => item.sourceId == 'demo:demo_07'),
       hasLength(1),
@@ -240,13 +250,13 @@ void main() {
   });
 
   test(
-    'existing 20-item installation adds only 71 and preserves edits',
+    'existing 20-item installation adds only 68 and preserves edits',
     () async {
       final repo = repository();
       final catalog = jsonDecode(
         await rootBundle.loadString('assets/demo_wardrobe/demo_items.json'),
       ) as List<dynamic>;
-      expect(catalog, hasLength(91));
+      expect(catalog, hasLength(88));
       final originalOnly = DemoWardrobeImporter(
         repository: repo,
         assets: _JsonAssetBundle(jsonEncode(catalog.take(20).toList())),
@@ -276,10 +286,10 @@ void main() {
 
       final restarted = repository();
       final result = await importer(restarted).import();
-      expect(result.imported, 71);
+      expect(result.imported, 68);
       expect(result.skipped, 20);
       expect(result.failures, isEmpty);
-      expect((await restarted.getAll()), hasLength(91));
+      expect((await restarted.getAll()), hasLength(88));
       expect(
         (await restarted.getById(original.id))!.name,
         'Edited original demo',
@@ -360,10 +370,10 @@ void main() {
 
       final repo = repository();
       final result = await importer(repo).import();
-      expect(result.imported, 91);
+      expect(result.imported, 88);
       expect(result.failures, isEmpty);
       final items = await repo.getAll();
-      expect(items, hasLength(92));
+      expect(items, hasLength(89));
       expect(items.first.name, 'Existing coat');
       expect(items.first.sourceId, isNull);
       await repo.close();
