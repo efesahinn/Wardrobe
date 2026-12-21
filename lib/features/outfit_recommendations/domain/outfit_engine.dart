@@ -97,38 +97,68 @@ class OutfitEngine {
 
     final needsOuterwear = _needsOuterwear(season, weather);
     final outerwear = byCategory[ClothingCategory.outerwear] ?? [];
-    final bestOuterwear = needsOuterwear && outerwear.isNotEmpty
+    final outerwearOptions = needsOuterwear && outerwear.isNotEmpty
         ? ([...outerwear]..sort((a, b) {
                 final difference =
                     _itemScore(b, occasion, season, weather, preferredStyles) -
                     _itemScore(a, occasion, season, weather, preferredStyles);
                 return difference != 0 ? difference : a.id.compareTo(b.id);
               }))
-              .first
-        : null;
+              .take(6)
+              .toList()
+        : <ClothingItem>[];
     final normalized = _normalizeAll(wardrobe);
-    final candidates = <OutfitRecommendation>[];
+    final baseCandidates = <OutfitRecommendation>[];
     for (final base in bases) {
-      final pieces = [...base];
-      if (bestOuterwear != null) pieces.add(bestOuterwear);
-      final score = _scorePieces(
-        pieces,
-        occasion,
-        season,
-        weather,
-        preferredStyles,
-        normalized,
-        diagnostics,
-      );
-      candidates.add(
-        OutfitRecommendation(List.unmodifiable(pieces), score, weather != null),
+      if (!_isStructurallyValid(base, season, weather)) continue;
+      baseCandidates.add(
+        OutfitRecommendation(
+          base,
+          _scorePieces(
+            base,
+            occasion,
+            season,
+            weather,
+            preferredStyles,
+            normalized,
+            diagnostics,
+          ),
+          weather != null,
+        ),
       );
     }
-    candidates.sort((a, b) {
-      final difference = b.score.compareTo(a.score);
-      if (difference != 0) return difference;
-      return _key(a).compareTo(_key(b));
-    });
+    if (baseCandidates.isEmpty) return [];
+    baseCandidates.sort(_compareOutfits);
+    final candidates = <OutfitRecommendation>[];
+    if (outerwearOptions.isEmpty) {
+      candidates.addAll(baseCandidates);
+    } else {
+      // Limit full four-piece model evaluations while allowing different coats
+      // to compete for each strong base outfit.
+      for (final base in baseCandidates.take(300)) {
+        for (final coat in outerwearOptions) {
+          final pieces = [...base.items, coat];
+          if (!_isStructurallyValid(pieces, season, weather)) continue;
+          candidates.add(
+            OutfitRecommendation(
+              List.unmodifiable(pieces),
+              _scorePieces(
+                pieces,
+                occasion,
+                season,
+                weather,
+                preferredStyles,
+                normalized,
+                diagnostics,
+              ),
+              weather != null,
+            ),
+          );
+        }
+      }
+    }
+    if (candidates.isEmpty) return [];
+    candidates.sort(_compareOutfits);
     return List.unmodifiable(_rerank(candidates));
   }
 
@@ -211,6 +241,82 @@ class OutfitEngine {
         pieces.any((item) => item.category == ClothingCategory.outerwear)) {
       score += 3;
     }
+    score += _structuralScore(pieces, season, weather);
+    return score;
+  }
+
+  int _compareOutfits(OutfitRecommendation a, OutfitRecommendation b) {
+    final difference = b.score.compareTo(a.score);
+    return difference != 0 ? difference : _key(a).compareTo(_key(b));
+  }
+
+  String _description(ClothingItem item) =>
+      '${item.subcategory ?? ''} ${item.name}'.toLowerCase();
+
+  bool _has(ClothingItem item, List<String> terms) =>
+      terms.any(_description(item).contains);
+
+  bool _isStructurallyValid(
+    List<ClothingItem> pieces,
+    ClothingSeason season,
+    CurrentWeather? weather,
+  ) {
+    final shorts = pieces.any(
+      (item) =>
+          item.category == ClothingCategory.bottoms && _has(item, ['shorts']),
+    );
+    if (!shorts) return true;
+    final cold = weather?.temperatureC != null
+        ? weather!.temperatureC < 15
+        : season == ClothingSeason.winter;
+    return !pieces.any(
+      (item) =>
+          (cold &&
+              item.category == ClothingCategory.tops &&
+              _has(item, [
+                'knit sweater',
+                'wool sweater',
+                'hoodie',
+                'sweatshirt',
+              ])) ||
+          (item.category == ClothingCategory.outerwear &&
+              _has(item, ['puffer', 'wool coat', 'heavy coat'])),
+    );
+  }
+
+  int _structuralScore(
+    List<ClothingItem> pieces,
+    ClothingSeason season,
+    CurrentWeather? weather,
+  ) {
+    final cold = weather?.temperatureC != null
+        ? weather!.temperatureC < 18
+        : season == ClothingSeason.winter;
+    final shorts = pieces.any(
+      (item) =>
+          item.category == ClothingCategory.bottoms && _has(item, ['shorts']),
+    );
+    final heavyTop = pieces.any(
+      (item) =>
+          item.category == ClothingCategory.tops &&
+          _has(item, ['knit sweater', 'wool sweater', 'hoodie', 'sweatshirt']),
+    );
+    final heavyCoat = pieces.any(
+      (item) =>
+          item.category == ClothingCategory.outerwear &&
+          _has(item, ['puffer', 'wool coat', 'heavy coat']),
+    );
+    var score = 0;
+    if (shorts && heavyTop && cold) score -= 45;
+    if (shorts && heavyCoat) score -= 50;
+    if (shorts && cold) score -= 30;
+    if (pieces.any((item) => item.season == ClothingSeason.summer) &&
+        pieces.any((item) => item.season == ClothingSeason.winter)) {
+      score -= 22;
+    }
+    if (weather != null && weather.temperatureC >= 25 && heavyCoat) {
+      score -= 35;
+    }
     return score;
   }
 
@@ -254,9 +360,8 @@ class OutfitEngine {
   List<OutfitRecommendation> _rerank(List<OutfitRecommendation> sorted) {
     if (sorted.isEmpty) return const [];
     final best = sorted.first.score;
-    final window = (best.abs() * 0.15).clamp(8.0, 24.0).toDouble();
+    final window = (best.abs() * 0.25).clamp(18.0, 45.0).toDouble();
     final pool = sorted
-        .take(160)
         .where((outfit) => best - outfit.score <= window)
         .toList();
     final selected = <OutfitRecommendation>[sorted.first];
@@ -275,7 +380,84 @@ class OutfitEngine {
                   ids.union(chosenIds).length;
             })
             .reduce((a, b) => a > b ? a : b);
-        final value = 1 - (best - candidate.score) / window - 0.4 * overlap;
+        final repeatedShoes = selected.any(
+          (chosen) => chosen.items.any(
+            (item) =>
+                item.category == ClothingCategory.shoes &&
+                ids.contains(item.id),
+          ),
+        );
+        final repeatedTop = selected.any(
+          (chosen) => chosen.items.any(
+            (item) =>
+                item.category == ClothingCategory.tops && ids.contains(item.id),
+          ),
+        );
+        final repeatedOuterwear = selected.any(
+          (chosen) => chosen.items.any(
+            (item) =>
+                item.category == ClothingCategory.outerwear &&
+                ids.contains(item.id),
+          ),
+        );
+        final palette = candidate.items
+            .map((item) => item.color.toLowerCase())
+            .toSet();
+        final paletteSimilarity = selected
+            .map((chosen) {
+              final colors = chosen.items
+                  .map((item) => item.color.toLowerCase())
+                  .toSet();
+              return palette.intersection(colors).length /
+                  palette.union(colors).length;
+            })
+            .reduce((a, b) => a > b ? a : b);
+        final subtypes = candidate.items
+            .map(
+              (item) =>
+                  '${item.category.name}:${(item.subcategory ?? item.name).toLowerCase()}',
+            )
+            .toSet();
+        final subtypeSimilarity = selected
+            .map((chosen) {
+              final other = chosen.items
+                  .map(
+                    (item) =>
+                        '${item.category.name}:${(item.subcategory ?? item.name).toLowerCase()}',
+                  )
+                  .toSet();
+              return subtypes.intersection(other).length /
+                  subtypes.union(other).length;
+            })
+            .reduce((a, b) => a > b ? a : b);
+        final styles = candidate.items
+            .map((item) => item.style?.toLowerCase())
+            .whereType<String>()
+            .toSet();
+        final styleSimilarity = styles.isEmpty
+            ? 0.0
+            : selected
+                  .map((chosen) {
+                    final other = chosen.items
+                        .map((item) => item.style?.toLowerCase())
+                        .whereType<String>()
+                        .toSet();
+                    return other.isEmpty
+                        ? 0.0
+                        : styles.intersection(other).length /
+                              styles.union(other).length;
+                  })
+                  .reduce((a, b) => a > b ? a : b);
+        final value =
+            1 -
+            0.6 * (best - candidate.score) / window -
+            0.7 * overlap -
+            (repeatedTop ? 0.35 : 0) -
+            (repeatedShoes ? 0.2 : 0) -
+            (repeatedOuterwear ? 0.22 : 0) -
+            0.12 * paletteSimilarity -
+            0.12 * subtypeSimilarity -
+            0.06 * styleSimilarity;
         if (value > winnerValue ||
             (value == winnerValue &&
                 winner != null &&
@@ -287,12 +469,6 @@ class OutfitEngine {
       if (winner == null) break;
       selected.add(winner);
       used.add(_key(winner));
-    }
-    // If the quality band has fewer than three outfits, fill by original
-    // quality rank rather than promoting a weak outfit for diversity.
-    for (final candidate in sorted) {
-      if (selected.length == 3) break;
-      if (used.add(_key(candidate))) selected.add(candidate);
     }
     return selected;
   }
@@ -325,6 +501,66 @@ class OutfitEngine {
     }
     if (preferredStyles.any((preferred) => style.contains(preferred.name))) {
       score += 2;
+    }
+    final subtype = _description(item);
+    final athletic = _has(item, [
+      'athletic',
+      'running',
+      'gym',
+      'sweatpants',
+      'joggers',
+      'tank top',
+      'hiking',
+    ]);
+    final hoodie = _has(item, ['hoodie', 'oversized t-shirt']);
+    final tailored = _has(item, [
+      'oxford',
+      'dress shirt',
+      'tailored',
+      'chinos',
+      'loafers',
+      'dress shoes',
+      'blazer',
+      'chelsea boots',
+    ]);
+    final formal = _has(item, [
+      'dress shirt',
+      'tailored',
+      'dress shoes',
+      'leather loafers',
+      'blazer',
+    ]);
+    switch (occasion) {
+      case OutfitOccasion.business:
+        if (athletic || hoodie || subtype.contains('shorts')) score -= 65;
+        if (tailored) score += 20;
+        if (item.category == ClothingCategory.outerwear && _has(item, ['coat']))
+          score += 20;
+        if (_has(item, ['knit sweater', 'cardigan'])) score += 8;
+      case OutfitOccasion.formal:
+        if (athletic ||
+            hoodie ||
+            subtype.contains('shorts') ||
+            _has(item, ['sneakers', 't-shirt', 'jeans']))
+          score -= 70;
+        if (formal) score += 24;
+        if (item.category == ClothingCategory.outerwear && _has(item, ['coat']))
+          score += 16;
+      case OutfitOccasion.sport:
+        if (athletic) score += 24;
+        if (formal) score -= 35;
+      case OutfitOccasion.casual:
+        if (_has(item, [
+          'jeans',
+          'chinos',
+          't-shirt',
+          'sneakers',
+          'sweatshirt',
+          'hoodie',
+          'shirt',
+        ]))
+          score += 6;
+        if (athletic) score -= 8;
     }
     if (weather != null) {
       if (weather.temperatureC >= 27 && item.season == ClothingSeason.winter) {
