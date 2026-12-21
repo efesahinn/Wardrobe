@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -94,7 +95,67 @@ void main() {
       );
 
   test(
-    'imports 20 items once, survives restart and preserves user data',
+    'all 88 catalog entries have unique IDs and matching PNG assets',
+    () async {
+      final catalog = jsonDecode(
+        await rootBundle.loadString('assets/demo_wardrobe/demo_items.json'),
+      ) as List<dynamic>;
+      expect(catalog, hasLength(88));
+      final added = catalog.skip(20).cast<Map<String, dynamic>>();
+      expect(
+        {
+          for (final category in [
+            'tops',
+            'bottoms',
+            'outerwear',
+            'shoes',
+            'accessories',
+          ])
+            category: added
+                .where((item) => item['category'] == category)
+                .length,
+        },
+        {
+          'tops': 22,
+          'bottoms': 17,
+          'outerwear': 11,
+          'shoes': 12,
+          'accessories': 6,
+        },
+      );
+      final ids = <String>{};
+      final images = <String>{};
+      for (final raw in catalog) {
+        final entry = raw as Map<String, dynamic>;
+        expect(ids.add(entry['id'] as String), isTrue);
+        expect(images.add(entry['image'] as String), isTrue);
+        if ((entry['id'] as String).compareTo('demo_21') >= 0) {
+          expect((entry['style'] as String).trim(), isNotEmpty);
+          expect(
+            ClothingSeason.values.byName(entry['season'] as String),
+            isA<ClothingSeason>(),
+          );
+        }
+        final bytes = (await rootBundle.load(
+          'assets/demo_wardrobe/${entry['image']}',
+        )).buffer.asUint8List();
+        expect(bytes.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
+      }
+      expect(ids, isNot(contains('demo_66')));
+      expect(ids, isNot(contains('demo_67')));
+      expect(ids, isNot(contains('demo_73')));
+      for (final image in [
+        '66_gray_wool_coat.png',
+        '67_brown_wool_coat.png',
+        '73_black_blazer.png',
+      ]) {
+        expect(File('assets/demo_wardrobe/$image').existsSync(), isFalse);
+      }
+    },
+  );
+
+  test(
+    'imports 88 items once, survives restart and preserves user data',
     () async {
       final repo = repository();
       final personal = await repo.create(
@@ -111,14 +172,14 @@ void main() {
       await journal.logWear(OutfitOccasion.casual, [personal], 'personal-wear');
 
       final first = await importer(repo).import();
-      expect(first.imported, 20);
+      expect(first.imported, 88);
       expect(first.skipped, 0);
       expect(first.failures, isEmpty);
       final items = await repo.getAll();
-      expect(items.length, 21);
+      expect(items.length, 89);
       expect(items.first.name, 'My blue shirt');
       final demo = items.where((item) => item.sourceId != null).toList();
-      expect(demo.map((item) => item.sourceId).toSet().length, 20);
+      expect(demo.map((item) => item.sourceId).toSet().length, 88);
       expect(demo.first.name, 'White T-Shirt');
       expect(demo.first.category, ClothingCategory.tops);
       expect(demo.first.color, 'White');
@@ -143,9 +204,9 @@ void main() {
       final restarted = repository();
       final second = await importer(restarted).import();
       expect(second.imported, 0);
-      expect(second.skipped, 20);
+      expect(second.skipped, 88);
       expect(second.failures, isEmpty);
-      expect((await restarted.getAll()).length, 21);
+      expect((await restarted.getAll()).length, 89);
       expect(
         (await restarted.getById(demo.first.id))!.name,
         'My edited demo shirt',
@@ -168,25 +229,81 @@ void main() {
       photoStore: photos,
     );
     final first = await importer(repo).import();
-    expect(first.imported, 19);
+    expect(first.imported, 87);
     expect(first.failures, hasLength(1));
     expect(first.failures.single, contains('Item 7'));
-    expect((await repo.getAll()).length, 19);
+    expect((await repo.getAll()).length, 87);
     await repo.close();
 
     final restarted = repository();
     final second = await importer(restarted).import();
     expect(second.imported, 1);
-    expect(second.skipped, 19);
+    expect(second.skipped, 87);
     expect(second.failures, isEmpty);
     final items = await restarted.getAll();
-    expect(items.length, 20);
+    expect(items.length, 88);
     expect(
       items.where((item) => item.sourceId == 'demo:demo_07'),
       hasLength(1),
     );
     await restarted.close();
   });
+
+  test(
+    'existing 20-item installation adds only 68 and preserves edits',
+    () async {
+      final repo = repository();
+      final catalog = jsonDecode(
+        await rootBundle.loadString('assets/demo_wardrobe/demo_items.json'),
+      ) as List<dynamic>;
+      expect(catalog, hasLength(88));
+      final originalOnly = DemoWardrobeImporter(
+        repository: repo,
+        assets: _JsonAssetBundle(jsonEncode(catalog.take(20).toList())),
+        temporaryDirectory: () async => temporary,
+      );
+      expect((await originalOnly.import()).imported, 20);
+      final original = (await repo.getAll()).first;
+      await repo.update(
+        ClothingItem(
+          id: original.id,
+          sourceId: original.sourceId,
+          name: 'Edited original demo',
+          category: original.category,
+          color: original.color,
+          season: original.season,
+          imageReference: original.imageReference,
+        ),
+      );
+      final journal = SqliteOutfitJournal(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: databasePath,
+      );
+      await journal.saveFavorite(OutfitOccasion.casual, [original]);
+      await journal.logWear(OutfitOccasion.casual, [original], 'old-demo-wear');
+      await repo.close();
+      await journal.close();
+
+      final restarted = repository();
+      final result = await importer(restarted).import();
+      expect(result.imported, 68);
+      expect(result.skipped, 20);
+      expect(result.failures, isEmpty);
+      expect((await restarted.getAll()), hasLength(88));
+      expect(
+        (await restarted.getById(original.id))!.name,
+        'Edited original demo',
+      );
+      final reopened = SqliteOutfitJournal(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: databasePath,
+      );
+      expect(await reopened.favorites(), hasLength(1));
+      expect(await reopened.history(), hasLength(1));
+      await reopened.close();
+      await restarted.close();
+    },
+  );
 
   test(
     'invalid category and missing image are reported without saving',
@@ -253,10 +370,10 @@ void main() {
 
       final repo = repository();
       final result = await importer(repo).import();
-      expect(result.imported, 20);
+      expect(result.imported, 88);
       expect(result.failures, isEmpty);
       final items = await repo.getAll();
-      expect(items, hasLength(21));
+      expect(items, hasLength(89));
       expect(items.first.name, 'Existing coat');
       expect(items.first.sourceId, isNull);
       await repo.close();

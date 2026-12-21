@@ -1,162 +1,842 @@
-﻿[
-    {
-        "id":  "demo_01",
-        "name":  "White T-Shirt",
-        "category":  "tops",
-        "subcategory":  "White T-Shirt",
-        "color":  "White",
-        "image":  "01_white_t_shirt.png"
-    },
-    {
-        "id":  "demo_02",
-        "name":  "Blue T-Shirt",
-        "category":  "tops",
-        "subcategory":  "Blue T-Shirt",
-        "color":  "Blue",
-        "image":  "02_blue_t_shirt.png"
-    },
-    {
-        "id":  "demo_03",
-        "name":  "Black Hoodie",
-        "category":  "tops",
-        "subcategory":  "Black Hoodie",
-        "color":  "Black",
-        "image":  "03_black_hoodie.png"
-    },
-    {
-        "id":  "demo_04",
-        "name":  "Grey Sweatshirt",
-        "category":  "tops",
-        "subcategory":  "Grey Sweatshirt",
-        "color":  "Grey",
-        "image":  "04_grey_sweatshirt.png"
-    },
-    {
-        "id":  "demo_05",
-        "name":  "Green Sweater",
-        "category":  "tops",
-        "subcategory":  "Green Sweater",
-        "color":  "Green",
-        "image":  "05_green_sweater.png"
-    },
-    {
-        "id":  "demo_06",
-        "name":  "White Shirt",
-        "category":  "tops",
-        "subcategory":  "White Shirt",
-        "color":  "White",
-        "image":  "06_white_shirt.png"
-    },
-    {
-        "id":  "demo_07",
-        "name":  "Black Overshirt",
-        "category":  "outerwear",
-        "subcategory":  "Black Overshirt",
-        "color":  "Black",
-        "image":  "07_black_overshirt.png"
-    },
-    {
-        "id":  "demo_08",
-        "name":  "Beige Jacket",
-        "category":  "outerwear",
-        "subcategory":  "Beige Jacket",
-        "color":  "Beige",
-        "image":  "08_beige_jacket.png"
-    },
-    {
-        "id":  "demo_09",
-        "name":  "Black Puffer Jacket",
-        "category":  "outerwear",
-        "subcategory":  "Black Puffer Jacket",
-        "color":  "Black",
-        "image":  "09_black_puffer_jacket.png"
-    },
-    {
-        "id":  "demo_10",
-        "name":  "Navy Coat",
-        "category":  "outerwear",
-        "subcategory":  "Navy Coat",
-        "color":  "Navy",
-        "image":  "10_navy_coat.png"
-    },
-    {
-        "id":  "demo_11",
-        "name":  "Blue Jeans",
-        "category":  "bottoms",
-        "subcategory":  "Blue Jeans",
-        "color":  "Blue",
-        "image":  "11_blue_jeans.png"
-    },
-    {
-        "id":  "demo_12",
-        "name":  "Black Pants",
-        "category":  "bottoms",
-        "subcategory":  "Black Pants",
-        "color":  "Black",
-        "image":  "12_black_pants.png"
-    },
-    {
-        "id":  "demo_13",
-        "name":  "Beige Chinos",
-        "category":  "bottoms",
-        "subcategory":  "Beige Chinos",
-        "color":  "Beige",
-        "image":  "13_beige_chinos.png"
-    },
-    {
-        "id":  "demo_14",
-        "name":  "Grey Sweatpants",
-        "category":  "bottoms",
-        "subcategory":  "Grey Sweatpants",
-        "color":  "Grey",
-        "image":  "14_grey_sweatpants.png"
-    },
-    {
-        "id":  "demo_15",
-        "name":  "Navy Shorts",
-        "category":  "bottoms",
-        "subcategory":  "Navy Shorts",
-        "color":  "Navy",
-        "image":  "15_navy_shorts.png"
-    },
-    {
-        "id":  "demo_16",
-        "name":  "White Sneakers",
-        "category":  "shoes",
-        "subcategory":  "White Sneakers",
-        "color":  "White",
-        "image":  "16_white_sneakers.png"
-    },
-    {
-        "id":  "demo_17",
-        "name":  "Black Boots",
-        "category":  "shoes",
-        "subcategory":  "Black Boots",
-        "color":  "Black",
-        "image":  "17_black_boots.png"
-    },
-    {
-        "id":  "demo_18",
-        "name":  "Brown Loafers",
-        "category":  "shoes",
-        "subcategory":  "Brown Loafers",
-        "color":  "Brown",
-        "image":  "18_brown_loafers.png"
-    },
-    {
-        "id":  "demo_19",
-        "name":  "Silver Watch",
-        "category":  "accessories",
-        "subcategory":  "Silver Watch",
-        "color":  "Silver",
-        "image":  "19_silver_watch.png"
-    },
-    {
-        "id":  "demo_20",
-        "name":  "Black Sunglasses",
-        "category":  "accessories",
-        "subcategory":  "Black Sunglasses",
-        "color":  "Black",
-        "image":  "20_black_sunglasses.png"
-    }
+[
+  {
+    "id": "demo_01",
+    "name": "White T-Shirt",
+    "category": "tops",
+    "subcategory": "White T-Shirt",
+    "color": "White",
+    "image": "01_white_t_shirt.png"
+  },
+  {
+    "id": "demo_02",
+    "name": "Blue T-Shirt",
+    "category": "tops",
+    "subcategory": "Blue T-Shirt",
+    "color": "Blue",
+    "image": "02_blue_t_shirt.png"
+  },
+  {
+    "id": "demo_03",
+    "name": "Black Hoodie",
+    "category": "tops",
+    "subcategory": "Black Hoodie",
+    "color": "Black",
+    "image": "03_black_hoodie.png"
+  },
+  {
+    "id": "demo_04",
+    "name": "Grey Sweatshirt",
+    "category": "tops",
+    "subcategory": "Grey Sweatshirt",
+    "color": "Grey",
+    "image": "04_grey_sweatshirt.png"
+  },
+  {
+    "id": "demo_05",
+    "name": "Green Sweater",
+    "category": "tops",
+    "subcategory": "Green Sweater",
+    "color": "Green",
+    "image": "05_green_sweater.png"
+  },
+  {
+    "id": "demo_06",
+    "name": "White Shirt",
+    "category": "tops",
+    "subcategory": "White Shirt",
+    "color": "White",
+    "image": "06_white_shirt.png"
+  },
+  {
+    "id": "demo_07",
+    "name": "Black Overshirt",
+    "category": "outerwear",
+    "subcategory": "Black Overshirt",
+    "color": "Black",
+    "image": "07_black_overshirt.png"
+  },
+  {
+    "id": "demo_08",
+    "name": "Beige Jacket",
+    "category": "outerwear",
+    "subcategory": "Beige Jacket",
+    "color": "Beige",
+    "image": "08_beige_jacket.png"
+  },
+  {
+    "id": "demo_09",
+    "name": "Black Puffer Jacket",
+    "category": "outerwear",
+    "subcategory": "Black Puffer Jacket",
+    "color": "Black",
+    "image": "09_black_puffer_jacket.png"
+  },
+  {
+    "id": "demo_10",
+    "name": "Navy Coat",
+    "category": "outerwear",
+    "subcategory": "Navy Coat",
+    "color": "Navy",
+    "image": "10_navy_coat.png"
+  },
+  {
+    "id": "demo_11",
+    "name": "Blue Jeans",
+    "category": "bottoms",
+    "subcategory": "Blue Jeans",
+    "color": "Blue",
+    "image": "11_blue_jeans.png"
+  },
+  {
+    "id": "demo_12",
+    "name": "Black Pants",
+    "category": "bottoms",
+    "subcategory": "Black Pants",
+    "color": "Black",
+    "image": "12_black_pants.png"
+  },
+  {
+    "id": "demo_13",
+    "name": "Beige Chinos",
+    "category": "bottoms",
+    "subcategory": "Beige Chinos",
+    "color": "Beige",
+    "image": "13_beige_chinos.png"
+  },
+  {
+    "id": "demo_14",
+    "name": "Grey Sweatpants",
+    "category": "bottoms",
+    "subcategory": "Grey Sweatpants",
+    "color": "Grey",
+    "image": "14_grey_sweatpants.png"
+  },
+  {
+    "id": "demo_15",
+    "name": "Navy Shorts",
+    "category": "bottoms",
+    "subcategory": "Navy Shorts",
+    "color": "Navy",
+    "image": "15_navy_shorts.png"
+  },
+  {
+    "id": "demo_16",
+    "name": "White Sneakers",
+    "category": "shoes",
+    "subcategory": "White Sneakers",
+    "color": "White",
+    "image": "16_white_sneakers.png"
+  },
+  {
+    "id": "demo_17",
+    "name": "Black Boots",
+    "category": "shoes",
+    "subcategory": "Black Boots",
+    "color": "Black",
+    "image": "17_black_boots.png"
+  },
+  {
+    "id": "demo_18",
+    "name": "Brown Loafers",
+    "category": "shoes",
+    "subcategory": "Brown Loafers",
+    "color": "Brown",
+    "image": "18_brown_loafers.png"
+  },
+  {
+    "id": "demo_19",
+    "name": "Silver Watch",
+    "category": "accessories",
+    "subcategory": "Silver Watch",
+    "color": "Silver",
+    "image": "19_silver_watch.png"
+  },
+  {
+    "id": "demo_20",
+    "name": "Black Sunglasses",
+    "category": "accessories",
+    "subcategory": "Black Sunglasses",
+    "color": "Black",
+    "image": "20_black_sunglasses.png"
+  },
+  {
+    "id": "demo_21",
+    "name": "Navy Oxford Shirt",
+    "category": "tops",
+    "subcategory": "Oxford Shirt",
+    "color": "Navy",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "21_navy_oxford_shirt.png"
+  },
+  {
+    "id": "demo_22",
+    "name": "Light Blue Oxford Shirt",
+    "category": "tops",
+    "subcategory": "Oxford Shirt",
+    "color": "Blue",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "22_light_blue_oxford_shirt.png"
+  },
+  {
+    "id": "demo_23",
+    "name": "Black Polo Shirt",
+    "category": "tops",
+    "subcategory": "Polo Shirt",
+    "color": "Black",
+    "style": "Casual",
+    "season": "summer",
+    "image": "23_black_polo_shirt.png"
+  },
+  {
+    "id": "demo_24",
+    "name": "White Polo Shirt",
+    "category": "tops",
+    "subcategory": "Polo Shirt",
+    "color": "White",
+    "style": "Casual",
+    "season": "summer",
+    "image": "24_white_polo_shirt.png"
+  },
+  {
+    "id": "demo_25",
+    "name": "Beige Linen Shirt",
+    "category": "tops",
+    "subcategory": "Linen Shirt",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "summer",
+    "image": "25_beige_linen_shirt.png"
+  },
+  {
+    "id": "demo_26",
+    "name": "Green Basic T-Shirt",
+    "category": "tops",
+    "subcategory": "T-Shirt",
+    "color": "Green",
+    "style": "Casual",
+    "season": "summer",
+    "image": "26_green_basic_t_shirt.png"
+  },
+  {
+    "id": "demo_27",
+    "name": "Red Basic T-Shirt",
+    "category": "tops",
+    "subcategory": "T-Shirt",
+    "color": "Red",
+    "style": "Casual",
+    "season": "summer",
+    "image": "27_red_basic_t_shirt.png"
+  },
+  {
+    "id": "demo_28",
+    "name": "Navy Oversized T-Shirt",
+    "category": "tops",
+    "subcategory": "Oversized T-Shirt",
+    "color": "Navy",
+    "style": "Street",
+    "season": "summer",
+    "image": "28_navy_oversized_t_shirt.png"
+  },
+  {
+    "id": "demo_29",
+    "name": "Gray Oversized T-Shirt",
+    "category": "tops",
+    "subcategory": "Oversized T-Shirt",
+    "color": "Gray",
+    "style": "Street",
+    "season": "summer",
+    "image": "29_gray_oversized_t_shirt.png"
+  },
+  {
+    "id": "demo_30",
+    "name": "Brown Hoodie",
+    "category": "tops",
+    "subcategory": "Hoodie",
+    "color": "Brown",
+    "style": "Casual",
+    "season": "winter",
+    "image": "30_brown_hoodie.png"
+  },
+  {
+    "id": "demo_31",
+    "name": "Blue Hoodie",
+    "category": "tops",
+    "subcategory": "Hoodie",
+    "color": "Blue",
+    "style": "Street",
+    "season": "winter",
+    "image": "31_blue_hoodie.png"
+  },
+  {
+    "id": "demo_32",
+    "name": "Beige Sweatshirt",
+    "category": "tops",
+    "subcategory": "Sweatshirt",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "32_beige_sweatshirt.png"
+  },
+  {
+    "id": "demo_33",
+    "name": "Purple Sweatshirt",
+    "category": "tops",
+    "subcategory": "Sweatshirt",
+    "color": "Purple",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "33_purple_sweatshirt.png"
+  },
+  {
+    "id": "demo_34",
+    "name": "Navy Knit Sweater",
+    "category": "tops",
+    "subcategory": "Knit Sweater",
+    "color": "Navy",
+    "style": "Business",
+    "season": "winter",
+    "image": "34_navy_knit_sweater.png"
+  },
+  {
+    "id": "demo_35",
+    "name": "Cream Knit Sweater",
+    "category": "tops",
+    "subcategory": "Knit Sweater",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "winter",
+    "image": "35_cream_knit_sweater.png"
+  },
+  {
+    "id": "demo_36",
+    "name": "Black Cardigan",
+    "category": "tops",
+    "subcategory": "Cardigan",
+    "color": "Black",
+    "style": "Business",
+    "season": "autumn",
+    "image": "36_black_cardigan.png"
+  },
+  {
+    "id": "demo_37",
+    "name": "White Tank Top",
+    "category": "tops",
+    "subcategory": "Tank Top",
+    "color": "White",
+    "style": "Sport",
+    "season": "summer",
+    "image": "37_white_tank_top.png"
+  },
+  {
+    "id": "demo_38",
+    "name": "Blue Athletic Top",
+    "category": "tops",
+    "subcategory": "Athletic T-Shirt",
+    "color": "Blue",
+    "style": "Sport",
+    "season": "summer",
+    "image": "38_blue_athletic_top.png"
+  },
+  {
+    "id": "demo_39",
+    "name": "Gray Athletic Top",
+    "category": "tops",
+    "subcategory": "Athletic T-Shirt",
+    "color": "Gray",
+    "style": "Sport",
+    "season": "allSeasons",
+    "image": "39_gray_athletic_top.png"
+  },
+  {
+    "id": "demo_40",
+    "name": "Pink Casual Shirt",
+    "category": "tops",
+    "subcategory": "Casual Shirt",
+    "color": "Pink",
+    "style": "Casual",
+    "season": "spring",
+    "image": "40_pink_casual_shirt.png"
+  },
+  {
+    "id": "demo_41",
+    "name": "Black Dress Shirt",
+    "category": "tops",
+    "subcategory": "Dress Shirt",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "41_black_dress_shirt.png"
+  },
+  {
+    "id": "demo_42",
+    "name": "White Dress Shirt",
+    "category": "tops",
+    "subcategory": "Dress Shirt",
+    "color": "White",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "42_white_dress_shirt.png"
+  },
+  {
+    "id": "demo_43",
+    "name": "Dark Blue Straight Jeans",
+    "category": "bottoms",
+    "subcategory": "Straight Jeans",
+    "color": "Blue",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "43_dark_blue_straight_jeans.png"
+  },
+  {
+    "id": "demo_44",
+    "name": "Light Blue Straight Jeans",
+    "category": "bottoms",
+    "subcategory": "Straight Jeans",
+    "color": "Blue",
+    "style": "Casual",
+    "season": "spring",
+    "image": "44_light_blue_straight_jeans.png"
+  },
+  {
+    "id": "demo_45",
+    "name": "Black Wide-Leg Jeans",
+    "category": "bottoms",
+    "subcategory": "Wide-Leg Jeans",
+    "color": "Black",
+    "style": "Street",
+    "season": "allSeasons",
+    "image": "45_black_wide_leg_jeans.png"
+  },
+  {
+    "id": "demo_46",
+    "name": "Gray Wide-Leg Jeans",
+    "category": "bottoms",
+    "subcategory": "Wide-Leg Jeans",
+    "color": "Gray",
+    "style": "Street",
+    "season": "allSeasons",
+    "image": "46_gray_wide_leg_jeans.png"
+  },
+  {
+    "id": "demo_47",
+    "name": "Olive Chinos",
+    "category": "bottoms",
+    "subcategory": "Chinos",
+    "color": "Green",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "47_olive_chinos.png"
+  },
+  {
+    "id": "demo_48",
+    "name": "Navy Chinos",
+    "category": "bottoms",
+    "subcategory": "Chinos",
+    "color": "Navy",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "48_navy_chinos.png"
+  },
+  {
+    "id": "demo_49",
+    "name": "Brown Chinos",
+    "category": "bottoms",
+    "subcategory": "Chinos",
+    "color": "Brown",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "49_brown_chinos.png"
+  },
+  {
+    "id": "demo_50",
+    "name": "Black Tailored Trousers",
+    "category": "bottoms",
+    "subcategory": "Tailored Trousers",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "50_black_tailored_trousers.png"
+  },
+  {
+    "id": "demo_51",
+    "name": "Gray Tailored Trousers",
+    "category": "bottoms",
+    "subcategory": "Tailored Trousers",
+    "color": "Gray",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "51_gray_tailored_trousers.png"
+  },
+  {
+    "id": "demo_52",
+    "name": "Navy Tailored Trousers",
+    "category": "bottoms",
+    "subcategory": "Tailored Trousers",
+    "color": "Navy",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "52_navy_tailored_trousers.png"
+  },
+  {
+    "id": "demo_53",
+    "name": "Black Joggers",
+    "category": "bottoms",
+    "subcategory": "Joggers",
+    "color": "Black",
+    "style": "Sport",
+    "season": "allSeasons",
+    "image": "53_black_joggers.png"
+  },
+  {
+    "id": "demo_54",
+    "name": "Green Joggers",
+    "category": "bottoms",
+    "subcategory": "Joggers",
+    "color": "Green",
+    "style": "Sport",
+    "season": "autumn",
+    "image": "54_green_joggers.png"
+  },
+  {
+    "id": "demo_55",
+    "name": "Blue Athletic Shorts",
+    "category": "bottoms",
+    "subcategory": "Athletic Shorts",
+    "color": "Blue",
+    "style": "Sport",
+    "season": "summer",
+    "image": "55_blue_athletic_shorts.png"
+  },
+  {
+    "id": "demo_56",
+    "name": "Beige Linen Shorts",
+    "category": "bottoms",
+    "subcategory": "Linen Shorts",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "summer",
+    "image": "56_beige_linen_shorts.png"
+  },
+  {
+    "id": "demo_57",
+    "name": "White Cotton Shorts",
+    "category": "bottoms",
+    "subcategory": "Cotton Shorts",
+    "color": "White",
+    "style": "Casual",
+    "season": "summer",
+    "image": "57_white_cotton_shorts.png"
+  },
+  {
+    "id": "demo_58",
+    "name": "Brown Corduroy Trousers",
+    "category": "bottoms",
+    "subcategory": "Corduroy Trousers",
+    "color": "Brown",
+    "style": "Vintage",
+    "season": "winter",
+    "image": "58_brown_corduroy_trousers.png"
+  },
+  {
+    "id": "demo_59",
+    "name": "Gray Sweatpants",
+    "category": "bottoms",
+    "subcategory": "Sweatpants",
+    "color": "Gray",
+    "style": "Sport",
+    "season": "winter",
+    "image": "59_gray_sweatpants.png"
+  },
+  {
+    "id": "demo_60",
+    "name": "Blue Denim Jacket",
+    "category": "outerwear",
+    "subcategory": "Denim Jacket",
+    "color": "Blue",
+    "style": "Casual",
+    "season": "spring",
+    "image": "60_blue_denim_jacket.png"
+  },
+  {
+    "id": "demo_61",
+    "name": "Black Denim Jacket",
+    "category": "outerwear",
+    "subcategory": "Denim Jacket",
+    "color": "Black",
+    "style": "Street",
+    "season": "autumn",
+    "image": "61_black_denim_jacket.png"
+  },
+  {
+    "id": "demo_62",
+    "name": "Brown Bomber Jacket",
+    "category": "outerwear",
+    "subcategory": "Bomber Jacket",
+    "color": "Brown",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "62_brown_bomber_jacket.png"
+  },
+  {
+    "id": "demo_63",
+    "name": "Green Bomber Jacket",
+    "category": "outerwear",
+    "subcategory": "Bomber Jacket",
+    "color": "Green",
+    "style": "Street",
+    "season": "autumn",
+    "image": "63_green_bomber_jacket.png"
+  },
+  {
+    "id": "demo_64",
+    "name": "Navy Overshirt",
+    "category": "outerwear",
+    "subcategory": "Overshirt",
+    "color": "Navy",
+    "style": "Casual",
+    "season": "spring",
+    "image": "64_navy_overshirt.png"
+  },
+  {
+    "id": "demo_65",
+    "name": "Beige Overshirt",
+    "category": "outerwear",
+    "subcategory": "Overshirt",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "65_beige_overshirt.png"
+  },
+  {
+    "id": "demo_68",
+    "name": "Green Puffer Jacket",
+    "category": "outerwear",
+    "subcategory": "Puffer Jacket",
+    "color": "Green",
+    "style": "Outdoor",
+    "season": "winter",
+    "image": "68_green_puffer_jacket.png"
+  },
+  {
+    "id": "demo_69",
+    "name": "Blue Puffer Jacket",
+    "category": "outerwear",
+    "subcategory": "Puffer Jacket",
+    "color": "Blue",
+    "style": "Outdoor",
+    "season": "winter",
+    "image": "69_blue_puffer_jacket.png"
+  },
+  {
+    "id": "demo_70",
+    "name": "White Lightweight Jacket",
+    "category": "outerwear",
+    "subcategory": "Lightweight Jacket",
+    "color": "White",
+    "style": "Sport",
+    "season": "spring",
+    "image": "70_white_lightweight_jacket.png"
+  },
+  {
+    "id": "demo_71",
+    "name": "Black Lightweight Jacket",
+    "category": "outerwear",
+    "subcategory": "Lightweight Jacket",
+    "color": "Black",
+    "style": "Casual",
+    "season": "spring",
+    "image": "71_black_lightweight_jacket.png"
+  },
+  {
+    "id": "demo_72",
+    "name": "Navy Blazer",
+    "category": "outerwear",
+    "subcategory": "Blazer",
+    "color": "Navy",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "72_navy_blazer.png"
+  },
+  {
+    "id": "demo_74",
+    "name": "Gray Canvas Sneakers",
+    "category": "shoes",
+    "subcategory": "Canvas Sneakers",
+    "color": "Gray",
+    "style": "Casual",
+    "season": "spring",
+    "image": "74_gray_canvas_sneakers.png"
+  },
+  {
+    "id": "demo_75",
+    "name": "Navy Canvas Sneakers",
+    "category": "shoes",
+    "subcategory": "Canvas Sneakers",
+    "color": "Navy",
+    "style": "Casual",
+    "season": "summer",
+    "image": "75_navy_canvas_sneakers.png"
+  },
+  {
+    "id": "demo_76",
+    "name": "Black Leather Sneakers",
+    "category": "shoes",
+    "subcategory": "Leather Sneakers",
+    "color": "Black",
+    "style": "Street",
+    "season": "allSeasons",
+    "image": "76_black_leather_sneakers.png"
+  },
+  {
+    "id": "demo_77",
+    "name": "Beige Suede Sneakers",
+    "category": "shoes",
+    "subcategory": "Suede Sneakers",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "spring",
+    "image": "77_beige_suede_sneakers.png"
+  },
+  {
+    "id": "demo_78",
+    "name": "Blue Running Shoes",
+    "category": "shoes",
+    "subcategory": "Running Shoes",
+    "color": "Blue",
+    "style": "Sport",
+    "season": "allSeasons",
+    "image": "78_blue_running_shoes.png"
+  },
+  {
+    "id": "demo_79",
+    "name": "Green Running Shoes",
+    "category": "shoes",
+    "subcategory": "Running Shoes",
+    "color": "Green",
+    "style": "Sport",
+    "season": "allSeasons",
+    "image": "79_green_running_shoes.png"
+  },
+  {
+    "id": "demo_80",
+    "name": "Brown Leather Loafers",
+    "category": "shoes",
+    "subcategory": "Leather Loafers",
+    "color": "Brown",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "80_brown_leather_loafers.png"
+  },
+  {
+    "id": "demo_81",
+    "name": "Black Leather Loafers",
+    "category": "shoes",
+    "subcategory": "Leather Loafers",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "81_black_leather_loafers.png"
+  },
+  {
+    "id": "demo_82",
+    "name": "Brown Chelsea Boots",
+    "category": "shoes",
+    "subcategory": "Chelsea Boots",
+    "color": "Brown",
+    "style": "Business",
+    "season": "winter",
+    "image": "82_brown_chelsea_boots.png"
+  },
+  {
+    "id": "demo_83",
+    "name": "Gray Hiking Boots",
+    "category": "shoes",
+    "subcategory": "Hiking Boots",
+    "color": "Gray",
+    "style": "Outdoor",
+    "season": "winter",
+    "image": "83_gray_hiking_boots.png"
+  },
+  {
+    "id": "demo_84",
+    "name": "Black Dress Shoes",
+    "category": "shoes",
+    "subcategory": "Dress Shoes",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "84_black_dress_shoes.png"
+  },
+  {
+    "id": "demo_85",
+    "name": "Brown Dress Shoes",
+    "category": "shoes",
+    "subcategory": "Dress Shoes",
+    "color": "Brown",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "85_brown_dress_shoes.png"
+  },
+  {
+    "id": "demo_86",
+    "name": "Brown Leather Belt",
+    "category": "accessories",
+    "subcategory": "Leather Belt",
+    "color": "Brown",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "86_brown_leather_belt.png"
+  },
+  {
+    "id": "demo_87",
+    "name": "Black Leather Belt",
+    "category": "accessories",
+    "subcategory": "Leather Belt",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "87_black_leather_belt.png"
+  },
+  {
+    "id": "demo_88",
+    "name": "Gold Wristwatch",
+    "category": "accessories",
+    "subcategory": "Wristwatch",
+    "color": "Yellow",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "88_gold_wristwatch.png"
+  },
+  {
+    "id": "demo_89",
+    "name": "Blue Sunglasses",
+    "category": "accessories",
+    "subcategory": "Sunglasses",
+    "color": "Blue",
+    "style": "Casual",
+    "season": "summer",
+    "image": "89_blue_sunglasses.png"
+  },
+  {
+    "id": "demo_90",
+    "name": "Beige Canvas Tote",
+    "category": "accessories",
+    "subcategory": "Canvas Tote Bag",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "90_beige_canvas_tote.png"
+  },
+  {
+    "id": "demo_91",
+    "name": "Black Crossbody Bag",
+    "category": "accessories",
+    "subcategory": "Crossbody Bag",
+    "color": "Black",
+    "style": "Street",
+    "season": "allSeasons",
+    "image": "91_black_crossbody_bag.png"
+  }
 ]
