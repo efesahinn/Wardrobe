@@ -1,0 +1,4 @@
+# Standalone package: do not inherit the Flutter app's lint configuration.
+analyzer:
+  language:
+    strict-casts: true

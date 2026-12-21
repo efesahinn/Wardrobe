@@ -1,0 +1,15 @@
+{
+  "examples_checked": 274,
+  "failures": 0,
+  "max_abs_difference": 0.0,
+  "tolerance": 1e-9,
+  "model_load_ms": 0.643,
+  "model_bytes": 63826,
+  "benchmark_candidates": 2880,
+  "benchmark_total_ms": 167.731,
+  "benchmark_per_outfit_us": 58.23993055555555,
+  "benchmark_cached_normalization_total_ms": 5.783,
+  "benchmark_cached_normalization_per_outfit_us": 2.0079861111111112,
+  "dart_version": "3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on \"windows_x64\"",
+  "runtime": "aot_executable"
+}
