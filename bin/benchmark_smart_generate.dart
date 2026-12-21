@@ -23,19 +23,6 @@ void main() {
           (raw['season'] as String?) ?? 'allSeasons',
         ),
       ),
-    for (var i = 0; i < 12; i++)
-      ClothingItem(
-        id: 'personal-sample-$i',
-        name: 'Sample ${i + 1}',
-        category: [
-          ClothingCategory.tops,
-          ClothingCategory.bottoms,
-          ClothingCategory.shoes,
-        ][i % 3],
-        color: ['Black', 'Navy', 'Beige'][i % 3],
-        season: ClothingSeason.allSeasons,
-        style: 'Casual',
-      ),
   ];
   final model = LearnedCompatibility.fromJson(
     jsonDecode(File('assets/ml/model_v1.json').readAsStringSync())
@@ -70,4 +57,50 @@ void main() {
     'items=${wardrobe.length} model=${model.modelVersion} '
     'runs_ms=$durations median_ms=${durations[2]}',
   );
+  for (final occasion in [OutfitOccasion.casual, OutfitOccasion.business]) {
+    final results = engine.recommend(
+      wardrobe: wardrobe,
+      occasion: occasion,
+      season: ClothingSeason.winter,
+      weather: weather,
+    );
+    for (var i = 0; i < results.length; i++) {
+      stdout.writeln(
+        '${occasion.name}_${i + 1}_score=${results[i].score} '
+        '${results[i].items.map((item) => item.name).join(' + ')}',
+      );
+    }
+    if (occasion == OutfitOccasion.business && results.isNotEmpty) {
+      final top = results.first.items.singleWhere(
+        (item) => item.category == ClothingCategory.tops,
+      );
+      final topSwaps = engine.rankAlternatives(
+        outfit: results.first,
+        selected: top,
+        wardrobe: wardrobe,
+        occasion: occasion,
+        season: ClothingSeason.winter,
+        weather: weather,
+      );
+      stdout.writeln(
+        'business_top_alternatives='
+        '${topSwaps.take(5).map((swap) => '${swap.item.name}:${swap.outfit.score}').join(', ')}',
+      );
+      final coat = results.first.items.singleWhere(
+        (item) => item.category == ClothingCategory.outerwear,
+      );
+      final swaps = engine.rankAlternatives(
+        outfit: results.first,
+        selected: coat,
+        wardrobe: wardrobe,
+        occasion: occasion,
+        season: ClothingSeason.winter,
+        weather: weather,
+      );
+      stdout.writeln(
+        'business_outerwear_alternatives='
+        '${swaps.take(5).map((swap) => '${swap.item.name}:${swap.outfit.score}').join(', ')}',
+      );
+    }
+  }
 }

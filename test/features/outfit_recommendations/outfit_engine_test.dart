@@ -72,7 +72,8 @@ void main() {
       season: ClothingSeason.winter,
       weather: cold,
     );
-    expect(results, hasLength(3));
+    // Only two cold-weather Casual combinations meet the quality band.
+    expect(results, hasLength(2));
     expect(
       results.first.items.map((piece) => piece.id),
       containsAll(['casual-top', 'bottom', 'shoe-a', 'coat']),
@@ -82,10 +83,13 @@ void main() {
       results
           .map((result) => result.items.map((item) => item.id).join(','))
           .toSet(),
-      hasLength(3),
+      hasLength(2),
     );
     expect(results[0].score, greaterThanOrEqualTo(results[1].score));
-    expect(results[0].score, greaterThanOrEqualTo(results[2].score));
+    expect(
+      results.every((result) => result.items.first.id != 'formal-top'),
+      isTrue,
+    );
   });
 
   test('warm weather omits outerwear and missing weather still recommends', () {
