@@ -1,0 +1,25 @@
+{
+  "encoder_id": "tinyclip-vit40m32-laion400m",
+  "encoder": {
+    "fp32": {
+      "file": "encoder_tinyclip-vit40m32-laion400m.onnx",
+      "bytes": 158942363,
+      "sha256": "6b4e4b16c35e419590fc0df3b5a21aacc3e5352ccdfb2ba50d18e2f6f3626621",
+      "parity_cosine_vs_pytorch_on_noise": {
+        "mean": 1.0,
+        "min": 1.0
+      },
+      "latency_ms_1_image_1_thread_median": 40.47
+    },
+    "int8": {
+      "file": "encoder_tinyclip-vit40m32-laion400m.int8.onnx",
+      "bytes": 45069026,
+      "sha256": "8c9b788d5872102e68fd41af56b99e3472ab6d4a178abba38543db70e3c741fd",
+      "parity_cosine_vs_pytorch_on_noise": {
+        "mean": 0.99093,
+        "min": 0.98967
+      },
+      "latency_ms_1_image_1_thread_median": 13.02
+    }
+  }
+}

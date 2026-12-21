@@ -1,0 +1,121 @@
+{
+  "_comment": "Frozen image (and text) encoders. Weights are downloaded to cache/, verified by SHA-256 where pinned, and never committed. 'tested_here' records whether the encoder was actually run while building this prototype.",
+  "tinyclip-vit40m32-laion400m": {
+    "kind": "tinyclip",
+    "url": "https://github.com/wkcn/TinyCLIP-model-zoo/releases/download/checkpoints/TinyCLIP-ViT-40M-32-Text-19M-LAION400M.pt",
+    "sha256": "af5042c3e3662c43573c16113d4a72014cf3aa19267a7a50c4b94be3c4e8366a",
+    "vision": {
+      "layers": 12,
+      "width": 512,
+      "patch_size": 32,
+      "image_size": 224
+    },
+    "text": {
+      "layers": 6,
+      "width": 512,
+      "heads": 8,
+      "context_length": 77,
+      "vocab_size": 49408
+    },
+    "quick_gelu": false,
+    "tokenizer": "ViT-B-32",
+    "embed_dim": 512,
+    "mean": [
+      0.48145466,
+      0.4578275,
+      0.40821073
+    ],
+    "std": [
+      0.26862954,
+      0.26130258,
+      0.27577711
+    ],
+    "licence": "MIT (Microsoft TinyCLIP repository and its released checkpoints)",
+    "pretraining_data": "LAION-400M",
+    "tested_here": true
+  },
+  "tinyclip-vit39m16-yfcc15m": {
+    "kind": "tinyclip",
+    "url": "https://github.com/wkcn/TinyCLIP-model-zoo/releases/download/checkpoints/TinyCLIP-ViT-39M-16-Text-19M-YFCC15M.pt",
+    "sha256": "b163e69a3e091ff4b9ec7ff73d4beae9863879b63d4d5f4237d858dcb484f420",
+    "vision": {
+      "layers": 12,
+      "width": 512,
+      "patch_size": 16,
+      "image_size": 224
+    },
+    "text": {
+      "layers": 6,
+      "width": 512,
+      "heads": 8,
+      "context_length": 77,
+      "vocab_size": 49408
+    },
+    "quick_gelu": false,
+    "tokenizer": "ViT-B-32",
+    "embed_dim": 512,
+    "mean": [
+      0.48145466,
+      0.4578275,
+      0.40821073
+    ],
+    "std": [
+      0.26862954,
+      0.26130258,
+      0.27577711
+    ],
+    "licence": "MIT (Microsoft TinyCLIP repository and its released checkpoints)",
+    "pretraining_data": "YFCC-15M",
+    "tested_here": false,
+    "note": "The released checkpoint uses PyTorch's legacy (non-zip) pickle format, which torch.load(weights_only=True) refuses. It is not loaded with an unsafe loader; convert it to safetensors in a trusted environment first if it is needed."
+  },
+  "mobilenetv3-large-imagenet": {
+    "kind": "timm",
+    "model": "mobilenetv3_large_100",
+    "url": "https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth",
+    "sha256": "f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f",
+    "embed_dim": 1280,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "licence": "Apache-2.0 (timm); ImageNet-1k pretraining",
+    "pretraining_data": "ImageNet-1k",
+    "tested_here": false,
+    "note": "The released checkpoint uses PyTorch's legacy (non-zip) pickle format, which torch.load(weights_only=True) refuses. It is not loaded with an unsafe loader; convert it to safetensors in a trusted environment first if it is needed."
+  },
+  "colorhist-v1": {
+    "kind": "colorhist",
+    "bins": 4,
+    "embed_dim": 64,
+    "licence": "written for this project",
+    "pretraining_data": "none: an RGB histogram of the central region, used as the colour-only baseline",
+    "tested_here": true
+  },
+  "fashionclip-2.0": {
+    "kind": "hf_transformers_clip",
+    "repo_id": "patrickjohncyh/fashion-clip",
+    "revision": null,
+    "embed_dim": 512,
+    "mean": [
+      0.48145466,
+      0.4578275,
+      0.40821073
+    ],
+    "std": [
+      0.26862954,
+      0.26130258,
+      0.27577711
+    ],
+    "licence": "MIT (model card); Farfetch training data licence not stated",
+    "pretraining_data": "LAION-2B CLIP ViT-B/32 fine-tuned on about 800K Farfetch products",
+    "tested_here": false,
+    "note": "Hugging Face is not reachable from the environment that built this prototype. Pin 'revision' to the commit printed by the first download."
+  }
+}

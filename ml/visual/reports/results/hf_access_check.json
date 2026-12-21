@@ -1,0 +1,18 @@
+{
+  "repo_id": "mvasil/polyvore-outfits",
+  "token": {
+    "environment_variables_set": {
+      "HF_TOKEN": false,
+      "HUGGING_FACE_HUB_TOKEN": false,
+      "HUGGINGFACE_TOKEN": false
+    },
+    "token_available_to_huggingface_hub": false
+  },
+  "network": {
+    "url": "https://huggingface.co/api/datasets/mvasil/polyvore-outfits",
+    "reachable": false,
+    "error": "URLError"
+  },
+  "authorized": null,
+  "disk_free_bytes_at_data_dir": 55559032832
+}

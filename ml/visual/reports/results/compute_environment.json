@@ -1,0 +1,29 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpu_count": 2,
+  "memory_bytes": 8413249536,
+  "gpu": {
+    "cuda": false,
+    "mps": false
+  },
+  "disk_free_bytes": 55559036928,
+  "disk_total_bytes": 270553174016,
+  "packages": {
+    "torch": "2.16.0",
+    "torchvision": "0.29.2",
+    "open_clip_torch": "4.3.0",
+    "timm": "1.0.32",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0",
+    "pyarrow": "26.0.1",
+    "onnx": "1.24.0",
+    "onnxruntime": "1.32.0",
+    "huggingface_hub": "2.8.0",
+    "transformers": null,
+    "pytest": "9.2.0"
+  }
+}
