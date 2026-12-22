@@ -25,6 +25,7 @@ Map<String, WidgetBuilder> buildAppRoutes({
   ProfileStore? profileStore,
   OutfitJournal? outfitJournal,
   StylistService? stylistService,
+  bool enableSmartGenerateV3 = false,
 }) {
   final wardrobe = wardrobeRepository ?? SqliteWardrobeRepository();
   final journal =
@@ -44,6 +45,7 @@ Map<String, WidgetBuilder> buildAppRoutes({
       profileStore: profileStore,
       outfitJournal: journal,
       stylistService: stylistService,
+      enableSmartGenerateV3: enableSmartGenerateV3,
     ),
     favoritesRoute: (context) =>
         FavoritesScreen(journal: journal, wardrobe: wardrobe),
