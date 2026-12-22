@@ -16,20 +16,27 @@ class DemoImportResult {
   final List<String> failures;
 }
 
+enum DemoWardrobeCollection { menswear, womenswear }
+
 /// Imports bundled samples through the same repository/photo path as user items.
 class DemoWardrobeImporter {
   DemoWardrobeImporter({
     required this.repository,
     AssetBundle? assets,
     Future<Directory> Function()? temporaryDirectory,
+    this.collection = DemoWardrobeCollection.menswear,
   }) : _assets = assets ?? rootBundle,
        _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory;
 
   final WardrobeRepository repository;
+  final DemoWardrobeCollection collection;
   final AssetBundle _assets;
   final Future<Directory> Function() _temporaryDirectory;
 
-  static const _assetRoot = 'assets/demo_wardrobe/';
+  String get _assetRoot => switch (collection) {
+    DemoWardrobeCollection.menswear => 'assets/demo_wardrobe/',
+    DemoWardrobeCollection.womenswear => 'assets/demo_wardrobe_women/',
+  };
   static final _imageName = RegExp(r'^[a-zA-Z0-9_-]+\.png$');
   static const _pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
 
@@ -58,7 +65,11 @@ class DemoWardrobeImporter {
             throw const FormatException('Entry is not an object.');
           }
           final id = _required(entry, 'id');
-          if (!RegExp(r'^demo_\d{2}$').hasMatch(id) || !seen.add(id)) {
+          final validId = switch (collection) {
+            DemoWardrobeCollection.menswear => RegExp(r'^demo_\d{2}$'),
+            DemoWardrobeCollection.womenswear => RegExp(r'^women_\d{3}$'),
+          };
+          if (!validId.hasMatch(id) || !seen.add(id)) {
             throw const FormatException('Invalid or repeated demo ID.');
           }
           final sourceId = 'demo:$id';

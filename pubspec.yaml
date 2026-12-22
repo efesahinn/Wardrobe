@@ -64,6 +64,7 @@ flutter:
 
   assets:
     - assets/demo_wardrobe/
+    - assets/demo_wardrobe_women/
     - assets/ml/model_v1.json
 
   # To add assets to your application, add an assets section, like this:

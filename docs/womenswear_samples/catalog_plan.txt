@@ -1,0 +1,100 @@
+Ivory Satin Blouse|tops|Blouse|Ivory|Business|allSeasons
+White Fitted T-Shirt|tops|T-Shirt|White|Casual|allSeasons
+Cream Cable Knit Sweater|tops|Sweater|Cream|Casual|winter
+Mid Blue Straight Jeans|bottoms|Jeans|Mid Blue|Casual|allSeasons
+Charcoal Tailored Trousers|bottoms|Trousers|Charcoal|Business|allSeasons
+Black Pleated Midi Skirt|bottoms|Skirt|Black|Formal|allSeasons
+Sage Cotton Shirt Dress|dresses|Shirt Dress|Sage|Casual|summer
+Burgundy Satin Evening Dress|dresses|Evening Dress|Burgundy|Formal|allSeasons
+Black Tailored Blazer|outerwear|Blazer|Black|Business|allSeasons
+Sand Belted Trench Coat|outerwear|Trench Coat|Sand|Business|spring
+White Leather Sneakers|shoes|Sneakers|White|Casual|allSeasons
+Black Leather Ankle Boots|shoes|Ankle Boots|Black|Business|autumn
+Pale Blue Oversized Poplin Shirt|tops|Shirt|Pale Blue|Casual|allSeasons
+Black Cropped Ribbed Tank|tops|Tank Top|Black|Streetwear|summer
+Lavender Baby Tee|tops|T-Shirt|Lavender|Casual|summer
+Chocolate Knit Polo|tops|Polo|Chocolate|Smart Casual|autumn
+Red Striped Breton Top|tops|Long Sleeve Top|Red and White|Casual|spring
+Olive Utility Shirt|tops|Shirt|Olive|Streetwear|autumn
+Butter Yellow Linen Blouse|tops|Blouse|Butter Yellow|Casual|summer
+Navy Cropped Cardigan|tops|Cardigan|Navy|Smart Casual|spring
+Heather Grey Zip Hoodie|tops|Hoodie|Heather Grey|Streetwear|autumn
+Soft Pink Wrap Top|tops|Wrap Top|Soft Pink|Smart Casual|spring
+White Puff Sleeve Blouse|tops|Blouse|White|Smart Casual|spring
+Cobalt Blue Boxy T-Shirt|tops|T-Shirt|Cobalt Blue|Streetwear|summer
+Espresso Turtleneck|tops|Turtleneck|Espresso|Business|winter
+Sage Ribbed Long Sleeve Top|tops|Long Sleeve Top|Sage|Casual|autumn
+Black Mesh Layering Top|tops|Layering Top|Black|Streetwear|allSeasons
+Rust Cropped Sweater|tops|Sweater|Rust|Casual|autumn
+Sky Blue Oxford Shirt|tops|Shirt|Sky Blue|Business|allSeasons
+Ecru Crewneck Sweatshirt|tops|Sweatshirt|Ecru|Casual|autumn
+Forest Green Satin Camisole|tops|Camisole|Forest Green|Elegant|summer
+Coral Linen Shirt|tops|Shirt|Coral|Casual|summer
+Black Asymmetric Knit Top|tops|Knit Top|Black|Elegant|allSeasons
+Oatmeal V-Neck Cardigan|tops|Cardigan|Oatmeal|Smart Casual|winter
+Plum Mock Neck Top|tops|Mock Neck Top|Plum|Smart Casual|autumn
+White Cotton Peplum Top|tops|Peplum Top|White|Smart Casual|summer
+Denim Blue Chambray Shirt|tops|Shirt|Denim Blue|Casual|spring
+Washed Black Wide Leg Jeans|bottoms|Jeans|Washed Black|Streetwear|allSeasons
+Ecru Barrel Leg Jeans|bottoms|Jeans|Ecru|Casual|allSeasons
+Light Blue Denim Shorts|bottoms|Shorts|Light Blue|Casual|summer
+Chocolate Satin Bias Midi Skirt|bottoms|Skirt|Chocolate|Elegant|allSeasons
+Olive Cargo Trousers|bottoms|Cargo Trousers|Olive|Streetwear|allSeasons
+Beige Linen Wide Leg Pants|bottoms|Trousers|Beige|Casual|summer
+Navy Tailored Shorts|bottoms|Shorts|Navy|Smart Casual|summer
+Cream Pleated Mini Skirt|bottoms|Skirt|Cream|Streetwear|spring
+Dark Indigo Flared Jeans|bottoms|Jeans|Dark Indigo|Casual|allSeasons
+Black Faux Leather Mini Skirt|bottoms|Skirt|Black|Streetwear|autumn
+Stone Straight Cargo Skirt|bottoms|Skirt|Stone|Streetwear|spring
+Camel Wool Tailored Trousers|bottoms|Trousers|Camel|Business|winter
+White Cotton Poplin Maxi Skirt|bottoms|Skirt|White|Casual|summer
+Burgundy Corduroy Pants|bottoms|Trousers|Burgundy|Casual|winter
+Grey Pinstripe Wide Leg Trousers|bottoms|Trousers|Grey|Business|allSeasons
+Mid Blue Denim Maxi Skirt|bottoms|Skirt|Mid Blue|Casual|spring
+Black Cycling Shorts|bottoms|Shorts|Black|Sport|summer
+Khaki Utility Shorts|bottoms|Shorts|Khaki|Casual|summer
+Dark Brown Pleated Midi Skirt|bottoms|Skirt|Dark Brown|Smart Casual|autumn
+Blue Denim Bermuda Shorts|bottoms|Shorts|Blue|Streetwear|summer
+Black Stretch Leggings|bottoms|Leggings|Black|Sport|allSeasons
+Black Ribbed Knit Midi Dress|dresses|Knit Dress|Black|Smart Casual|autumn
+White Linen Summer Dress|dresses|Summer Dress|White|Casual|summer
+Blue Floral Midi Dress|dresses|Floral Dress|Blue|Casual|spring
+Chocolate Slip Dress|dresses|Slip Dress|Chocolate|Elegant|summer
+Red Cotton Mini Dress|dresses|Mini Dress|Red|Casual|summer
+Navy Tailored Shirt Dress|dresses|Shirt Dress|Navy|Business|allSeasons
+Cream Knit Sweater Dress|dresses|Sweater Dress|Cream|Casual|winter
+Black One-Shoulder Evening Dress|dresses|Evening Dress|Black|Formal|allSeasons
+Terracotta Wrap Midi Dress|dresses|Wrap Dress|Terracotta|Smart Casual|summer
+Pale Pink Pleated Occasion Dress|dresses|Occasion Dress|Pale Pink|Formal|spring
+Washed Blue Cropped Denim Jacket|outerwear|Denim Jacket|Washed Blue|Casual|spring
+Chocolate Leather Biker Jacket|outerwear|Biker Jacket|Chocolate|Streetwear|autumn
+Olive Quilted Jacket|outerwear|Quilted Jacket|Olive|Casual|winter
+Cream Oversized Wool Coat|outerwear|Wool Coat|Cream|Smart Casual|winter
+Navy Cropped Blazer|outerwear|Blazer|Navy|Smart Casual|allSeasons
+Grey Pinstripe Relaxed Blazer|outerwear|Blazer|Grey|Business|allSeasons
+Black Puffer Jacket|outerwear|Puffer Jacket|Black|Streetwear|winter
+Burgundy Bomber Jacket|outerwear|Bomber Jacket|Burgundy|Streetwear|autumn
+Tan Suede Jacket|outerwear|Suede Jacket|Tan|Smart Casual|autumn
+Ecru Boucle Jacket|outerwear|Boucle Jacket|Ecru|Elegant|winter
+Dark Green Parka|outerwear|Parka|Dark Green|Casual|winter
+Camel Long Wool Coat|outerwear|Wool Coat|Camel|Business|winter
+Black Lightweight Rain Jacket|outerwear|Rain Jacket|Black|Sport|spring
+Stone Utility Overshirt|outerwear|Overshirt|Stone|Streetwear|spring
+Cream Retro Runner Sneakers|shoes|Sneakers|Cream|Casual|allSeasons
+Black Chunky Loafers|shoes|Loafers|Black|Streetwear|allSeasons
+Tan Leather Loafers|shoes|Loafers|Tan|Business|allSeasons
+Silver Ballet Flats|shoes|Ballet Flats|Silver|Elegant|spring
+Red Mary Jane Flats|shoes|Mary Jane Flats|Red|Smart Casual|spring
+Brown Knee-High Boots|shoes|Knee-High Boots|Brown|Elegant|winter
+Sand Suede Ankle Boots|shoes|Ankle Boots|Sand|Casual|autumn
+Black Strappy Heels|shoes|Heels|Black|Formal|allSeasons
+Nude Block Heel Pumps|shoes|Pumps|Nude|Business|allSeasons
+Chocolate Leather Sandals|shoes|Sandals|Chocolate|Casual|summer
+White Canvas Low-Top Sneakers|shoes|Sneakers|White|Streetwear|summer
+Olive Hiking-Inspired Boots|shoes|Boots|Olive|Streetwear|winter
+Burgundy Kitten Heels|shoes|Heels|Burgundy|Elegant|allSeasons
+Tan Leather Slides|shoes|Slides|Tan|Casual|summer
+Black Structured Tote Bag|accessories|Tote Bag|Black|Business|allSeasons
+Tan Crossbody Bag|accessories|Crossbody Bag|Tan|Casual|allSeasons
+Brown Leather Belt|accessories|Belt|Brown|Smart Casual|allSeasons
+Cream Wool Scarf|accessories|Scarf|Cream|Casual|winter

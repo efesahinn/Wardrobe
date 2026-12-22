@@ -16,9 +16,11 @@ class _FailOnceRepository extends SqliteWardrobeRepository {
     required super.databaseFactory,
     required super.databasePath,
     required super.photoStore,
+    this.failSourceId = 'demo:demo_07',
   });
 
   bool fail = true;
+  final String failSourceId;
 
   @override
   Future<ClothingItem> create({
@@ -32,7 +34,7 @@ class _FailOnceRepository extends SqliteWardrobeRepository {
     String? imageReference,
     String? sourceId,
   }) {
-    if (fail && sourceId == 'demo:demo_07') {
+    if (fail && sourceId == failSourceId) {
       fail = false;
       throw StateError('Simulated save failure');
     }
@@ -93,6 +95,158 @@ void main() {
         repository: repo,
         temporaryDirectory: () async => temporary,
       );
+
+  DemoWardrobeImporter womenswearImporter(SqliteWardrobeRepository repo) =>
+      DemoWardrobeImporter(
+        repository: repo,
+        collection: DemoWardrobeCollection.womenswear,
+        temporaryDirectory: () async => temporary,
+      );
+
+  test(
+    'women catalog has 100 distinct matching images and requested counts',
+    () async {
+      final catalog = jsonDecode(
+        await rootBundle.loadString(
+          'assets/demo_wardrobe_women/demo_items.json',
+        ),
+      ) as List<dynamic>;
+      expect(catalog, hasLength(100));
+      final ids = <String>{};
+      final images = <String>{};
+      final counts = <String, int>{};
+      for (final raw in catalog) {
+        final item = raw as Map<String, dynamic>;
+        final id = item['id'] as String;
+        final image = item['image'] as String;
+        expect(RegExp(r'^women_\d{3}$').hasMatch(id), isTrue);
+        expect(ids.add(id), isTrue);
+        expect(images.add(image), isTrue);
+        counts.update(
+          item['category'] as String,
+          (value) => value + 1,
+          ifAbsent: () => 1,
+        );
+        expect(
+          ClothingCategory.values.byName(item['category'] as String),
+          isA<ClothingCategory>(),
+        );
+        expect(
+          ClothingSeason.values.byName(item['season'] as String),
+          isA<ClothingSeason>(),
+        );
+        final bytes = (await rootBundle.load(
+          'assets/demo_wardrobe_women/$image',
+        )).buffer.asUint8List();
+        expect(bytes.take(8).toList(), [137, 80, 78, 71, 13, 10, 26, 10]);
+      }
+      expect(counts, {
+        'tops': 28,
+        'bottoms': 24,
+        'dresses': 12,
+        'outerwear': 16,
+        'shoes': 16,
+        'accessories': 4,
+      });
+      expect(catalog[5]['style'], 'Formal');
+    },
+  );
+
+  test(
+    'women import is optional, durable, idempotent and preserves data',
+    () async {
+      final repo = repository();
+      final personal = await repo.create(
+        name: 'Personal jacket',
+        category: ClothingCategory.outerwear,
+        color: 'Navy',
+        season: ClothingSeason.winter,
+      );
+      final journal = SqliteOutfitJournal(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: databasePath,
+      );
+      await journal.saveFavorite(OutfitOccasion.casual, [personal]);
+      await journal.logWear(OutfitOccasion.casual, [
+        personal,
+      ], 'women-import-test');
+      final men = await importer(repo).import();
+      expect(men.imported, 88);
+      final first = await womenswearImporter(repo).import();
+      expect(first.imported, 100);
+      expect(first.failures, isEmpty);
+      final items = await repo.getAll();
+      expect(items, hasLength(189));
+      expect(items.first.name, 'Personal jacket');
+      final woman = items.firstWhere(
+        (item) => item.sourceId == 'demo:women_001',
+      );
+      expect(woman.name, 'Ivory Satin Blouse');
+      expect(await File(woman.imageReference!).exists(), isTrue);
+      final dress = items.firstWhere(
+        (item) => item.sourceId == 'demo:women_007',
+      );
+      final shoes = items.firstWhere(
+        (item) => item.sourceId == 'demo:women_011',
+      );
+      final dressOutfits = const OutfitEngine().recommend(
+        wardrobe: [dress, shoes],
+        occasion: OutfitOccasion.casual,
+        season: ClothingSeason.summer,
+      );
+      expect(dressOutfits, isNotEmpty);
+      expect(isCompleteOutfit(dressOutfits.first.items), isTrue);
+      await repo.update(
+        ClothingItem(
+          id: woman.id,
+          name: 'My edited blouse',
+          category: woman.category,
+          color: woman.color,
+          season: woman.season,
+          imageReference: woman.imageReference,
+        ),
+      );
+      await repo.close();
+      await journal.close();
+
+      final reopened = repository();
+      final second = await womenswearImporter(reopened).import();
+      expect(second.imported, 0);
+      expect(second.skipped, 100);
+      expect(second.failures, isEmpty);
+      expect(await reopened.getAll(), hasLength(189));
+      expect((await reopened.getById(woman.id))!.name, 'My edited blouse');
+      final savedJournal = SqliteOutfitJournal(
+        databaseFactory: databaseFactoryFfi,
+        databasePath: databasePath,
+      );
+      expect(await savedJournal.favorites(), hasLength(1));
+      expect(await savedJournal.history(), hasLength(1));
+      await savedJournal.close();
+      await reopened.close();
+    },
+  );
+
+  test('women import retries only an item that failed to save', () async {
+    final repo = _FailOnceRepository(
+      databaseFactory: databaseFactoryFfi,
+      databasePath: databasePath,
+      photoStore: photos,
+      failSourceId: 'demo:women_025',
+    );
+    final first = await womenswearImporter(repo).import();
+    expect(first.imported, 99);
+    expect(first.failures, hasLength(1));
+    expect(first.failures.single, contains('Item 25'));
+    await repo.close();
+    final reopened = repository();
+    final second = await womenswearImporter(reopened).import();
+    expect(second.imported, 1);
+    expect(second.skipped, 99);
+    expect(second.failures, isEmpty);
+    expect(await reopened.getAll(), hasLength(100));
+    await reopened.close();
+  });
 
   test(
     'all 88 catalog entries have unique IDs and matching PNG assets',
