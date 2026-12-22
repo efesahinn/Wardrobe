@@ -13,7 +13,7 @@ is only imported read-only to reuse its exact splits and baselines.
 | Polyvore Outfits (v3, 2026-12-22) | **Run on real images.** Clean item-disjoint splits; womenswear test AUC 0.789, FITB 65.5% with the pairwise image head. `reports/polyvore_v3_womenswear_report.md`, `reports/data_cleaning_v3.md` |
 | Real-data experiment | FashionStylist **text proxy**: same test examples as `ml/`; new head AUC 0.783 vs current LR 0.705 (fusion 0.799). Not a visual result. `reports/experiment_fashionstylist_text_proxy.md` |
 | Encoder check on real photos | CC0 clothing photos + demo images. `reports/encoder_evaluation.md` |
-| Integration | Contract only, no app changes: `reports/integration_contract.md` |
+| Integration | Prepared, no app changes: ONNX export + manifest + contract (`reports/integration_contract.md`, `python -m visualml.export_v3`) |
 
 Every number in the reports comes from a JSON file in `reports/results/`
 written by the scripts below. Results on the synthetic fixture are never
@@ -56,6 +56,8 @@ ml/visual/
     models_v3.py, train_v3.py  heads with colour/metadata inputs, losses, segment-aware sampling
     polyvore_v3.py           prepare / validation search;  final_v3.py: selected model, test once, contact-sheet specs
     render_sheets.py         contact sheets where the images are
+    export_v3.py             ONNX export of the selected head, parity on real test data, ORT-format, manifest, latency
+    e2e_check.py, e2e_compare.py  photo -> int8 encoder -> head with ONNX Runtime only, compared with the fp32 reference
   tests/                     unit and end-to-end tests (synthetic data only)
   reports/                   reports and results/*.json
   artifacts/                 trained heads and ONNX files (git-ignored)

@@ -160,3 +160,26 @@ def test_losses_and_sampling_weights():
     m = sampling_weights(["a", "b", "c", "d"], {"a": "x", "b": "x", "c": "x", "d": "y"}, "moderate")
     assert m[3] > m[0] and m[3] < 0.5
     assert sampling_weights(["a"], {"a": "x"}, "natural") is None
+
+
+def test_v3_head_export_matches_pytorch_for_2_to_5_items(tmp_path):
+    pytest.importorskip("onnxruntime")
+    import onnxruntime as ort
+
+    from visualml.export_v3 import HeadForExport
+
+    torch.manual_seed(0)
+    model = CompatV3("pairwise", 16, 5, 10, 6, True, False, False, 27, d=32, dropout=0.0).eval()
+    wrapped = HeadForExport(model).eval()
+    x, s = torch.randn(2, 4, 16), torch.tensor([[1, 2, 5, 4], [3, 5, 0, 0]])
+    path = tmp_path / "head.onnx"
+    torch.onnx.export(wrapped, (x, s, s > 0), str(path), input_names=["items", "slots", "mask"], output_names=["logit"],
+                      dynamic_axes={"items": {0: "b", 1: "n"}, "slots": {0: "b", 1: "n"}, "mask": {0: "b", 1: "n"}, "logit": {0: "b"}},
+                      opset_version=17, dynamo=False)
+    sess = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+    for n in (2, 3, 4, 5):
+        xi, si = torch.randn(3, n, 16), torch.randint(1, 6, (3, n))
+        with torch.inference_mode():
+            want = wrapped(xi, si, si > 0).numpy()
+        got = sess.run(None, {"items": xi.numpy(), "slots": si.numpy(), "mask": (si > 0).numpy()})[0]
+        assert np.abs(want - got).max() < 1e-4
