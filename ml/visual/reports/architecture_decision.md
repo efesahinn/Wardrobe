@@ -1,5 +1,11 @@
 # Architecture decision
 
+> **Update 2026-12-22:** the decision was revisited on real Polyvore images; see
+> `polyvore_v3_womenswear_report.md`. On images the **pairwise** head beat
+> set_pool on validation and test, and explicit colour or metadata inputs did
+> not add measurable value, so v3 uses image embedding + slot with the pairwise
+> head. The FashionStylist text-proxy findings below are kept for history.
+
 ## Options compared
 
 | Option | What it is | Evidence here | Verdict |

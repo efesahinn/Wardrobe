@@ -28,13 +28,19 @@ COLOUR_WORDS = {(200, 40, 30): "red", (230, 120, 20): "orange", (240, 200, 40): 
                 (120, 110, 100): "gray"}
 
 
-def _image(colour, shape: str) -> bytes:
+def _image(colour, shape: str, rng: random.Random | None = None) -> bytes:
+    rng = rng or random.Random(0)
     image = Image.new("RGB", (96, 128), "white")
     draw = ImageDraw.Draw(image)
+    jitter = [max(0, min(255, c + rng.randint(-25, 25))) for c in colour]
+    x0, y0 = rng.randint(8, 24), rng.randint(16, 36)
     if shape == "square":
-        draw.rectangle((16, 24, 80, 104), fill=colour)
+        draw.rectangle((x0, y0, x0 + rng.randint(40, 64), y0 + rng.randint(50, 80)), fill=tuple(jitter))
     else:
-        draw.ellipse((16, 32, 80, 96), fill=colour)
+        draw.ellipse((x0, y0, x0 + rng.randint(40, 64), y0 + rng.randint(40, 70)), fill=tuple(jitter))
+    for _ in range(rng.randint(3, 12)):  # a few marks so every item image is distinct
+        x, y = rng.randint(0, 90), rng.randint(0, 120)
+        draw.rectangle((x, y, x + rng.randint(2, 6), y + rng.randint(2, 6)), fill=tuple(255 - c for c in jitter))
     buffer = io.BytesIO()
     image.save(buffer, format="JPEG", quality=90)
     return buffer.getvalue()
@@ -78,7 +84,7 @@ def build(root: Path, outfits_per_split=(60, 20, 20), seed: int = 7, broken_imag
                                      "description": "", "categories": [fine], "category_id": cid, "semantic_category": semantic,
                                      "related": []}
                 rows["item_id"].append(item_id)
-                data = _image(colour, shape)
+                data = _image(colour, shape, rng)
                 if broken_image and split == "test" and k == 0 and index == 1:
                     data = b"not an image"
                 rows["image"].append({"bytes": data, "path": f"{item_id}.jpg"})

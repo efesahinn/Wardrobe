@@ -1,0 +1,928 @@
+{
+  "rule": "Product decision of 2026-12-22: the first release targets womenswear.\nEvery saved seed-0 checkpoint from the search is re-scored on VALIDATION\n(no retraining, test untouched): the selection value is the same seven\ncomponents, computed on womenswear validation outfits only. Within\n`tolerance` of the best, the simpler configuration wins.",
+  "val_womenswear_outfits": 1061,
+  "chosen": "image:pairwise|emb|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+  "candidates": [
+    {
+      "name": "image:pairwise|emb+color|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5540596816191794,
+      "womenswear": {
+        "fitb_slot": 0.6805,
+        "fitb_fine": 0.6314,
+        "fitb_color": 0.6376,
+        "auc_all": 0.7961,
+        "auc_same_fine": 0.7521,
+        "auc_color_changed": 0.7872,
+        "auc_type_swap": 0.8042
+      },
+      "overall": {
+        "fitb_slot": 0.6763,
+        "fitb_fine": 0.6188,
+        "fitb_color": 0.6289,
+        "auc_all": 0.7923,
+        "auc_same_fine": 0.7484,
+        "auc_color_changed": 0.7824,
+        "auc_type_swap": 0.8023
+      },
+      "non_womenswear_fitb_slot": 0.6609,
+      "old_selection": 0.5455106658120932
+    },
+    {
+      "name": "image:pairwise|emb+color|listwise|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "listwise",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5537595785565591,
+      "womenswear": {
+        "fitb_slot": 0.7022,
+        "fitb_fine": 0.6267,
+        "fitb_color": 0.6584,
+        "auc_all": 0.7902,
+        "auc_same_fine": 0.7416,
+        "auc_color_changed": 0.7782,
+        "auc_type_swap": 0.8034
+      },
+      "overall": {
+        "fitb_slot": 0.6941,
+        "fitb_fine": 0.6188,
+        "fitb_color": 0.6553,
+        "auc_all": 0.7843,
+        "auc_same_fine": 0.7359,
+        "auc_color_changed": 0.7682,
+        "auc_type_swap": 0.7996
+      },
+      "non_womenswear_fitb_slot": 0.6644,
+      "old_selection": 0.5440996013496517
+    },
+    {
+      "name": "image:pairwise|emb+color|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1,
+          "type_swap": 1,
+          "formality_swap": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5528631615803904,
+      "womenswear": {
+        "fitb_slot": 0.6805,
+        "fitb_fine": 0.6163,
+        "fitb_color": 0.6328,
+        "auc_all": 0.8012,
+        "auc_same_fine": 0.7488,
+        "auc_color_changed": 0.7847,
+        "auc_type_swap": 0.814
+      },
+      "overall": {
+        "fitb_slot": 0.6822,
+        "fitb_fine": 0.6114,
+        "fitb_color": 0.6274,
+        "auc_all": 0.7959,
+        "auc_same_fine": 0.7437,
+        "auc_color_changed": 0.7779,
+        "auc_type_swap": 0.8104
+      },
+      "non_womenswear_fitb_slot": 0.6886,
+      "old_selection": 0.5502193765566357
+    },
+    {
+      "name": "image:pairwise|emb|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": false,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1,
+          "type_swap": 1,
+          "formality_swap": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5519665246255308,
+      "womenswear": {
+        "fitb_slot": 0.6833,
+        "fitb_fine": 0.621,
+        "fitb_color": 0.6271,
+        "auc_all": 0.8015,
+        "auc_same_fine": 0.7434,
+        "auc_color_changed": 0.7819,
+        "auc_type_swap": 0.8174
+      },
+      "overall": {
+        "fitb_slot": 0.6785,
+        "fitb_fine": 0.6114,
+        "fitb_color": 0.6311,
+        "auc_all": 0.7959,
+        "auc_same_fine": 0.7387,
+        "auc_color_changed": 0.7738,
+        "auc_type_swap": 0.8127
+      },
+      "non_womenswear_fitb_slot": 0.6609,
+      "old_selection": 0.543932951232363
+    },
+    {
+      "name": "image:pairwise|emb|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": false,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5499259774027424,
+      "womenswear": {
+        "fitb_slot": 0.6852,
+        "fitb_fine": 0.6295,
+        "fitb_color": 0.6347,
+        "auc_all": 0.7928,
+        "auc_same_fine": 0.7458,
+        "auc_color_changed": 0.782,
+        "auc_type_swap": 0.8044
+      },
+      "overall": {
+        "fitb_slot": 0.6807,
+        "fitb_fine": 0.6233,
+        "fitb_color": 0.6342,
+        "auc_all": 0.787,
+        "auc_same_fine": 0.7407,
+        "auc_color_changed": 0.7731,
+        "auc_type_swap": 0.7999
+      },
+      "non_womenswear_fitb_slot": 0.6644,
+      "old_selection": 0.5422563850139678
+    },
+    {
+      "name": "image:pairwise|emb+color|combined|moderate|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "moderate",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5498422185932684,
+      "womenswear": {
+        "fitb_slot": 0.6607,
+        "fitb_fine": 0.6181,
+        "fitb_color": 0.6404,
+        "auc_all": 0.7968,
+        "auc_same_fine": 0.7521,
+        "auc_color_changed": 0.7858,
+        "auc_type_swap": 0.8103
+      },
+      "overall": {
+        "fitb_slot": 0.6607,
+        "fitb_fine": 0.6114,
+        "fitb_color": 0.6289,
+        "auc_all": 0.7895,
+        "auc_same_fine": 0.7443,
+        "auc_color_changed": 0.7778,
+        "auc_type_swap": 0.8041
+      },
+      "non_womenswear_fitb_slot": 0.6609,
+      "old_selection": 0.5392492982382788
+    },
+    {
+      "name": "image:pairwise|emb+color|bce|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "bce",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5491406927806982,
+      "womenswear": {
+        "fitb_slot": 0.6664,
+        "fitb_fine": 0.6191,
+        "fitb_color": 0.6385,
+        "auc_all": 0.7947,
+        "auc_same_fine": 0.7529,
+        "auc_color_changed": 0.7881,
+        "auc_type_swap": 0.8036
+      },
+      "overall": {
+        "fitb_slot": 0.6659,
+        "fitb_fine": 0.6069,
+        "fitb_color": 0.6289,
+        "auc_all": 0.791,
+        "auc_same_fine": 0.7487,
+        "auc_color_changed": 0.7832,
+        "auc_type_swap": 0.8018
+      },
+      "non_womenswear_fitb_slot": 0.6644,
+      "old_selection": 0.5421652076663699
+    },
+    {
+      "name": "image:pairwise|emb+color|rank|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "rank",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.545954461102305,
+      "womenswear": {
+        "fitb_slot": 0.6946,
+        "fitb_fine": 0.6181,
+        "fitb_color": 0.6442,
+        "auc_all": 0.7909,
+        "auc_same_fine": 0.7406,
+        "auc_color_changed": 0.7731,
+        "auc_type_swap": 0.8016
+      },
+      "overall": {
+        "fitb_slot": 0.6889,
+        "fitb_fine": 0.6061,
+        "fitb_color": 0.641,
+        "auc_all": 0.7851,
+        "auc_same_fine": 0.7346,
+        "auc_color_changed": 0.765,
+        "auc_type_swap": 0.7997
+      },
+      "non_womenswear_fitb_slot": 0.6678,
+      "old_selection": 0.538402068523783
+    },
+    {
+      "name": "image:pairwise|emb+color|combined|natural|one_swap2+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 2,
+          "same_fine": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5429253021566363,
+      "womenswear": {
+        "fitb_slot": 0.672,
+        "fitb_fine": 0.6229,
+        "fitb_color": 0.6214,
+        "auc_all": 0.7935,
+        "auc_same_fine": 0.743,
+        "auc_color_changed": 0.777,
+        "auc_type_swap": 0.8092
+      },
+      "overall": {
+        "fitb_slot": 0.6719,
+        "fitb_fine": 0.6166,
+        "fitb_color": 0.6168,
+        "auc_all": 0.7898,
+        "auc_same_fine": 0.7409,
+        "auc_color_changed": 0.7713,
+        "auc_type_swap": 0.8075
+      },
+      "non_womenswear_fitb_slot": 0.6713,
+      "old_selection": 0.5401159908943612
+    },
+    {
+      "name": "image:pairwise|emb+color+meta|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": true,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5366785121946746,
+      "womenswear": {
+        "fitb_slot": 0.6607,
+        "fitb_fine": 0.6115,
+        "fitb_color": 0.6347,
+        "auc_all": 0.7887,
+        "auc_same_fine": 0.7441,
+        "auc_color_changed": 0.7756,
+        "auc_type_swap": 0.7986
+      },
+      "overall": {
+        "fitb_slot": 0.6578,
+        "fitb_fine": 0.6061,
+        "fitb_color": 0.6274,
+        "auc_all": 0.7836,
+        "auc_same_fine": 0.7384,
+        "auc_color_changed": 0.769,
+        "auc_type_swap": 0.7953
+      },
+      "non_womenswear_fitb_slot": 0.6471,
+      "old_selection": 0.5279524687627997
+    },
+    {
+      "name": "image:set_pool|emb+color|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "set_pool",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.53621479317721,
+      "womenswear": {
+        "fitb_slot": 0.6645,
+        "fitb_fine": 0.6078,
+        "fitb_color": 0.6347,
+        "auc_all": 0.7872,
+        "auc_same_fine": 0.7417,
+        "auc_color_changed": 0.7794,
+        "auc_type_swap": 0.7972
+      },
+      "overall": {
+        "fitb_slot": 0.6593,
+        "fitb_fine": 0.6046,
+        "fitb_color": 0.6259,
+        "auc_all": 0.7818,
+        "auc_same_fine": 0.7371,
+        "auc_color_changed": 0.7715,
+        "auc_type_swap": 0.7933
+      },
+      "non_womenswear_fitb_slot": 0.6401,
+      "old_selection": 0.5258927455480307
+    },
+    {
+      "name": "image:pairwise|emb+color+meta|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": true,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1,
+          "type_swap": 1,
+          "formality_swap": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5335209773649996,
+      "womenswear": {
+        "fitb_slot": 0.6701,
+        "fitb_fine": 0.6011,
+        "fitb_color": 0.6309,
+        "auc_all": 0.7901,
+        "auc_same_fine": 0.7408,
+        "auc_color_changed": 0.7621,
+        "auc_type_swap": 0.8062
+      },
+      "overall": {
+        "fitb_slot": 0.66,
+        "fitb_fine": 0.5972,
+        "fitb_color": 0.6251,
+        "auc_all": 0.7828,
+        "auc_same_fine": 0.7337,
+        "auc_color_changed": 0.754,
+        "auc_type_swap": 0.8001
+      },
+      "non_womenswear_fitb_slot": 0.6228,
+      "old_selection": 0.5184854848834242
+    },
+    {
+      "name": "image:pairwise|emb+meta|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": false,
+        "use_meta": true,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5321730791269025,
+      "womenswear": {
+        "fitb_slot": 0.6598,
+        "fitb_fine": 0.6125,
+        "fitb_color": 0.6129,
+        "auc_all": 0.7875,
+        "auc_same_fine": 0.7419,
+        "auc_color_changed": 0.7737,
+        "auc_type_swap": 0.8027
+      },
+      "overall": {
+        "fitb_slot": 0.6548,
+        "fitb_fine": 0.5987,
+        "fitb_color": 0.613,
+        "auc_all": 0.7794,
+        "auc_same_fine": 0.7319,
+        "auc_color_changed": 0.7616,
+        "auc_type_swap": 0.7935
+      },
+      "non_womenswear_fitb_slot": 0.6367,
+      "old_selection": 0.5170909980192717
+    },
+    {
+      "name": "image:set_pool|emb+color|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+      "config": {
+        "head": "set_pool",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1,
+          "type_swap": 1,
+          "formality_swap": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5313376227437854,
+      "womenswear": {
+        "fitb_slot": 0.6503,
+        "fitb_fine": 0.604,
+        "fitb_color": 0.6347,
+        "auc_all": 0.791,
+        "auc_same_fine": 0.7351,
+        "auc_color_changed": 0.7726,
+        "auc_type_swap": 0.8016
+      },
+      "overall": {
+        "fitb_slot": 0.6459,
+        "fitb_fine": 0.5927,
+        "fitb_color": 0.6274,
+        "auc_all": 0.7877,
+        "auc_same_fine": 0.7344,
+        "auc_color_changed": 0.7681,
+        "auc_type_swap": 0.8
+      },
+      "non_womenswear_fitb_slot": 0.6298,
+      "old_selection": 0.5218396914507567
+    },
+    {
+      "name": "image:set_pool|emb|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "set_pool",
+        "use_emb": true,
+        "use_color": false,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5306610087578363,
+      "womenswear": {
+        "fitb_slot": 0.6748,
+        "fitb_fine": 0.5917,
+        "fitb_color": 0.6129,
+        "auc_all": 0.7881,
+        "auc_same_fine": 0.7385,
+        "auc_color_changed": 0.7761,
+        "auc_type_swap": 0.8017
+      },
+      "overall": {
+        "fitb_slot": 0.66,
+        "fitb_fine": 0.5845,
+        "fitb_color": 0.6085,
+        "auc_all": 0.7808,
+        "auc_same_fine": 0.7311,
+        "auc_color_changed": 0.7657,
+        "auc_type_swap": 0.7976
+      },
+      "non_womenswear_fitb_slot": 0.6055,
+      "old_selection": 0.5118637701074666
+    },
+    {
+      "name": "image:pairwise|emb+meta|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": false,
+        "use_meta": true,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1,
+          "type_swap": 1,
+          "formality_swap": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5274275204873465,
+      "womenswear": {
+        "fitb_slot": 0.6522,
+        "fitb_fine": 0.5983,
+        "fitb_color": 0.6319,
+        "auc_all": 0.7874,
+        "auc_same_fine": 0.7349,
+        "auc_color_changed": 0.762,
+        "auc_type_swap": 0.8068
+      },
+      "overall": {
+        "fitb_slot": 0.6481,
+        "fitb_fine": 0.5942,
+        "fitb_color": 0.6304,
+        "auc_all": 0.7814,
+        "auc_same_fine": 0.728,
+        "auc_color_changed": 0.7531,
+        "auc_type_swap": 0.8004
+      },
+      "non_womenswear_fitb_slot": 0.6332,
+      "old_selection": 0.5167063813560655
+    },
+    {
+      "name": "image:set_pool|emb+color+meta|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "set_pool",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": true,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5174026699987272,
+      "womenswear": {
+        "fitb_slot": 0.6466,
+        "fitb_fine": 0.5974,
+        "fitb_color": 0.629,
+        "auc_all": 0.7762,
+        "auc_same_fine": 0.7346,
+        "auc_color_changed": 0.7625,
+        "auc_type_swap": 0.789
+      },
+      "overall": {
+        "fitb_slot": 0.643,
+        "fitb_fine": 0.583,
+        "fitb_color": 0.6266,
+        "auc_all": 0.772,
+        "auc_same_fine": 0.7287,
+        "auc_color_changed": 0.7595,
+        "auc_type_swap": 0.7858
+      },
+      "non_womenswear_fitb_slot": 0.6298,
+      "old_selection": 0.5085307115476365
+    },
+    {
+      "name": "image:set_pool|emb+meta|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "set_pool",
+        "use_emb": true,
+        "use_color": false,
+        "use_meta": true,
+        "loss": "combined",
+        "sampling": "natural",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5041802698494932,
+      "womenswear": {
+        "fitb_slot": 0.6447,
+        "fitb_fine": 0.5709,
+        "fitb_color": 0.5816,
+        "auc_all": 0.7782,
+        "auc_same_fine": 0.7293,
+        "auc_color_changed": 0.7658,
+        "auc_type_swap": 0.7932
+      },
+      "overall": {
+        "fitb_slot": 0.637,
+        "fitb_fine": 0.5673,
+        "fitb_color": 0.5828,
+        "auc_all": 0.7704,
+        "auc_same_fine": 0.7214,
+        "auc_color_changed": 0.7537,
+        "auc_type_swap": 0.7856
+      },
+      "non_womenswear_fitb_slot": 0.609,
+      "old_selection": 0.49043147271884
+    },
+    {
+      "name": "image:pairwise|emb+color|combined|balanced|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "config": {
+        "head": "pairwise",
+        "use_emb": true,
+        "use_color": true,
+        "use_meta": false,
+        "loss": "combined",
+        "sampling": "balanced",
+        "train_mix": {
+          "random_all": 1,
+          "one_swap": 1,
+          "same_fine": 1,
+          "color_changed": 1
+        },
+        "d": 256,
+        "dropout": 0.1,
+        "lr": 0.0003,
+        "weight_decay": 0.01,
+        "batch_groups": 64,
+        "max_epochs": 25,
+        "patience": 4,
+        "seed": 0,
+        "control": null,
+        "embeddings": "image"
+      },
+      "womenswear_selection": 0.5032348888597349,
+      "womenswear": {
+        "fitb_slot": 0.6381,
+        "fitb_fine": 0.6021,
+        "fitb_color": 0.612,
+        "auc_all": 0.7701,
+        "auc_same_fine": 0.7201,
+        "auc_color_changed": 0.7515,
+        "auc_type_swap": 0.7849
+      },
+      "overall": {
+        "fitb_slot": 0.6356,
+        "fitb_fine": 0.5972,
+        "fitb_color": 0.6032,
+        "auc_all": 0.7569,
+        "auc_same_fine": 0.7105,
+        "auc_color_changed": 0.7407,
+        "auc_type_swap": 0.7725
+      },
+      "non_womenswear_fitb_slot": 0.6263,
+      "old_selection": 0.48883070584690547
+    }
+  ]
+}

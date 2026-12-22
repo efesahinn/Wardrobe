@@ -15,7 +15,7 @@ text-proxy experiment (`experiment_fashionstylist_text_proxy.md`).
 | File | Purpose | Format | Size (measured) |
 |---|---|---|---|
 | `encoder_<encoder_id>.int8.onnx` | photo → 512-d embedding | ONNX opset 17, dynamic int8 weights | 45.1 MB for TinyCLIP ViT-40M/32 |
-| `head_<head>.onnx` | 2–5 embeddings + slots → one logit | ONNX opset 17 | 1.33 MB (set_pool, 332k parameters) |
+| `head_<head>.onnx` | 2–5 embeddings + slots → one logit | ONNX opset 17 | 1.33 MB (v3 selection: pairwise, 332k parameters, image embedding + slot only) |
 | `visual_model.json` | manifest (below) | JSON | < 2 KB |
 
 `visual_model.json`:

@@ -10,7 +10,7 @@ is only imported read-only to reuse its exact splits and baselines.
 | Part | State |
 |---|---|
 | Pipeline: loading, audit, preprocessing, embedding cache, heads, training, evaluation, ONNX export | **Working**, 30+ tests on synthetic fixtures |
-| Polyvore Outfits | **Not run.** The build environment had no Hugging Face login and its network blocks Hugging Face. Commands to run it on your machine: `reports/blockers_and_next_steps.md` |
+| Polyvore Outfits (v3, 2026-12-22) | **Run on real images.** Clean item-disjoint splits; womenswear test AUC 0.789, FITB 65.5% with the pairwise image head. `reports/polyvore_v3_womenswear_report.md`, `reports/data_cleaning_v3.md` |
 | Real-data experiment | FashionStylist **text proxy**: same test examples as `ml/`; new head AUC 0.783 vs current LR 0.705 (fusion 0.799). Not a visual result. `reports/experiment_fashionstylist_text_proxy.md` |
 | Encoder check on real photos | CC0 clothing photos + demo images. `reports/encoder_evaluation.md` |
 | Integration | Contract only, no app changes: `reports/integration_contract.md` |
@@ -47,6 +47,15 @@ ml/visual/
     hf_access.py             access check and guarded download (never prints tokens)
     env_report.py            CPU / GPU / disk report
     legacy.py                read-only import of ml/src
+    -- v3 (real Polyvore images) --
+    color.py                 explicit garment colour features (CIELAB, dominant colours, palette, texture)
+    extract_features.py      one pass over the images: hashes, thumbnails, embeddings, colour (no PyTorch needed)
+    clean_splits.py          garment identities (id / bytes / verified near-duplicates) and leakage-safe manifests
+    segments.py              garment styling segments from Polyvore's taxonomy (never from photos)
+    swaps.py                 graded negatives and FITB sets (type, colour, formality, season swaps)
+    models_v3.py, train_v3.py  heads with colour/metadata inputs, losses, segment-aware sampling
+    polyvore_v3.py           prepare / validation search;  final_v3.py: selected model, test once, contact-sheet specs
+    render_sheets.py         contact sheets where the images are
   tests/                     unit and end-to-end tests (synthetic data only)
   reports/                   reports and results/*.json
   artifacts/                 trained heads and ONNX files (git-ignored)
@@ -85,6 +94,8 @@ of the disjoint split only, audit, small run first, then the full run).
 
 ## Reports
 
+* `reports/polyvore_v3_womenswear_report.md`: **v3 results on real Polyvore images (womenswear-first)**
+* `reports/data_cleaning_v3.md`: leakage-safe splits, duplicates, styling segments
 * `reports/dataset_audit.md`: Polyvore access and structure, the 12 audit items, EVALUATION3 / O4U, data used
 * `reports/licensing.md`: dataset and encoder terms
 * `reports/compute_environment.md`: hardware and cost estimates

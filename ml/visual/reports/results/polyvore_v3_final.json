@@ -1,0 +1,4027 @@
+{
+  "notes": {
+    "selection": {
+      "rule": "womenswear-primary validation selection (product decision 2026-12-22)",
+      "chosen": "image:pairwise|emb|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+      "val_womenswear_selection": 0.5519665246255308,
+      "val_womenswear": {
+        "fitb_slot": 0.6833,
+        "fitb_fine": 0.621,
+        "fitb_color": 0.6271,
+        "auc_all": 0.8015,
+        "auc_same_fine": 0.7434,
+        "auc_color_changed": 0.7819,
+        "auc_type_swap": 0.8174
+      },
+      "previous_rule_choice": "image:pairwise|emb+color|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s2",
+      "reference": "image:pairwise|emb+color|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+      "reference_minority_fitb": 0.6609,
+      "minority_floor": 0.6309,
+      "rejected_by_guard": [
+        "image:set_pool|emb+color|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+        "image:pairwise|emb+color+meta|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+        "image:set_pool|emb|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+        "image:set_pool|emb+color+meta|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+        "image:set_pool|emb+meta|combined|natural|color_changed1+one_swap1+random_all1+same_fine1|s0",
+        "image:pairwise|emb+color|combined|balanced|color_changed1+one_swap1+random_all1+same_fine1|s0",
+        "image:pairwise|color|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0",
+        "image:pairwise|meta|combined|natural|color_changed1+formality_swap1+one_swap1+random_all1+same_fine1+type_swap1|s0"
+      ]
+    },
+    "metadata_baseline": {
+      "C": 0.01,
+      "val_auc": 0.6075759216197706
+    }
+  },
+  "test_sizes": {
+    "outfits": 10435,
+    "examples": 80980,
+    "fitb": {
+      "slot": 10435,
+      "fine": 10427,
+      "color": 10411
+    },
+    "segments": {
+      "menswear": 29,
+      "mixed": 47,
+      "neutral": 158,
+      "womenswear": 10201,
+      "minority (menswear+mixed+neutral)": 234
+    }
+  },
+  "models": {
+    "chosen#seed0": {
+      "auc_all": 0.7889326468171706,
+      "auc_color_changed": 0.7693128667165421,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6805008855164835,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.894821848659296,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7886596033721427,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.8732082536173804,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.740630021014476,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7923597579371418,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7979377941205845,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.6554863440344992,
+      "mrr_slot": 0.8020683596869509,
+      "ndcg_slot": 0.8525279633751882,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.5992135801285126,
+      "mrr_fine": 0.7675585818867683,
+      "ndcg_fine": 0.8267002627003263,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.6384593218710979,
+      "mrr_color": 0.7901738545768898,
+      "ndcg_color": 0.8435477510169547,
+      "n_fitb_color": 10411,
+      "auc_all_ci95": [
+        0.7853109215555895,
+        0.7926643925346548
+      ],
+      "auc_same_fine_ci95": [
+        0.7355366972719293,
+        0.7457258762288004
+      ],
+      "auc_color_changed_ci95": [
+        0.7633130538357223,
+        0.7749382695264031
+      ],
+      "auc_type_swap_ci95": [
+        0.7920328032916021,
+        0.8033653439998311
+      ],
+      "auc_color_matched_ci95": [
+        0.6751563855223229,
+        0.6857948359182328
+      ],
+      "auc_formality_swap_ci95": [
+        0.8904454443873583,
+        0.8994450600749491
+      ],
+      "auc_season_swap_ci95": [
+        0.7761379552456726,
+        0.8082136593620576
+      ],
+      "fitb_slot_ci95": [
+        0.6457930043124102,
+        0.6642573071394346
+      ],
+      "fitb_fine_ci95": [
+        0.5901674340773015,
+        0.6077966546286091
+      ],
+      "fitb_color_ci95": [
+        0.628684127718047,
+        0.647830609643119
+      ]
+    },
+    "chosen#seed1": {
+      "auc_all": 0.7838500275237462,
+      "auc_color_changed": 0.7640911520264212,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6735285521026465,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.9041348294763024,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7810058111810421,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.863289485254395,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.7362658472406246,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.8225003105645176,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7889292581520347,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.6490656444657403,
+      "mrr_slot": 0.7971330458393229,
+      "ndcg_slot": 0.8487883886265475,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.5885681404047185,
+      "mrr_fine": 0.7595185575908698,
+      "ndcg_fine": 0.8206189289909681,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.6268369993276343,
+      "mrr_color": 0.7834421925527486,
+      "ndcg_color": 0.8385266476026378,
+      "n_fitb_color": 10411
+    },
+    "chosen#seed2": {
+      "auc_all": 0.7848242509725516,
+      "auc_color_changed": 0.7667108327993039,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6739804415695362,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.8834412501758712,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7855724567788962,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.8730090373955733,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.7368999412017121,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7822793660934533,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7950750269367791,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.6573071394345951,
+      "mrr_slot": 0.8022440504711706,
+      "ndcg_slot": 0.852614659837551,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.6047760621463508,
+      "mrr_fine": 0.7698363223682108,
+      "ndcg_fine": 0.8283580401646494,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.6337527615022572,
+      "mrr_color": 0.7881807703390644,
+      "ndcg_color": 0.8420925499493278,
+      "n_fitb_color": 10411
+    },
+    "ablation:visual_only": {
+      "auc_all": 0.7889326468171706,
+      "auc_color_changed": 0.7693128667165421,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6805008855164835,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.894821848659296,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7886596033721427,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.8732082536173804,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.740630021014476,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7923597579371418,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7979377941205845,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.6554863440344992,
+      "mrr_slot": 0.8020683596869509,
+      "ndcg_slot": 0.8525279633751882,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.5992135801285126,
+      "mrr_fine": 0.7675585818867683,
+      "ndcg_fine": 0.8267002627003263,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.6384593218710979,
+      "mrr_color": 0.7901738545768898,
+      "ndcg_color": 0.8435477510169547,
+      "n_fitb_color": 10411,
+      "auc_all_ci95": [
+        0.7853109215555895,
+        0.7926643925346548
+      ],
+      "auc_same_fine_ci95": [
+        0.7355366972719293,
+        0.7457258762288004
+      ],
+      "auc_color_changed_ci95": [
+        0.7633130538357223,
+        0.7749382695264031
+      ],
+      "auc_type_swap_ci95": [
+        0.7920328032916021,
+        0.8033653439998311
+      ],
+      "auc_color_matched_ci95": [
+        0.6751563855223229,
+        0.6857948359182328
+      ],
+      "auc_formality_swap_ci95": [
+        0.8904454443873583,
+        0.8994450600749491
+      ],
+      "auc_season_swap_ci95": [
+        0.7761379552456726,
+        0.8082136593620576
+      ],
+      "fitb_slot_ci95": [
+        0.6457930043124102,
+        0.6642573071394346
+      ],
+      "fitb_fine_ci95": [
+        0.5901674340773015,
+        0.6077966546286091
+      ],
+      "fitb_color_ci95": [
+        0.628684127718047,
+        0.647830609643119
+      ]
+    },
+    "ablation:visual+colour": {
+      "auc_all": 0.7859489844333679,
+      "auc_color_changed": 0.7696208691108557,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6731246928322198,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.8905035043866942,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7865293283150835,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.8696479151174049,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.740031605514687,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.8071174288807255,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7933066701503294,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.6516530905606133,
+      "mrr_slot": 0.7991694617473246,
+      "ndcg_slot": 0.850326411782226,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.5972954828809821,
+      "mrr_fine": 0.7658642626514497,
+      "ndcg_fine": 0.8254051158425032,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.6425895687253866,
+      "mrr_color": 0.7928152915185861,
+      "ndcg_color": 0.8455344779806144,
+      "n_fitb_color": 10411
+    },
+    "ablation:visual+metadata": {
+      "auc_all": 0.7743876254296796,
+      "auc_color_changed": 0.7542649767697196,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6620555292061532,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.8911891559561537,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7743132849003196,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.858215581018232,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.7226257281195637,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7732179807982396,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7834462317093358,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.6285577383804504,
+      "mrr_slot": 0.7853937070755469,
+      "ndcg_slot": 0.8400415504116863,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.586266423707682,
+      "mrr_fine": 0.7580320322240338,
+      "ndcg_fine": 0.8194961196083128,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.6278935741043128,
+      "mrr_color": 0.7824496526110204,
+      "ndcg_color": 0.837712973657584,
+      "n_fitb_color": 10411
+    },
+    "ablation:visual+colour+metadata": {
+      "auc_all": 0.7754889807716857,
+      "auc_color_changed": 0.7535482765057425,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6619550499397129,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.9017670378573136,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7724154892276991,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.8558903785016377,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.725362615079683,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7818979928658893,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7848432753562163,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.6320076665069477,
+      "mrr_slot": 0.7874620667624981,
+      "ndcg_slot": 0.8415908665765744,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.583868802148269,
+      "mrr_fine": 0.7574326268341804,
+      "ndcg_fine": 0.8190809986629587,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.6290462011334166,
+      "mrr_color": 0.7846188326449588,
+      "ndcg_color": 0.8393982200734657,
+      "n_fitb_color": 10411
+    },
+    "ablation:colour_only": {
+      "auc_all": 0.6892672563734139,
+      "auc_color_changed": 0.7149280915894773,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.5797360434103263,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.7628636966495436,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.681410855849144,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.7533289955916207,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.6701159641828657,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.6184923423663241,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.6806620903032417,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.49832295160517487,
+      "mrr_slot": 0.697931640313049,
+      "ndcg_slot": 0.7742188957906664,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.4817301237172725,
+      "mrr_fine": 0.6867747194782775,
+      "ndcg_fine": 0.7658205168474664,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.5499951973873788,
+      "mrr_color": 0.7296769442576762,
+      "ndcg_color": 0.797954178746982,
+      "n_fitb_color": 10411
+    },
+    "ablation:metadata_only_neural": {
+      "auc_all": 0.6112689698450523,
+      "auc_color_changed": 0.5169680028793495,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.508987373140512,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.8870368316034826,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.6073341003207617,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.6722653320381332,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.5140118593001282,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7688685690961685,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.6300817642884317,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.3709710908800511,
+      "mrr_slot": 0.5564366714582335,
+      "ndcg_slot": 0.6675861681158498,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.27674147245932035,
+      "mrr_fine": 0.3583085579105527,
+      "ndcg_fine": 0.5152119837009215,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.2773588832324784,
+      "mrr_color": 0.36042807287164214,
+      "ndcg_color": 0.5169110558260348,
+      "n_fitb_color": 10411
+    },
+    "head:set_pool": {
+      "auc_all": 0.7745373448280675,
+      "auc_color_changed": 0.757341018457821,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6633423567112262,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.8880564785033782,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7726822052411522,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.8569196079777407,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.7257683117865886,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7975712080072406,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7810084422953695,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.638524197412554,
+      "mrr_slot": 0.7904488100942341,
+      "ndcg_slot": 0.8437767059540705,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.5757168888462645,
+      "mrr_fine": 0.7528371855119721,
+      "ndcg_fine": 0.8156698248391949,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.617423878589953,
+      "mrr_color": 0.7773268658150033,
+      "ndcg_color": 0.8339258345220604,
+      "n_fitb_color": 10411
+    },
+    "control:shuffled_labels": {
+      "auc_all": 0.48771165207240785,
+      "auc_color_changed": 0.5087223419297374,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.4955733958427372,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.40762461148460843,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.4938749541104733,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.4906921001595888,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.49845880985928587,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.49280164687927025,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.49879020628533266,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.24130330618112122,
+      "mrr_slot": 0.5152531544481712,
+      "ndcg_slot": 0.6362215053951743,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.24762635465618107,
+      "mrr_fine": 0.5191889645471692,
+      "ndcg_fine": 0.6391571238017127,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.25261742387858993,
+      "mrr_color": 0.5220600006403484,
+      "ndcg_color": 0.641306381645062,
+      "n_fitb_color": 10411
+    },
+    "control:slot_only": {
+      "auc_all": 0.49841594040077386,
+      "auc_color_changed": 0.49990463257060214,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.499640844840896,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.5037157764552047,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.5,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.5,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.5,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.2479635840919981,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.5,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.25,
+      "mrr_slot": 0.25,
+      "ndcg_slot": 0.430676558073393,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.25,
+      "mrr_fine": 0.25,
+      "ndcg_fine": 0.43067655807339295,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.25,
+      "mrr_color": 0.25,
+      "ndcg_color": 0.43067655807339295,
+      "n_fitb_color": 10411
+    },
+    "text_embedding": {
+      "auc_all": 0.7159947425552503,
+      "auc_color_changed": 0.6598250040052207,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.6544169146079416,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.8493982561943546,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.7112459106950205,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.7874543142354076,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.6591180440488946,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7555204173987116,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.7199069053893992,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.5258265452803067,
+      "mrr_slot": 0.7185194058457115,
+      "ndcg_slot": 0.7898093610997283,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.46509063009494583,
+      "mrr_fine": 0.6770004155877369,
+      "ndcg_fine": 0.7585308123724605,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.4691192008452598,
+      "mrr_color": 0.6801379950693176,
+      "ndcg_color": 0.760918364718167,
+      "n_fitb_color": 10411,
+      "auc_all_ci95": [
+        0.7118684624085299,
+        0.7206115179708791
+      ],
+      "auc_same_fine_ci95": [
+        0.6530039921305345,
+        0.6649613700299547
+      ],
+      "auc_color_changed_ci95": [
+        0.6541940389327716,
+        0.6659310656473826
+      ],
+      "auc_type_swap_ci95": [
+        0.714306762675554,
+        0.7263170481284994
+      ],
+      "auc_color_matched_ci95": [
+        0.6479407774015306,
+        0.6601624485629758
+      ],
+      "auc_formality_swap_ci95": [
+        0.8439726889619139,
+        0.8555579005914657
+      ],
+      "auc_season_swap_ci95": [
+        0.7375848494020556,
+        0.7751899068488048
+      ],
+      "fitb_slot_ci95": [
+        0.5163344513655965,
+        0.5349856252994729
+      ],
+      "fitb_fine_ci95": [
+        0.4569949180170678,
+        0.47509026021519773
+      ],
+      "fitb_color_ci95": [
+        0.4607414025278152,
+        0.4796534864143146
+      ]
+    },
+    "baseline:metadata_pmi_lr": {
+      "auc_all": 0.5980731061534973,
+      "auc_color_changed": 0.5192674864630887,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.5130187171742955,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.7739087255711262,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.6052977831369449,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.6694071704523565,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.5138451485902301,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.7421804291114306,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.6256112484958911,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.376840760261939,
+      "mrr_slot": 0.5599744449768407,
+      "ndcg_slot": 0.6702036668662171,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.27755666378952076,
+      "mrr_fine": 0.3482785077203414,
+      "ndcg_fine": 0.5079960070137142,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.2766705087567637,
+      "mrr_color": 0.34911792014856086,
+      "ndcg_color": 0.5086370532851279,
+      "n_fitb_color": 10411,
+      "auc_all_ci95": [
+        0.5948166748781915,
+        0.6013425291896768
+      ],
+      "auc_same_fine_ci95": [
+        0.5111151343257334,
+        0.5164838676645921
+      ],
+      "auc_color_changed_ci95": [
+        0.5164609096783137,
+        0.5222755043584626
+      ],
+      "auc_type_swap_ci95": [
+        0.6194581901928312,
+        0.6320318209859607
+      ],
+      "auc_color_matched_ci95": [
+        0.5094336582396882,
+        0.5162962264417802
+      ],
+      "auc_formality_swap_ci95": [
+        0.7670867346475394,
+        0.7806793288230159
+      ],
+      "auc_season_swap_ci95": [
+        0.7216228053900872,
+        0.7607466078466543
+      ],
+      "fitb_slot_ci95": [
+        0.36836407922057246,
+        0.3857315125379343
+      ],
+      "fitb_fine_ci95": [
+        0.2728955894275451,
+        0.28227197940180865
+      ],
+      "fitb_color_ci95": [
+        0.27193635061495414,
+        0.28117099969891673
+      ]
+    },
+    "baseline:image_cosine": {
+      "auc_all": 0.6784153895522786,
+      "auc_color_changed": 0.6546115386000394,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.613237632749331,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.7768891453300917,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.6726803180020796,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.7393850263880563,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.646296743318726,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.5931954426875367,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.6726912189888393,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.5307139434595113,
+      "mrr_slot": 0.7204599904168664,
+      "ndcg_slot": 0.7912116322758626,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.49630766279850386,
+      "mrr_fine": 0.6976599213580128,
+      "ndcg_fine": 0.7740658987450335,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.5248295072519451,
+      "mrr_color": 0.7156853328210546,
+      "ndcg_color": 0.7875699521544723,
+      "n_fitb_color": 10411
+    },
+    "baseline:colour_similarity": {
+      "auc_all": 0.5940028003616038,
+      "auc_color_changed": 0.6606362219671292,
+      "n_color_changed": 10432,
+      "auc_color_matched": 0.501528944552061,
+      "n_color_matched": 10041,
+      "auc_formality_swap": 0.5971981202201169,
+      "n_formality_swap": 7792,
+      "auc_one_swap": 0.5955401693785588,
+      "n_one_swap": 10435,
+      "auc_random_all": 0.6282554862521981,
+      "n_random_all": 10435,
+      "auc_same_fine": 0.5844064920105732,
+      "n_same_fine": 10435,
+      "auc_season_swap": 0.5652836785036114,
+      "n_season_swap": 540,
+      "auc_type_swap": 0.5892772402411717,
+      "n_type_swap": 10435,
+      "n_positive": 10435,
+      "fitb_slot": 0.3900335409678965,
+      "mrr_slot": 0.6201165947931639,
+      "ndcg_slot": 0.7153972663592977,
+      "n_fitb_slot": 10435,
+      "fitb_fine": 0.3850580224417378,
+      "mrr_fine": 0.6172277101115694,
+      "ndcg_fine": 0.7132220287303604,
+      "n_fitb_fine": 10427,
+      "fitb_color": 0.47949284410719434,
+      "mrr_color": 0.6696522908462204,
+      "ndcg_color": 0.7521843718461231,
+      "n_fitb_color": 10411
+    }
+  },
+  "segments": {
+    "chosen#seed0": {
+      "menswear": {
+        "auc_all": 0.8227660363366703,
+        "auc_color_changed": 0.7957559681697612,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.7016491754122939,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.9019963702359347,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.8299643281807372,
+        "n_one_swap": 29,
+        "auc_random_all": 0.915576694411415,
+        "n_random_all": 29,
+        "auc_same_fine": 0.7300832342449465,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.9137931034482759,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.8775267538644471,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.6551724137931034,
+        "mrr_slot": 0.8045977011494252,
+        "ndcg_slot": 0.8544090134878273,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.68,
+        "mrr_fine": 0.8233333333333333,
+        "ndcg_fine": 0.8686502031800856,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.5789473684210527,
+        "mrr_color": 0.7412280701754386,
+        "ndcg_color": 0.8064982009888298,
+        "n_fitb_color": 19,
+        "auc_all_ci95": [
+          0.7456127839716379,
+          0.8826494229041398
+        ],
+        "auc_same_fine_ci95": [
+          0.6182627824019025,
+          0.8301551870748299
+        ],
+        "auc_color_changed_ci95": [
+          0.67122878400372,
+          0.8977562986183675
+        ],
+        "auc_type_swap_ci95": [
+          0.759573393069139,
+          0.95021
+        ],
+        "auc_color_matched_ci95": [
+          0.5794884939621782,
+          0.8332207155994825
+        ],
+        "auc_formality_swap_ci95": [
+          0.8014079670329671,
+          0.9736614583333334
+        ],
+        "fitb_slot_ci95": [
+          0.44784946236559137,
+          0.8181818181818182
+        ],
+        "fitb_fine_ci95": [
+          0.47619047619047616,
+          0.8571428571428571
+        ],
+        "fitb_color_ci95": [
+          0.3513970588235294,
+          0.7710664335664335
+        ]
+      },
+      "mixed": {
+        "auc_all": 0.785179293431431,
+        "auc_color_changed": 0.7510185604345858,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.6501182033096927,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.8779395296752519,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.79402444545043,
+        "n_one_swap": 47,
+        "auc_random_all": 0.840651878678135,
+        "n_random_all": 47,
+        "auc_same_fine": 0.797193300135808,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.851063829787234,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.7931190583974649,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.6382978723404256,
+        "mrr_slot": 0.7978723404255319,
+        "ndcg_slot": 0.8496278757234953,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.4772727272727273,
+        "mrr_fine": 0.7083333333333333,
+        "ndcg_fine": 0.7830961175747753,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.7,
+        "mrr_color": 0.8270833333333332,
+        "ndcg_color": 0.87117962082684,
+        "n_fitb_color": 40,
+        "auc_all_ci95": [
+          0.7399701541172611,
+          0.8377275408181787
+        ],
+        "auc_same_fine_ci95": [
+          0.7225942296340023,
+          0.8760675790244712
+        ],
+        "auc_color_changed_ci95": [
+          0.6677620144347782,
+          0.8343998867437874
+        ],
+        "auc_type_swap_ci95": [
+          0.7175303600989498,
+          0.8712547826752371
+        ],
+        "auc_color_matched_ci95": [
+          0.5843011063011063,
+          0.7321038457666365
+        ],
+        "auc_formality_swap_ci95": [
+          0.7995256916996047,
+          0.9427246300211416
+        ],
+        "fitb_slot_ci95": [
+          0.4888888888888889,
+          0.7698928121059269
+        ],
+        "fitb_fine_ci95": [
+          0.3246452702702703,
+          0.6153846153846154
+        ],
+        "fitb_color_ci95": [
+          0.5581395348837209,
+          0.8554878048780487
+        ]
+      },
+      "neutral": {
+        "auc_all": 0.7796696361831705,
+        "auc_color_changed": 0.7342973882390642,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7205612924716855,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8606841470765522,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7992308924851786,
+        "n_one_swap": 158,
+        "auc_random_all": 0.8870373337606153,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7196763339208461,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.7848101265822784,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.7716712065374138,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.6772151898734177,
+        "mrr_slot": 0.8138185654008437,
+        "ndcg_slot": 0.8612250523242339,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.6392405063291139,
+        "mrr_fine": 0.7906118143459916,
+        "ndcg_fine": 0.8437485214147251,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.7133757961783439,
+        "mrr_color": 0.8211252653927813,
+        "ndcg_color": 0.8659587950270085,
+        "n_fitb_color": 157,
+        "auc_all_ci95": [
+          0.7499432538691811,
+          0.8091952672226156
+        ],
+        "auc_same_fine_ci95": [
+          0.6693738163811398,
+          0.7665459093266399
+        ],
+        "auc_color_changed_ci95": [
+          0.6870678272776175,
+          0.7810697079740535
+        ],
+        "auc_type_swap_ci95": [
+          0.7307261093397989,
+          0.8107330121340227
+        ],
+        "auc_color_matched_ci95": [
+          0.6765817055664809,
+          0.7603670007528703
+        ],
+        "auc_formality_swap_ci95": [
+          0.8152568101699629,
+          0.9022000655594405
+        ],
+        "fitb_slot_ci95": [
+          0.5998266589626206,
+          0.7467703648175912
+        ],
+        "fitb_fine_ci95": [
+          0.5608804191493734,
+          0.7228148496240601
+        ],
+        "fitb_color_ci95": [
+          0.6450258668903803,
+          0.7770833333333333
+        ]
+      },
+      "womenswear": {
+        "auc_all": 0.7890601283593297,
+        "auc_color_changed": 0.7698640427111174,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.6799861277278939,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.8952928120980551,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7884434060560654,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.8730983364171353,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.740920246886229,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7918012717113295,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7981664706442944,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.6552298794235859,
+        "mrr_slot": 0.8018985066823513,
+        "ndcg_slot": 0.8524012712481824,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.5989215686274509,
+        "mrr_fine": 0.7673202614379084,
+        "ndcg_fine": 0.8265214596607827,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.6371750858263855,
+        "mrr_color": 0.7896436161517084,
+        "ndcg_color": 0.843163261830938,
+        "n_fitb_color": 10195,
+        "auc_all_ci95": [
+          0.7853528594861211,
+          0.7928058214036016
+        ],
+        "auc_same_fine_ci95": [
+          0.7357529607650497,
+          0.7461792665916099
+        ],
+        "auc_color_changed_ci95": [
+          0.7639025097685985,
+          0.7756769775975529
+        ],
+        "auc_type_swap_ci95": [
+          0.7926030820591771,
+          0.8038095644041521
+        ],
+        "auc_color_matched_ci95": [
+          0.6746844006724981,
+          0.6853675782703103
+        ],
+        "auc_formality_swap_ci95": [
+          0.8907249692738863,
+          0.8998033099386686
+        ],
+        "auc_season_swap_ci95": [
+          0.7751165777915818,
+          0.8080530874364782
+        ],
+        "fitb_slot_ci95": [
+          0.6449912341429901,
+          0.6642843393662594
+        ],
+        "fitb_fine_ci95": [
+          0.5896361704589117,
+          0.6075526767445778
+        ],
+        "fitb_color_ci95": [
+          0.62708697785046,
+          0.6466173379033666
+        ]
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7845376845376846,
+        "auc_color_changed": 0.7468642468642469,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.7036324786324787,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8675516760623143,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.799364453210607,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8790634816275842,
+        "n_random_all": 234,
+        "auc_same_fine": 0.7307144422529038,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.8165954415954416,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7905982905982906,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6666666666666666,
+        "mrr_slot": 0.8094729344729346,
+        "ndcg_slot": 0.8580509821255565,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.6123348017621145,
+        "mrr_fine": 0.7782672540381792,
+        "ndcg_fine": 0.834734584300964,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.6990740740740741,
+        "mrr_color": 0.8152006172839507,
+        "ndcg_color": 0.8616952845884339,
+        "n_fitb_color": 216,
+        "auc_all_ci95": [
+          0.7606294533401364,
+          0.8080776495709316
+        ],
+        "auc_same_fine_ci95": [
+          0.6946802141367755,
+          0.764506923720157
+        ],
+        "auc_color_changed_ci95": [
+          0.7096330300966902,
+          0.783898993233957
+        ],
+        "auc_type_swap_ci95": [
+          0.7564223628387717,
+          0.8221904460085254
+        ],
+        "auc_color_matched_ci95": [
+          0.6701878184777906,
+          0.737820006790595
+        ],
+        "auc_formality_swap_ci95": [
+          0.8319598457025804,
+          0.899780884666783
+        ],
+        "auc_season_swap_ci95": [
+          0.6937325410438618,
+          0.9114134722398322
+        ],
+        "fitb_slot_ci95": [
+          0.6039289855072464,
+          0.7227953832135263
+        ],
+        "fitb_fine_ci95": [
+          0.5421364599783892,
+          0.6782161733615222
+        ],
+        "fitb_color_ci95": [
+          0.6383114537664408,
+          0.7604398210897262
+        ]
+      }
+    },
+    "chosen#seed1": {
+      "menswear": {
+        "auc_all": 0.8060808305524657,
+        "auc_color_changed": 0.7639257294429708,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.7016491754122939,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.941923774954628,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.8394768133174791,
+        "n_one_swap": 29,
+        "auc_random_all": 0.9191438763376932,
+        "n_random_all": 29,
+        "auc_same_fine": 0.6611177170035671,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.9482758620689655,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.8263971462544589,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.6896551724137931,
+        "mrr_slot": 0.8304597701149425,
+        "ndcg_slot": 0.8740408563128826,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.6,
+        "mrr_fine": 0.7633333333333333,
+        "ndcg_fine": 0.8234130130372272,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.631578947368421,
+        "mrr_color": 0.7543859649122807,
+        "ndcg_color": 0.8153833089325392,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.7874991714721283,
+        "auc_color_changed": 0.7446808510638298,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.6690307328605201,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.8868980963045913,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.8248076052512449,
+        "n_one_swap": 47,
+        "auc_random_all": 0.8003621548211861,
+        "n_random_all": 47,
+        "auc_same_fine": 0.765504753282028,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.900709219858156,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.8279764599366229,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.6382978723404256,
+        "mrr_slot": 0.8031914893617021,
+        "ndcg_slot": 0.8537243877493742,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.4318181818181818,
+        "mrr_fine": 0.6856060606060606,
+        "ndcg_fine": 0.7663201972825686,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.7,
+        "mrr_color": 0.8354166666666668,
+        "ndcg_color": 0.8777261085054129,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.7852390113593196,
+        "auc_color_changed": 0.7290097740746675,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7380496335776149,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8756781193490054,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.8021551033488223,
+        "n_one_swap": 158,
+        "auc_random_all": 0.8771831437269668,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7226005447844897,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.810126582278481,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.791459701970838,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.6455696202531646,
+        "mrr_slot": 0.7990506329113924,
+        "ndcg_slot": 0.8504719686659568,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.5759493670886076,
+        "mrr_fine": 0.7526371308016878,
+        "ndcg_fine": 0.8155153142935185,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.6560509554140127,
+        "mrr_color": 0.7924628450106157,
+        "ndcg_color": 0.8448510556157022,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.7837800283854698,
+        "auc_color_changed": 0.7646489801629729,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.6724467417813066,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.9045003814390739,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7803927019270279,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.863240330968934,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.7365833666160867,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.8218933898340329,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7887047879048631,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.6490540143123223,
+        "mrr_slot": 0.7969806881678266,
+        "ndcg_slot": 0.8486677809245671,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.5894117647058823,
+        "mrr_fine": 0.7599346405228757,
+        "ndcg_fine": 0.8209253665611849,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.6260912211868563,
+        "mrr_color": 0.7831535066208926,
+        "ndcg_color": 0.8383185860960729,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7872238872238873,
+        "auc_color_changed": 0.7386687386687387,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.7224553224553224,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8836455113050857,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.8083132442106801,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8656950836438015,
+        "n_random_all": 234,
+        "auc_same_fine": 0.7225144276426327,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.8497150997150997,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7998940755351012,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6495726495726496,
+        "mrr_slot": 0.8037749287749287,
+        "ndcg_slot": 0.8540461628483563,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.5506607929515418,
+        "mrr_fine": 0.7408223201174743,
+        "ndcg_fine": 0.8068494875098663,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.6620370370370371,
+        "mrr_color": 0.7970679012345678,
+        "ndcg_color": 0.8483469580629629,
+        "n_fitb_color": 216
+      }
+    },
+    "chosen#seed2": {
+      "menswear": {
+        "auc_all": 0.8194289951798295,
+        "auc_color_changed": 0.7838196286472149,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.697151424287856,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.9346642468239564,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.7931034482758621,
+        "n_one_swap": 29,
+        "auc_random_all": 0.9476813317479191,
+        "n_random_all": 29,
+        "auc_same_fine": 0.6884661117717004,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.8275862068965517,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.901307966706302,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.6551724137931034,
+        "mrr_slot": 0.8045977011494252,
+        "ndcg_slot": 0.8544090134878273,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.72,
+        "mrr_fine": 0.8333333333333335,
+        "ndcg_fine": 0.875711570428575,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.631578947368421,
+        "mrr_color": 0.7543859649122806,
+        "ndcg_color": 0.8153833089325392,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.7840524955259495,
+        "auc_color_changed": 0.7442281575373472,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.6283687943262412,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.9132138857782754,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.8021729289271163,
+        "n_one_swap": 47,
+        "auc_random_all": 0.8365776369397918,
+        "n_random_all": 47,
+        "auc_same_fine": 0.7885921231326392,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.8794326241134752,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.7872340425531915,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.6170212765957447,
+        "mrr_slot": 0.7836879432624114,
+        "ndcg_slot": 0.8389895778511549,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.5681818181818182,
+        "mrr_fine": 0.7594696969696971,
+        "ndcg_fine": 0.8211991671477805,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.725,
+        "mrr_color": 0.8458333333333334,
+        "ndcg_color": 0.8852197786179612,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.7826902103986177,
+        "auc_color_changed": 0.7319339849383112,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7196868754163891,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8658077154912598,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7918602788014741,
+        "n_one_swap": 158,
+        "auc_random_all": 0.9149575388559525,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7235218714949527,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.7386980108499096,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.7695481493350425,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.6645569620253164,
+        "mrr_slot": 0.8127637130801687,
+        "ndcg_slot": 0.8607454662817144,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.6582278481012658,
+        "mrr_fine": 0.8006329113924051,
+        "ndcg_fine": 0.851341468073317,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.6687898089171974,
+        "mrr_color": 0.804140127388535,
+        "ndcg_color": 0.853820632184351,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.7848365667630088,
+        "auc_color_changed": 0.7673936553444571,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.6733621272797585,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.8834514482660131,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7854531571524503,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.8723012656851091,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.7372471253498245,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7824383304667101,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.795270061471318,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.6573865307322811,
+        "mrr_slot": 0.8021599189621933,
+        "ndcg_slot": 0.8525463993904698,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.6038235294117648,
+        "mrr_fine": 0.7692483660130719,
+        "ndcg_fine": 0.8279168411986272,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.6328592447278077,
+        "mrr_color": 0.7877717835540297,
+        "ndcg_color": 0.8417925085095704,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7855283605283605,
+        "auc_color_changed": 0.7393717393717394,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.7014957264957264,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8821907013396375,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.7913288041493169,
+        "n_one_swap": 234,
+        "auc_random_all": 0.9037183139747242,
+        "n_random_all": 234,
+        "auc_same_fine": 0.7245050770691797,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.7799145299145299,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7891737891737892,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6538461538461539,
+        "mrr_slot": 0.8059116809116809,
+        "ndcg_slot": 0.8555904069344538,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.6475770925110133,
+        "mrr_fine": 0.7962555066079295,
+        "ndcg_fine": 0.8481828395189464,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.6759259259259259,
+        "mrr_color": 0.8074845679012347,
+        "ndcg_color": 0.8562542280897213,
+        "n_fitb_color": 216
+      }
+    },
+    "ablation:visual_only": {
+      "menswear": {
+        "auc_all": 0.8227660363366703,
+        "auc_color_changed": 0.7957559681697612,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.7016491754122939,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.9019963702359347,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.8299643281807372,
+        "n_one_swap": 29,
+        "auc_random_all": 0.915576694411415,
+        "n_random_all": 29,
+        "auc_same_fine": 0.7300832342449465,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.9137931034482759,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.8775267538644471,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.6551724137931034,
+        "mrr_slot": 0.8045977011494252,
+        "ndcg_slot": 0.8544090134878273,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.68,
+        "mrr_fine": 0.8233333333333333,
+        "ndcg_fine": 0.8686502031800856,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.5789473684210527,
+        "mrr_color": 0.7412280701754386,
+        "ndcg_color": 0.8064982009888298,
+        "n_fitb_color": 19,
+        "auc_all_ci95": [
+          0.7456127839716379,
+          0.8826494229041398
+        ],
+        "auc_same_fine_ci95": [
+          0.6182627824019025,
+          0.8301551870748299
+        ],
+        "auc_color_changed_ci95": [
+          0.67122878400372,
+          0.8977562986183675
+        ],
+        "auc_type_swap_ci95": [
+          0.759573393069139,
+          0.95021
+        ],
+        "auc_color_matched_ci95": [
+          0.5794884939621782,
+          0.8332207155994825
+        ],
+        "auc_formality_swap_ci95": [
+          0.8014079670329671,
+          0.9736614583333334
+        ],
+        "fitb_slot_ci95": [
+          0.44784946236559137,
+          0.8181818181818182
+        ],
+        "fitb_fine_ci95": [
+          0.47619047619047616,
+          0.8571428571428571
+        ],
+        "fitb_color_ci95": [
+          0.3513970588235294,
+          0.7710664335664335
+        ]
+      },
+      "mixed": {
+        "auc_all": 0.785179293431431,
+        "auc_color_changed": 0.7510185604345858,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.6501182033096927,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.8779395296752519,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.79402444545043,
+        "n_one_swap": 47,
+        "auc_random_all": 0.840651878678135,
+        "n_random_all": 47,
+        "auc_same_fine": 0.797193300135808,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.851063829787234,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.7931190583974649,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.6382978723404256,
+        "mrr_slot": 0.7978723404255319,
+        "ndcg_slot": 0.8496278757234953,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.4772727272727273,
+        "mrr_fine": 0.7083333333333333,
+        "ndcg_fine": 0.7830961175747753,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.7,
+        "mrr_color": 0.8270833333333332,
+        "ndcg_color": 0.87117962082684,
+        "n_fitb_color": 40,
+        "auc_all_ci95": [
+          0.7399701541172611,
+          0.8377275408181787
+        ],
+        "auc_same_fine_ci95": [
+          0.7225942296340023,
+          0.8760675790244712
+        ],
+        "auc_color_changed_ci95": [
+          0.6677620144347782,
+          0.8343998867437874
+        ],
+        "auc_type_swap_ci95": [
+          0.7175303600989498,
+          0.8712547826752371
+        ],
+        "auc_color_matched_ci95": [
+          0.5843011063011063,
+          0.7321038457666365
+        ],
+        "auc_formality_swap_ci95": [
+          0.7995256916996047,
+          0.9427246300211416
+        ],
+        "fitb_slot_ci95": [
+          0.4888888888888889,
+          0.7698928121059269
+        ],
+        "fitb_fine_ci95": [
+          0.3246452702702703,
+          0.6153846153846154
+        ],
+        "fitb_color_ci95": [
+          0.5581395348837209,
+          0.8554878048780487
+        ]
+      },
+      "neutral": {
+        "auc_all": 0.7796696361831705,
+        "auc_color_changed": 0.7342973882390642,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7205612924716855,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8606841470765522,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7992308924851786,
+        "n_one_swap": 158,
+        "auc_random_all": 0.8870373337606153,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7196763339208461,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.7848101265822784,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.7716712065374138,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.6772151898734177,
+        "mrr_slot": 0.8138185654008437,
+        "ndcg_slot": 0.8612250523242339,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.6392405063291139,
+        "mrr_fine": 0.7906118143459916,
+        "ndcg_fine": 0.8437485214147251,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.7133757961783439,
+        "mrr_color": 0.8211252653927813,
+        "ndcg_color": 0.8659587950270085,
+        "n_fitb_color": 157,
+        "auc_all_ci95": [
+          0.7499432538691811,
+          0.8091952672226156
+        ],
+        "auc_same_fine_ci95": [
+          0.6693738163811398,
+          0.7665459093266399
+        ],
+        "auc_color_changed_ci95": [
+          0.6870678272776175,
+          0.7810697079740535
+        ],
+        "auc_type_swap_ci95": [
+          0.7307261093397989,
+          0.8107330121340227
+        ],
+        "auc_color_matched_ci95": [
+          0.6765817055664809,
+          0.7603670007528703
+        ],
+        "auc_formality_swap_ci95": [
+          0.8152568101699629,
+          0.9022000655594405
+        ],
+        "fitb_slot_ci95": [
+          0.5998266589626206,
+          0.7467703648175912
+        ],
+        "fitb_fine_ci95": [
+          0.5608804191493734,
+          0.7228148496240601
+        ],
+        "fitb_color_ci95": [
+          0.6450258668903803,
+          0.7770833333333333
+        ]
+      },
+      "womenswear": {
+        "auc_all": 0.7890601283593297,
+        "auc_color_changed": 0.7698640427111174,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.6799861277278939,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.8952928120980551,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7884434060560654,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.8730983364171353,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.740920246886229,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7918012717113295,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7981664706442944,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.6552298794235859,
+        "mrr_slot": 0.8018985066823513,
+        "ndcg_slot": 0.8524012712481824,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.5989215686274509,
+        "mrr_fine": 0.7673202614379084,
+        "ndcg_fine": 0.8265214596607827,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.6371750858263855,
+        "mrr_color": 0.7896436161517084,
+        "ndcg_color": 0.843163261830938,
+        "n_fitb_color": 10195,
+        "auc_all_ci95": [
+          0.7853528594861211,
+          0.7928058214036016
+        ],
+        "auc_same_fine_ci95": [
+          0.7357529607650497,
+          0.7461792665916099
+        ],
+        "auc_color_changed_ci95": [
+          0.7639025097685985,
+          0.7756769775975529
+        ],
+        "auc_type_swap_ci95": [
+          0.7926030820591771,
+          0.8038095644041521
+        ],
+        "auc_color_matched_ci95": [
+          0.6746844006724981,
+          0.6853675782703103
+        ],
+        "auc_formality_swap_ci95": [
+          0.8907249692738863,
+          0.8998033099386686
+        ],
+        "auc_season_swap_ci95": [
+          0.7751165777915818,
+          0.8080530874364782
+        ],
+        "fitb_slot_ci95": [
+          0.6449912341429901,
+          0.6642843393662594
+        ],
+        "fitb_fine_ci95": [
+          0.5896361704589117,
+          0.6075526767445778
+        ],
+        "fitb_color_ci95": [
+          0.62708697785046,
+          0.6466173379033666
+        ]
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7845376845376846,
+        "auc_color_changed": 0.7468642468642469,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.7036324786324787,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8675516760623143,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.799364453210607,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8790634816275842,
+        "n_random_all": 234,
+        "auc_same_fine": 0.7307144422529038,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.8165954415954416,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7905982905982906,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6666666666666666,
+        "mrr_slot": 0.8094729344729346,
+        "ndcg_slot": 0.8580509821255565,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.6123348017621145,
+        "mrr_fine": 0.7782672540381792,
+        "ndcg_fine": 0.834734584300964,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.6990740740740741,
+        "mrr_color": 0.8152006172839507,
+        "ndcg_color": 0.8616952845884339,
+        "n_fitb_color": 216,
+        "auc_all_ci95": [
+          0.7606294533401364,
+          0.8080776495709316
+        ],
+        "auc_same_fine_ci95": [
+          0.6946802141367755,
+          0.764506923720157
+        ],
+        "auc_color_changed_ci95": [
+          0.7096330300966902,
+          0.783898993233957
+        ],
+        "auc_type_swap_ci95": [
+          0.7564223628387717,
+          0.8221904460085254
+        ],
+        "auc_color_matched_ci95": [
+          0.6701878184777906,
+          0.737820006790595
+        ],
+        "auc_formality_swap_ci95": [
+          0.8319598457025804,
+          0.899780884666783
+        ],
+        "auc_season_swap_ci95": [
+          0.6937325410438618,
+          0.9114134722398322
+        ],
+        "fitb_slot_ci95": [
+          0.6039289855072464,
+          0.7227953832135263
+        ],
+        "fitb_fine_ci95": [
+          0.5421364599783892,
+          0.6782161733615222
+        ],
+        "fitb_color_ci95": [
+          0.6383114537664408,
+          0.7604398210897262
+        ]
+      }
+    },
+    "ablation:visual+colour": {
+      "menswear": {
+        "auc_all": 0.8175750834260289,
+        "auc_color_changed": 0.7944297082228117,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.6881559220389805,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.9219600725952813,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.8382877526753865,
+        "n_one_swap": 29,
+        "auc_random_all": 0.9084423305588585,
+        "n_random_all": 29,
+        "auc_same_fine": 0.6956004756242569,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.9482758620689655,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.8739595719381689,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.5862068965517241,
+        "mrr_slot": 0.7729885057471264,
+        "ndcg_slot": 0.8313463565591901,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.72,
+        "mrr_fine": 0.8366666666666666,
+        "ndcg_fine": 0.878175822894369,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.5263157894736842,
+        "mrr_color": 0.7149122807017543,
+        "ndcg_color": 0.7870734511768013,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.7582024259296083,
+        "auc_color_changed": 0.6880941602535083,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.5985815602836879,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.8701007838745801,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.7944771389769126,
+        "n_one_swap": 47,
+        "auc_random_all": 0.8062471706654595,
+        "n_random_all": 47,
+        "auc_same_fine": 0.7587143503847895,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.9148936170212766,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.7958352195563604,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.6170212765957447,
+        "mrr_slot": 0.7925531914893617,
+        "ndcg_slot": 0.8460360235760384,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.5,
+        "mrr_fine": 0.7159090909090908,
+        "ndcg_fine": 0.7883330121787601,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.6,
+        "mrr_color": 0.7791666666666667,
+        "ndcg_color": 0.8360056822321509,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.7769125197593344,
+        "auc_color_changed": 0.7325749078673289,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7186459027315123,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8517179023508138,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7919003364845377,
+        "n_one_swap": 158,
+        "auc_random_all": 0.8877583720557602,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7249639480852428,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.7884267631103075,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.7631389200448646,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.689873417721519,
+        "mrr_slot": 0.820675105485232,
+        "ndcg_slot": 0.866237898363602,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.6139240506329114,
+        "mrr_fine": 0.7737341772151899,
+        "ndcg_fine": 0.831139136163344,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.7006369426751592,
+        "mrr_color": 0.8152866242038217,
+        "ndcg_color": 0.8616496601148287,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.7861679396368342,
+        "auc_color_changed": 0.7704905826761133,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.6726283525793001,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.8909485220803838,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7863320217264971,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.8695638555150292,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.7404553053759614,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.8065593688081679,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7936645708293975,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.6514067248308989,
+        "mrr_slot": 0.7989412802666405,
+        "ndcg_slot": 0.8501536890067434,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.597156862745098,
+        "mrr_fine": 0.7657843137254902,
+        "ndcg_fine": 0.825346873653701,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.6420794507111329,
+        "mrr_color": 0.7926679744973026,
+        "ndcg_color": 0.8454326464694952,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7771506271506271,
+        "auc_color_changed": 0.7332852332852333,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.6952214452214452,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8671879735709523,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.7952553144860837,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8745525604499963,
+        "n_random_all": 234,
+        "auc_same_fine": 0.7231171013222295,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.8315527065527065,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7789648622981956,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6623931623931624,
+        "mrr_slot": 0.8091168091168092,
+        "ndcg_slot": 0.8578560914091429,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.6035242290748899,
+        "mrr_fine": 0.7694566813509545,
+        "ndcg_fine": 0.8280221657358282,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.6666666666666666,
+        "mrr_color": 0.7997685185185185,
+        "ndcg_color": 0.8503408310170065,
+        "n_fitb_color": 216
+      }
+    },
+    "ablation:visual+metadata": {
+      "menswear": {
+        "auc_all": 0.7638116425658139,
+        "auc_color_changed": 0.7108753315649867,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.6536731634182908,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.9346642468239564,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.7717003567181926,
+        "n_one_swap": 29,
+        "auc_random_all": 0.9179548156956004,
+        "n_random_all": 29,
+        "auc_same_fine": 0.5909631391200951,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.8793103448275862,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.7895362663495838,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.5862068965517241,
+        "mrr_slot": 0.7672413793103449,
+        "ndcg_slot": 0.8268315374705192,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.6,
+        "mrr_fine": 0.77,
+        "ndcg_fine": 0.8286502031800856,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.5263157894736842,
+        "mrr_color": 0.706140350877193,
+        "ndcg_color": 0.7801824115151457,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.7208192483595148,
+        "auc_color_changed": 0.6690810321412404,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.5919621749408983,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.8029115341545353,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.7333635129017655,
+        "n_one_swap": 47,
+        "auc_random_all": 0.8229968311453146,
+        "n_random_all": 47,
+        "auc_same_fine": 0.695789950203712,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.7801418439716312,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.7360796740606609,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.574468085106383,
+        "mrr_slot": 0.75,
+        "ndcg_slot": 0.8132880815579672,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.45454545454545453,
+        "mrr_fine": 0.6856060606060607,
+        "ndcg_fine": 0.7656057394514874,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.675,
+        "mrr_color": 0.8145833333333332,
+        "ndcg_color": 0.8619528646661264,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.7601063634247062,
+        "auc_color_changed": 0.7117449126742509,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7041139240506329,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8535262206148282,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7761977247236019,
+        "n_one_swap": 158,
+        "auc_random_all": 0.8823105271591091,
+        "n_random_all": 158,
+        "auc_same_fine": 0.6887117449126743,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.6943942133815552,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.7486780964589008,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.6835443037974683,
+        "mrr_slot": 0.811181434599156,
+        "ndcg_slot": 0.8589788373662886,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.6329113924050633,
+        "mrr_fine": 0.7805907172995781,
+        "ndcg_fine": 0.8361483896492907,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.6815286624203821,
+        "mrr_color": 0.8073248407643312,
+        "ndcg_color": 0.8558237067768075,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.7748521140552044,
+        "auc_color_changed": 0.7552535281888832,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.661705003834893,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.891951496524869,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7744613967036318,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.8579289493608621,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.7235726441223305,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7737768207513821,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7842045409761587,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.6280756788550143,
+        "mrr_slot": 0.7852089664411985,
+        "ndcg_slot": 0.8399090547811197,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.586078431372549,
+        "mrr_fine": 0.7579656862745098,
+        "ndcg_fine": 0.8194482045074432,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.6270720941638058,
+        "mrr_color": 0.7820827202877227,
+        "ndcg_color": 0.8374461860107617,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7530081030081031,
+        "auc_color_changed": 0.707995707995708,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.6788267288267288,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8470327938413045,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.7674592738695303,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8713930893418073,
+        "n_random_all": 234,
+        "auc_same_fine": 0.6810943092994375,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.7460826210826211,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7499634743224487,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6495726495726496,
+        "mrr_slot": 0.7934472934472934,
+        "ndcg_slot": 0.8458175671954833,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.5947136563876652,
+        "mrr_fine": 0.7610132158590308,
+        "ndcg_fine": 0.821649132951346,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.6666666666666666,
+        "mrr_color": 0.7997685185185185,
+        "ndcg_color": 0.8503051035619983,
+        "n_fitb_color": 216
+      }
+    },
+    "ablation:visual+colour+metadata": {
+      "menswear": {
+        "auc_all": 0.7851316277345198,
+        "auc_color_changed": 0.8023872679045093,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.6701649175412294,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.867513611615245,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.8061831153388823,
+        "n_one_swap": 29,
+        "auc_random_all": 0.8632580261593341,
+        "n_random_all": 29,
+        "auc_same_fine": 0.6575505350772889,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.8275862068965517,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.8323424494649228,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.5517241379310345,
+        "mrr_slot": 0.7557471264367815,
+        "ndcg_slot": 0.8186197963375162,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.72,
+        "mrr_fine": 0.8366666666666666,
+        "ndcg_fine": 0.878175822894369,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.631578947368421,
+        "mrr_color": 0.7850877192982456,
+        "ndcg_color": 0.8397050301241697,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.7153841055213097,
+        "auc_color_changed": 0.6926210955183341,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.5995271867612293,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.8370660694288914,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.7496604798551381,
+        "n_one_swap": 47,
+        "auc_random_all": 0.7419646899049344,
+        "n_random_all": 47,
+        "auc_same_fine": 0.7030330466274333,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.8085106382978723,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.6962426437301946,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.6170212765957447,
+        "mrr_slot": 0.7836879432624112,
+        "ndcg_slot": 0.8389895778511549,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.4090909090909091,
+        "mrr_fine": 0.6609848484848484,
+        "ndcg_fine": 0.7472542863882214,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.575,
+        "mrr_color": 0.7375,
+        "ndcg_color": 0.8036732909393883,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.7618096486820983,
+        "auc_color_changed": 0.7149495273193398,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7110259826782145,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.849080771549126,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7840890882871334,
+        "n_one_swap": 158,
+        "auc_random_all": 0.858396090370133,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7019307803236661,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.7477396021699819,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.7527639801313892,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.620253164556962,
+        "mrr_slot": 0.7784810126582279,
+        "ndcg_slot": 0.83479129168365,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.6075949367088608,
+        "mrr_fine": 0.7679324894514766,
+        "ndcg_fine": 0.8266583113166363,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.6751592356687898,
+        "mrr_color": 0.8036093418259023,
+        "ndcg_color": 0.8531296976825934,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.7759226327144944,
+        "auc_color_changed": 0.7542746207560742,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.6613772968845002,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.9027810900264249,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7722363572287214,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.8563040325012778,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.7260092722494891,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7821427563548434,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7855983564776,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.6324870110773454,
+        "mrr_slot": 0.7877087213671862,
+        "ndcg_slot": 0.8417734716584397,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.5839215686274509,
+        "mrr_fine": 0.7574918300653595,
+        "ndcg_fine": 0.8191286250683529,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.62854340362923,
+        "mrr_color": 0.7845103809056727,
+        "ndcg_color": 0.8393263540400929,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7557803307803308,
+        "auc_color_changed": 0.7205942205942206,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.6881507381507381,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8453961326301752,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.7804258894002484,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8387026079333771,
+        "n_random_all": 234,
+        "auc_same_fine": 0.6965264080648697,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.7702991452991453,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7510409818102126,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6111111111111112,
+        "mrr_slot": 0.7767094017094017,
+        "ndcg_slot": 0.8336303775162776,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.5814977973568282,
+        "mrr_fine": 0.7547723935389135,
+        "ndcg_fine": 0.8169409575395131,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.6527777777777778,
+        "mrr_color": 0.7897376543209875,
+        "ndcg_color": 0.8427902303060274,
+        "n_fitb_color": 216
+      }
+    },
+    "ablation:colour_only": {
+      "menswear": {
+        "auc_all": 0.5951056729699666,
+        "auc_color_changed": 0.6551724137931034,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.5472263868065967,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.5898366606170599,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.5980975029726516,
+        "n_one_swap": 29,
+        "auc_random_all": 0.6813317479191439,
+        "n_random_all": 29,
+        "auc_same_fine": 0.5315101070154578,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.25862068965517243,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.5802615933412604,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.1724137931034483,
+        "mrr_slot": 0.4683908045977011,
+        "ndcg_slot": 0.6008112776286965,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.44,
+        "mrr_fine": 0.65,
+        "ndcg_fine": 0.7378671376830986,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.47368421052631576,
+        "mrr_color": 0.6885964912280701,
+        "ndcg_color": 0.7676487013647728,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.6358454298402598,
+        "auc_color_changed": 0.6468990493435944,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.541371158392435,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.7105263157894737,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.6333182435491173,
+        "n_one_swap": 47,
+        "auc_random_all": 0.6704391127206881,
+        "n_random_all": 47,
+        "auc_same_fine": 0.6260751471253961,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.6950354609929078,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.6287913082842915,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.40425531914893614,
+        "mrr_slot": 0.6453900709219857,
+        "ndcg_slot": 0.7350639500428132,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.45454545454545453,
+        "mrr_fine": 0.6856060606060606,
+        "ndcg_fine": 0.7657811287760726,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.325,
+        "mrr_color": 0.6104166666666666,
+        "ndcg_color": 0.7096726432840875,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.6477998210937788,
+        "auc_color_changed": 0.6815013619612241,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.5840689540306462,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.6888185654008439,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.6465310046466912,
+        "n_one_swap": 158,
+        "auc_random_all": 0.7198766223361641,
+        "n_random_all": 158,
+        "auc_same_fine": 0.6288255087325749,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.5623869801084991,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.6055519948726166,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.45569620253164556,
+        "mrr_slot": 0.6740506329113924,
+        "ndcg_slot": 0.7565096295128401,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.37341772151898733,
+        "mrr_fine": 0.6065400843881857,
+        "ndcg_fine": 0.7050356163159315,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.4585987261146497,
+        "mrr_color": 0.664543524416136,
+        "ndcg_color": 0.7486751044079755,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.6903833227470215,
+        "auc_color_changed": 0.7159723610905555,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.5799726734865234,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.7644022895646416,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.6823878182056977,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.754400307375329,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.671336688391197,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.6201429858332368,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.6822367280710364,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.5003431036172924,
+        "mrr_slot": 0.6991961572394864,
+        "ndcg_slot": 0.7751665643965622,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.48362745098039217,
+        "mrr_fine": 0.6881127450980392,
+        "ndcg_fine": 0.7668307699688619,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.55242766061795,
+        "mrr_color": 0.731224456432892,
+        "ndcg_color": 0.7991159129460995,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.6386668886668887,
+        "auc_color_changed": 0.6684241684241684,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.5693667443667444,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.6844577802024611,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.6381218496603112,
+        "n_one_swap": 234,
+        "auc_random_all": 0.7054751990649426,
+        "n_random_all": 234,
+        "auc_same_fine": 0.6164073343560523,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.5377492877492878,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.6080246913580247,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.41025641025641024,
+        "mrr_slot": 0.6428062678062678,
+        "ndcg_slot": 0.7329062143857826,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.3964757709251101,
+        "mrr_fine": 0.6266519823788547,
+        "ndcg_fine": 0.7204258831988628,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.4351851851851852,
+        "mrr_color": 0.6566358024691357,
+        "ndcg_color": 0.7431214002284553,
+        "n_fitb_color": 216
+      }
+    },
+    "ablation:metadata_only_neural": {
+      "menswear": {
+        "auc_all": 0.649981460882462,
+        "auc_color_changed": 0.5106100795755968,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.49325337331334335,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.867513611615245,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.7461355529131986,
+        "n_one_swap": 29,
+        "auc_random_all": 0.6944114149821641,
+        "n_random_all": 29,
+        "auc_same_fine": 0.48335315101070153,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.8103448275862069,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.7717003567181926,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.5344827586206896,
+        "mrr_slot": 0.7155172413793104,
+        "ndcg_slot": 0.7875678518204082,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.22,
+        "mrr_fine": 0.33,
+        "ndcg_fine": 0.49286005948990735,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.22807017543859648,
+        "mrr_color": 0.3333333333333333,
+        "ndcg_color": 0.4942539436407521,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.500961092331146,
+        "auc_color_changed": 0.4870982344952467,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.49267139479905436,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.5226763717805151,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.5314622000905387,
+        "n_one_swap": 47,
+        "auc_random_all": 0.41693073789044816,
+        "n_random_all": 47,
+        "auc_same_fine": 0.4923042100497963,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.4326241134751773,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.5717519239474875,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.3829787234042553,
+        "mrr_slot": 0.5904255319148936,
+        "ndcg_slot": 0.693152677001904,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.26704545454545453,
+        "mrr_fine": 0.3428030303030303,
+        "ndcg_fine": 0.502564381986775,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.2,
+        "mrr_color": 0.3458333333333333,
+        "ndcg_color": 0.5057256663618952,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.5944649356060142,
+        "auc_color_changed": 0.5081717673449768,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.5072659893404398,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.7396775165762508,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.6142445120974203,
+        "n_one_swap": 158,
+        "auc_random_all": 0.6867889761256208,
+        "n_random_all": 158,
+        "auc_same_fine": 0.5166840249959942,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.7848101265822784,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.6446883512257651,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.39556962025316456,
+        "mrr_slot": 0.6039029535864979,
+        "ndcg_slot": 0.7036376882693323,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.2774261603375527,
+        "mrr_fine": 0.35443037974683544,
+        "ndcg_fine": 0.5126717107460992,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.27441613588110403,
+        "mrr_color": 0.3540339702760085,
+        "ndcg_color": 0.5120614877777562,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.611901941897503,
+        "auc_color_changed": 0.5172785371065407,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.5091310220020017,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.8902289122605054,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.6071550935115078,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.6730708879355558,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.5142793126465081,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.769691511230331,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.6297492741739482,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.3700699277848577,
+        "mrr_slot": 0.555092637976669,
+        "ndcg_slot": 0.6665688918753511,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.27691176470588236,
+        "mrr_fine": 0.35850490196078433,
+        "ndcg_fine": 0.5153606754369566,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.27779957495504337,
+        "mrr_color": 0.3606342978584273,
+        "ndcg_color": 0.517071848655232,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.5831723831723832,
+        "auc_color_changed": 0.5057905057905058,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.5041472416472417,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.7114929987270413,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.616635619840748,
+        "n_one_swap": 234,
+        "auc_random_all": 0.6360672802980495,
+        "n_random_all": 234,
+        "auc_same_fine": 0.5037895390459493,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.7264957264957265,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.6422127255460589,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.41025641025641024,
+        "mrr_slot": 0.61502849002849,
+        "ndcg_slot": 0.7119333259334865,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.26908957415565343,
+        "mrr_fine": 0.3494860499265786,
+        "ndcg_fine": 0.5085306810244469,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.25655864197530864,
+        "mrr_color": 0.3506944444444444,
+        "ndcg_color": 0.509321783170175,
+        "n_fitb_color": 216
+      }
+    },
+    "head:set_pool": {
+      "menswear": {
+        "auc_all": 0.7523173896922507,
+        "auc_color_changed": 0.713527851458886,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.656671664167916,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.8511796733212341,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.7431629013079667,
+        "n_one_swap": 29,
+        "auc_random_all": 0.8644470868014269,
+        "n_random_all": 29,
+        "auc_same_fine": 0.6456599286563615,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.7758620689655172,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.8002378121284186,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.5862068965517241,
+        "mrr_slot": 0.7672413793103449,
+        "ndcg_slot": 0.8265654295297689,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.72,
+        "mrr_fine": 0.83,
+        "ndcg_fine": 0.8726299475402405,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.47368421052631576,
+        "mrr_color": 0.6798245614035088,
+        "ndcg_color": 0.7603514969514457,
+        "n_fitb_color": 19
+      },
+      "mixed": {
+        "auc_all": 0.7698680983628289,
+        "auc_color_changed": 0.7120869171570846,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.6283687943262412,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.8857782754759238,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.8035310095065641,
+        "n_one_swap": 47,
+        "auc_random_all": 0.8139429606156632,
+        "n_random_all": 47,
+        "auc_same_fine": 0.7582616568583069,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.900709219858156,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.7949298325033952,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.6170212765957447,
+        "mrr_slot": 0.7854609929078015,
+        "ndcg_slot": 0.8403003504393433,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.5,
+        "mrr_fine": 0.7121212121212122,
+        "ndcg_fine": 0.7853573359612269,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.6,
+        "mrr_color": 0.7749999999999999,
+        "ndcg_color": 0.8325395101358206,
+        "n_fitb_color": 40
+      },
+      "neutral": {
+        "auc_all": 0.76548580391388,
+        "auc_color_changed": 0.7228008331998077,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.6988674217188541,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8474984930681133,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7724723601986861,
+        "n_one_swap": 158,
+        "auc_random_all": 0.88675692997917,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7225604871014261,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.7242314647377939,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.745153020349303,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.6455696202531646,
+        "mrr_slot": 0.7964135021097046,
+        "ndcg_slot": 0.8483270314548728,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.6392405063291139,
+        "mrr_fine": 0.790084388185654,
+        "ndcg_fine": 0.8434074506466044,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.6496815286624203,
+        "mrr_color": 0.793524416135881,
+        "ndcg_color": 0.8458852333108552,
+        "n_fitb_color": 157
+      },
+      "womenswear": {
+        "auc_all": 0.7747788919566223,
+        "auc_color_changed": 0.7581827212063117,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.6629112840260225,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.8886863777966161,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7726718783257428,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.8566473235097374,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.725993521781643,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7979784364575071,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7814652088453897,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.638662876188609,
+        "mrr_slot": 0.7904453811717805,
+        "ndcg_slot": 0.8437711735843391,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.5747058823529412,
+        "mrr_fine": 0.7522467320261438,
+        "ndcg_fine": 0.8152313151887569,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.617263364394311,
+        "mrr_color": 0.7772682687591956,
+        "ndcg_color": 0.833884219983507,
+        "n_fitb_color": 10195
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.763017538017538,
+        "auc_color_changed": 0.7192252192252192,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.6838772338772339,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8525489482936291,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.7718423551756886,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8676309445540215,
+        "n_random_all": 234,
+        "auc_same_fine": 0.715958068522171,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.7724358974358975,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7598436701000804,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6324786324786325,
+        "mrr_slot": 0.7905982905982906,
+        "ndcg_slot": 0.8440178841747108,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.6211453744493393,
+        "mrr_fine": 0.7793685756240823,
+        "ndcg_fine": 0.8353737827002796,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.625,
+        "mrr_color": 0.7800925925925926,
+        "ndcg_color": 0.8358900022097897,
+        "n_fitb_color": 216
+      }
+    },
+    "text_embedding": {
+      "menswear": {
+        "auc_all": 0.7914349276974416,
+        "auc_color_changed": 0.7347480106100795,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.7286356821589205,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.8620689655172413,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.8002378121284186,
+        "n_one_swap": 29,
+        "auc_random_all": 0.8632580261593341,
+        "n_random_all": 29,
+        "auc_same_fine": 0.7395957193816884,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.9310344827586207,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.807372175980975,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.7931034482758621,
+        "mrr_slot": 0.8821839080459771,
+        "ndcg_slot": 0.9122205369779043,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.56,
+        "mrr_fine": 0.7533333333333333,
+        "ndcg_fine": 0.8166603310000081,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.631578947368421,
+        "mrr_color": 0.7675438596491228,
+        "ndcg_color": 0.8259229508008584,
+        "n_fitb_color": 19,
+        "auc_all_ci95": [
+          0.7160598296644888,
+          0.8641773858485815
+        ],
+        "auc_same_fine_ci95": [
+          0.634325012186965,
+          0.8433819731404958
+        ],
+        "auc_color_changed_ci95": [
+          0.5967442162050005,
+          0.8565272177419354
+        ],
+        "auc_type_swap_ci95": [
+          0.7060231949120838,
+          0.9133252268430847
+        ],
+        "auc_color_matched_ci95": [
+          0.6007463524130191,
+          0.8461538461538461
+        ],
+        "auc_formality_swap_ci95": [
+          0.7662939369296106,
+          0.9529135035656774
+        ],
+        "fitb_slot_ci95": [
+          0.6060606060606061,
+          0.92
+        ],
+        "fitb_fine_ci95": [
+          0.370625,
+          0.7545258620689653
+        ],
+        "fitb_color_ci95": [
+          0.4,
+          0.8
+        ]
+      },
+      "mixed": {
+        "auc_all": 0.709418704845231,
+        "auc_color_changed": 0.6387505658669081,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.6609929078014184,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.7973124300111982,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.7157084653689453,
+        "n_one_swap": 47,
+        "auc_random_all": 0.7872340425531915,
+        "n_random_all": 47,
+        "auc_same_fine": 0.6156631960162969,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.9574468085106383,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.7492077863286555,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.574468085106383,
+        "mrr_slot": 0.7553191489361702,
+        "ndcg_slot": 0.817877176367788,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.36363636363636365,
+        "mrr_fine": 0.6363636363636362,
+        "ndcg_fine": 0.7290782226495413,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.525,
+        "mrr_color": 0.7208333333333333,
+        "ndcg_color": 0.7915733380394903,
+        "n_fitb_color": 40,
+        "auc_all_ci95": [
+          0.6556368473421478,
+          0.7657126093838121
+        ],
+        "auc_same_fine_ci95": [
+          0.5312376994680851,
+          0.7136612654320987
+        ],
+        "auc_color_changed_ci95": [
+          0.5639809027777778,
+          0.7149636479591837
+        ],
+        "auc_type_swap_ci95": [
+          0.6609099150119515,
+          0.8304718677798781
+        ],
+        "auc_color_matched_ci95": [
+          0.5832111638361638,
+          0.7436369009241349
+        ],
+        "auc_formality_swap_ci95": [
+          0.6980919642857143,
+          0.890877218317769
+        ],
+        "fitb_slot_ci95": [
+          0.43011363636363636,
+          0.7097916666666666
+        ],
+        "fitb_fine_ci95": [
+          0.2296153846153846,
+          0.5104901960784313
+        ],
+        "fitb_color_ci95": [
+          0.36231060606060606,
+          0.6666666666666666
+        ]
+      },
+      "neutral": {
+        "auc_all": 0.7724827527050375,
+        "auc_color_changed": 0.7241227367409069,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.7235176548967355,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.8438065099457505,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.7736340330075309,
+        "n_one_swap": 158,
+        "auc_random_all": 0.8414917481172889,
+        "n_random_all": 158,
+        "auc_same_fine": 0.7590129786893126,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.72875226039783,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.775276398013139,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.5949367088607594,
+        "mrr_slot": 0.7652953586497889,
+        "ndcg_slot": 0.8250578277763144,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.5379746835443038,
+        "mrr_fine": 0.7347046413502111,
+        "ndcg_fine": 0.802328657806178,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.5987261146496815,
+        "mrr_color": 0.7627388535031847,
+        "ndcg_color": 0.8228602150333559,
+        "n_fitb_color": 157,
+        "auc_all_ci95": [
+          0.7361290189030241,
+          0.8020766389631886
+        ],
+        "auc_same_fine_ci95": [
+          0.7130721397912164,
+          0.7999089845246324
+        ],
+        "auc_color_changed_ci95": [
+          0.6785034053429502,
+          0.7736193279356414
+        ],
+        "auc_type_swap_ci95": [
+          0.7254499479856673,
+          0.8185428884133645
+        ],
+        "auc_color_matched_ci95": [
+          0.6694000750888642,
+          0.7692785426466051
+        ],
+        "auc_formality_swap_ci95": [
+          0.7949652223359119,
+          0.886218046435272
+        ],
+        "fitb_slot_ci95": [
+          0.5152391328640071,
+          0.6666666666666666
+        ],
+        "fitb_fine_ci95": [
+          0.45616791744840524,
+          0.6234568372803667
+        ],
+        "fitb_color_ci95": [
+          0.5135068493150685,
+          0.6816204005210029
+        ]
+      },
+      "womenswear": {
+        "auc_all": 0.7149545941658527,
+        "auc_color_changed": 0.6586981583897605,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.653080978851907,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.849836691852028,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.7098915081059509,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.7863785379800717,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.6575530397965696,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7543940656441882,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.7186142209849835,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.5237721791981178,
+        "mrr_slot": 0.7171600823448682,
+        "ndcg_slot": 0.7887860918954379,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.46416666666666667,
+        "mrr_fine": 0.67609477124183,
+        "ndcg_fine": 0.7578369512355577,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.46660127513487004,
+        "mrr_color": 0.67854340362923,
+        "ndcg_color": 0.7597230575511332,
+        "n_fitb_color": 10195,
+        "auc_all_ci95": [
+          0.7106408050212202,
+          0.7191548630317133
+        ],
+        "auc_same_fine_ci95": [
+          0.6515515529654882,
+          0.6634258748710192
+        ],
+        "auc_color_changed_ci95": [
+          0.6530031556304644,
+          0.664981397342985
+        ],
+        "auc_type_swap_ci95": [
+          0.7131346466776277,
+          0.725023600608544
+        ],
+        "auc_color_matched_ci95": [
+          0.6465863067951247,
+          0.658468018797569
+        ],
+        "auc_formality_swap_ci95": [
+          0.8441425716779766,
+          0.8561924253985099
+        ],
+        "auc_season_swap_ci95": [
+          0.7362737985807913,
+          0.7746177254557963
+        ],
+        "fitb_slot_ci95": [
+          0.5138300956094766,
+          0.5330299305947144
+        ],
+        "fitb_fine_ci95": [
+          0.45574712203315026,
+          0.47437533954713595
+        ],
+        "fitb_color_ci95": [
+          0.4578754896603204,
+          0.477484897430913
+        ]
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.7614690864690865,
+        "auc_color_changed": 0.7090687090687091,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.7124902874902875,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.8308480329756925,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.7668383373511579,
+        "n_one_swap": 234,
+        "auc_random_all": 0.8333333333333334,
+        "n_random_all": 234,
+        "auc_same_fine": 0.7256191102344949,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.811965811965812,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.7734677478267222,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.6153846153846154,
+        "mrr_slot": 0.7777777777777777,
+        "ndcg_slot": 0.8344177762833459,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.5066079295154186,
+        "mrr_fine": 0.7176945668135096,
+        "ndcg_fine": 0.7897087136782209,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.5879629629629629,
+        "mrr_color": 0.7554012345679013,
+        "ndcg_color": 0.817335756236263,
+        "n_fitb_color": 216,
+        "auc_all_ci95": [
+          0.7332900157085306,
+          0.7855272479460488
+        ],
+        "auc_same_fine_ci95": [
+          0.6888158783190176,
+          0.7606731496291987
+        ],
+        "auc_color_changed_ci95": [
+          0.6709328959780103,
+          0.747095670884679
+        ],
+        "auc_type_swap_ci95": [
+          0.7341510764248194,
+          0.8072040522278108
+        ],
+        "auc_color_matched_ci95": [
+          0.6690092789949988,
+          0.7489541394291255
+        ],
+        "auc_formality_swap_ci95": [
+          0.7906343544777735,
+          0.8659003946130766
+        ],
+        "auc_season_swap_ci95": [
+          0.6990810448847974,
+          0.9102972972972972
+        ],
+        "fitb_slot_ci95": [
+          0.5503938832252085,
+          0.6708088991769547
+        ],
+        "fitb_fine_ci95": [
+          0.43776272123893806,
+          0.5711785747468178
+        ],
+        "fitb_color_ci95": [
+          0.5203502304147465,
+          0.6565716911764705
+        ]
+      }
+    },
+    "baseline:metadata_pmi_lr": {
+      "menswear": {
+        "auc_all": 0.6134593993325917,
+        "auc_color_changed": 0.5039787798408488,
+        "n_color_changed": 26,
+        "auc_color_matched": 0.48425787106446777,
+        "n_color_matched": 23,
+        "auc_formality_swap": 0.764065335753176,
+        "n_formality_swap": 19,
+        "auc_one_swap": 0.6973840665873959,
+        "n_one_swap": 29,
+        "auc_random_all": 0.6587395957193817,
+        "n_random_all": 29,
+        "auc_same_fine": 0.4881093935790725,
+        "n_same_fine": 29,
+        "auc_season_swap": 0.3448275862068966,
+        "n_season_swap": 2,
+        "auc_type_swap": 0.7300832342449465,
+        "n_type_swap": 29,
+        "n_positive": 29,
+        "fitb_slot": 0.5689655172413793,
+        "mrr_slot": 0.7097701149425287,
+        "ndcg_slot": 0.781969027746648,
+        "n_fitb_slot": 29,
+        "fitb_fine": 0.27999999999999997,
+        "mrr_fine": 0.3466666666666666,
+        "ndcg_fine": 0.5064160626639584,
+        "n_fitb_fine": 25,
+        "fitb_color": 0.23684210526315788,
+        "mrr_color": 0.3157894736842105,
+        "ndcg_color": 0.4821263982420506,
+        "n_fitb_color": 19,
+        "auc_all_ci95": [
+          0.5513151386898639,
+          0.6727082908336733
+        ],
+        "auc_same_fine_ci95": [
+          0.45689917695473253,
+          0.50632875
+        ],
+        "auc_color_changed_ci95": [
+          0.42866606280193237,
+          0.5833333333333334
+        ],
+        "auc_type_swap_ci95": [
+          0.6273316353743095,
+          0.8327882752398319
+        ],
+        "auc_color_matched_ci95": [
+          0.4232706105169341,
+          0.550691813973064
+        ],
+        "auc_formality_swap_ci95": [
+          0.6394278448823904,
+          0.8830401234567901
+        ],
+        "fitb_slot_ci95": [
+          0.4060185185185185,
+          0.7600961538461535
+        ],
+        "fitb_fine_ci95": [
+          0.19300520833333332,
+          0.38686594202898544
+        ],
+        "fitb_color_ci95": [
+          0.1489583333333333,
+          0.35714285714285715
+        ]
+      },
+      "mixed": {
+        "auc_all": 0.5070590574666932,
+        "auc_color_changed": 0.48030783159800816,
+        "n_color_changed": 47,
+        "auc_color_matched": 0.4912529550827423,
+        "n_color_matched": 45,
+        "auc_formality_swap": 0.501959686450168,
+        "n_formality_swap": 38,
+        "auc_one_swap": 0.5762788592123133,
+        "n_one_swap": 47,
+        "auc_random_all": 0.44499773653236757,
+        "n_random_all": 47,
+        "auc_same_fine": 0.5027161611588954,
+        "n_same_fine": 47,
+        "auc_season_swap": 0.22695035460992907,
+        "n_season_swap": 3,
+        "auc_type_swap": 0.568130375735627,
+        "n_type_swap": 47,
+        "n_positive": 47,
+        "fitb_slot": 0.34574468085106386,
+        "mrr_slot": 0.5673758865248226,
+        "ndcg_slot": 0.6759725932831021,
+        "n_fitb_slot": 47,
+        "fitb_fine": 0.2556818181818182,
+        "mrr_fine": 0.331439393939394,
+        "ndcg_fine": 0.49452720048984256,
+        "n_fitb_fine": 44,
+        "fitb_color": 0.2458333333333333,
+        "mrr_color": 0.35625,
+        "ndcg_color": 0.5141981683456771,
+        "n_fitb_color": 40,
+        "auc_all_ci95": [
+          0.46543630403030295,
+          0.5520828114116023
+        ],
+        "auc_same_fine_ci95": [
+          0.4786697126116072,
+          0.5300192394748755
+        ],
+        "auc_color_changed_ci95": [
+          0.44277424788997105,
+          0.5147147417569933
+        ],
+        "auc_type_swap_ci95": [
+          0.4740267168209877,
+          0.6656385593453067
+        ],
+        "auc_color_matched_ci95": [
+          0.4548246288441145,
+          0.5291982104568695
+        ],
+        "auc_formality_swap_ci95": [
+          0.39497001262626263,
+          0.6307243843113408
+        ],
+        "fitb_slot_ci95": [
+          0.2111111111111111,
+          0.4756112104949314
+        ],
+        "fitb_fine_ci95": [
+          0.190499533146592,
+          0.3302727374551971
+        ],
+        "fitb_color_ci95": [
+          0.17024509803921567,
+          0.33761926058437675
+        ]
+      },
+      "neutral": {
+        "auc_all": 0.5894163490877008,
+        "auc_color_changed": 0.5161432462746355,
+        "n_color_changed": 158,
+        "auc_color_matched": 0.5076407395069953,
+        "n_color_matched": 152,
+        "auc_formality_swap": 0.718128390596745,
+        "n_formality_swap": 84,
+        "auc_one_swap": 0.6071142445120974,
+        "n_one_swap": 158,
+        "auc_random_all": 0.6591491748117289,
+        "n_random_all": 158,
+        "auc_same_fine": 0.5078713347219996,
+        "n_same_fine": 158,
+        "auc_season_swap": 0.8345388788426763,
+        "n_season_swap": 7,
+        "auc_type_swap": 0.6561849062650217,
+        "n_type_swap": 158,
+        "n_positive": 158,
+        "fitb_slot": 0.35443037974683544,
+        "mrr_slot": 0.5701476793248946,
+        "ndcg_slot": 0.6778256214990874,
+        "n_fitb_slot": 158,
+        "fitb_fine": 0.30274261603375524,
+        "mrr_fine": 0.36075949367088606,
+        "ndcg_fine": 0.5179892174349701,
+        "n_fitb_fine": 158,
+        "fitb_color": 0.28821656050955413,
+        "mrr_color": 0.352972399150743,
+        "ndcg_color": 0.5118773846593679,
+        "n_fitb_color": 157,
+        "auc_all_ci95": [
+          0.5649221222812002,
+          0.6198250133892566
+        ],
+        "auc_same_fine_ci95": [
+          0.4849354055258014,
+          0.5369157467044925
+        ],
+        "auc_color_changed_ci95": [
+          0.49508235101848314,
+          0.5369556329783155
+        ],
+        "auc_type_swap_ci95": [
+          0.6085795429484148,
+          0.7062781868287649
+        ],
+        "auc_color_matched_ci95": [
+          0.4863368544071669,
+          0.5332789937061996
+        ],
+        "auc_formality_swap_ci95": [
+          0.6455957036849693,
+          0.7964944269603986
+        ],
+        "fitb_slot_ci95": [
+          0.28570564991743336,
+          0.42320080226521944
+        ],
+        "fitb_fine_ci95": [
+          0.26671807359307365,
+          0.34059247641280027
+        ],
+        "fitb_color_ci95": [
+          0.25420770010131705,
+          0.3280040022338049
+        ]
+      },
+      "womenswear": {
+        "auc_all": 0.5986883985489232,
+        "auc_color_changed": 0.5195919435290279,
+        "n_color_changed": 10201,
+        "auc_color_matched": 0.5133448826135657,
+        "n_color_matched": 9821,
+        "auc_formality_swap": 0.7758988072586394,
+        "n_formality_swap": 7651,
+        "auc_one_swap": 0.6053903299872927,
+        "n_one_swap": 10201,
+        "auc_random_all": 0.6707185810287238,
+        "n_random_all": 10201,
+        "auc_same_fine": 0.5141195208348275,
+        "n_same_fine": 10201,
+        "auc_season_swap": 0.7450886796600452,
+        "n_season_swap": 528,
+        "auc_type_swap": 0.6252962065752562,
+        "n_type_swap": 10201,
+        "n_positive": 10201,
+        "fitb_slot": 0.37678495572329507,
+        "mrr_slot": 0.559356925791589,
+        "ndcg_slot": 0.6697413000552066,
+        "n_fitb_slot": 10201,
+        "fitb_fine": 0.27725490196078434,
+        "mrr_fine": 0.34816176470588234,
+        "ndcg_fine": 0.5079031833714823,
+        "n_fitb_fine": 10200,
+        "fitb_color": 0.27668791891450056,
+        "mrr_color": 0.34909269249632174,
+        "ndcg_color": 0.508614740957285,
+        "n_fitb_color": 10195,
+        "auc_all_ci95": [
+          0.5953451141777664,
+          0.6021270045800209
+        ],
+        "auc_same_fine_ci95": [
+          0.5112607747200311,
+          0.5167843294365244
+        ],
+        "auc_color_changed_ci95": [
+          0.5167618804042945,
+          0.5226264718266225
+        ],
+        "auc_type_swap_ci95": [
+          0.6186794515626688,
+          0.6316825382770817
+        ],
+        "auc_color_matched_ci95": [
+          0.509775719733977,
+          0.5166584088257967
+        ],
+        "auc_formality_swap_ci95": [
+          0.7696995273355376,
+          0.7826839674928265
+        ],
+        "auc_season_swap_ci95": [
+          0.7246975550037867,
+          0.7644119394528797
+        ],
+        "fitb_slot_ci95": [
+          0.36849833543586236,
+          0.38540709239861703
+        ],
+        "fitb_fine_ci95": [
+          0.2724764020191501,
+          0.2820070476146658
+        ],
+        "fitb_color_ci95": [
+          0.27199286408321444,
+          0.28135149060364323
+        ]
+      },
+      "minority (menswear+mixed+neutral)": {
+        "auc_all": 0.57496114996115,
+        "auc_color_changed": 0.5086580086580087,
+        "n_color_changed": 231,
+        "auc_color_matched": 0.5036421911421911,
+        "n_color_matched": 220,
+        "auc_formality_swap": 0.6739710250348548,
+        "n_formality_swap": 141,
+        "auc_one_swap": 0.6111567682080502,
+        "n_one_swap": 234,
+        "auc_random_all": 0.6129100007305136,
+        "n_random_all": 234,
+        "auc_same_fine": 0.5054697202133099,
+        "n_same_fine": 234,
+        "auc_season_swap": 0.5943732193732194,
+        "n_season_swap": 12,
+        "auc_type_swap": 0.6421579370297319,
+        "n_type_swap": 234,
+        "n_positive": 234,
+        "fitb_slot": 0.37927350427350426,
+        "mrr_slot": 0.5868945868945868,
+        "ndcg_slot": 0.6903600935291214,
+        "n_fitb_slot": 234,
+        "fitb_fine": 0.29111600587371517,
+        "mrr_fine": 0.3535242290748899,
+        "ndcg_fine": 0.5121669371932921,
+        "n_fitb_fine": 227,
+        "fitb_color": 0.27584876543209874,
+        "mrr_color": 0.3503086419753086,
+        "ndcg_color": 0.5096901744997537,
+        "n_fitb_color": 216,
+        "auc_all_ci95": [
+          0.5546499409988469,
+          0.5982028801286364
+        ],
+        "auc_same_fine_ci95": [
+          0.4907413907391839,
+          0.5237956014761994
+        ],
+        "auc_color_changed_ci95": [
+          0.490883892504961,
+          0.5262845257996678
+        ],
+        "auc_type_swap_ci95": [
+          0.604579373154517,
+          0.680334533375074
+        ],
+        "auc_color_matched_ci95": [
+          0.4866709333690466,
+          0.5226231069108975
+        ],
+        "auc_formality_swap_ci95": [
+          0.614999120512633,
+          0.7330871901172789
+        ],
+        "auc_season_swap_ci95": [
+          0.429020428802589,
+          0.737331592710932
+        ],
+        "fitb_slot_ci95": [
+          0.32580085125448033,
+          0.4357184786461102
+        ],
+        "fitb_fine_ci95": [
+          0.26116374434389145,
+          0.32226746632996633
+        ],
+        "fitb_color_ci95": [
+          0.24555448008849565,
+          0.3125407848324515
+        ]
+      }
+    }
+  },
+  "colour": {
+    "chosen#seed0": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.4943809432331188,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.5318413216789933,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6377661886136462
+      }
+    },
+    "chosen#seed1": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.4869849197963692,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.5229084622034387,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6275532377227292
+      }
+    },
+    "chosen#seed2": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.4971664585534531,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.5271347613101527,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6329856584093873
+      }
+    },
+    "ablation:visual_only": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.4943809432331188,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.5318413216789933,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6377661886136462
+      }
+    },
+    "ablation:visual+colour": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.5194505811161272,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.5425031216982038,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6360278139939157
+      }
+    },
+    "ablation:visual+metadata": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.4913072711555086,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.528095283834406,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6223381138635375
+      }
+    },
+    "ablation:visual+colour+metadata": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.516088752281241,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.538372874843915,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6184267709691439
+      }
+    },
+    "ablation:colour_only": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.5705503794063971,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.550091249639804,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.5415036940460669
+      }
+    },
+    "ablation:metadata_only_neural": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.26750552300451447,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.47382576121410047,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.26758293495581625
+      }
+    },
+    "head:set_pool": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.4843915089808856,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.5260781865334742,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.6153846153846154
+      }
+    },
+    "control:shuffled_labels": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.26788973201421573,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.47584285851503216,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.2522816166883963
+      }
+    },
+    "control:slot_only": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.24819902026702526,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.4632600134473153,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.25
+      }
+    },
+    "text_embedding": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.3340697339352608,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.49591777927192393,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.45578009561060406
+      }
+    },
+    "baseline:metadata_pmi_lr": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.27163576985880317,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.46921525309768514,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.2680175286107489
+      }
+    },
+    "baseline:image_cosine": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.435789069253674,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.5175295360676208,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.5136897001303781
+      }
+    },
+    "baseline:colour_similarity": {
+      "diagnostics": {
+        "questions": 10411,
+        "model_picks_closest_colour": 0.8263375276150225,
+        "answer_is_closest_colour": 0.49601383152434925,
+        "model_picks_neutral": 0.6247238497742772,
+        "answer_is_neutral": 0.5579675343386803
+      },
+      "chromatic_answer_fitb_color": {
+        "questions": 4602,
+        "fitb": 0.40895262929161236
+      }
+    }
+  },
+  "seen_garment": {
+    "chosen#seed0": {
+      "auc_all": 0.7951174777851564,
+      "auc_color_changed": 0.7912145824291649,
+      "n_color_changed": 254,
+      "auc_color_matched": 0.6807401574803149,
+      "n_color_matched": 250,
+      "auc_formality_swap": 0.877173348255326,
+      "n_formality_swap": 197,
+      "auc_one_swap": 0.7893855787711576,
+      "n_one_swap": 254,
+      "auc_random_all": 0.8714427428854857,
+      "n_random_all": 254,
+      "auc_same_fine": 0.7585250170500341,
+      "n_same_fine": 254,
+      "auc_season_swap": 0.7761962447001817,
+      "n_season_swap": 26,
+      "auc_type_swap": 0.8158906317812635,
+      "n_type_swap": 254,
+      "n_positive": 254,
+      "fitb_slot": 0.6417322834645669,
+      "mrr_slot": 0.7952755905511811,
+      "ndcg_slot": 0.8474883637953752,
+      "n_fitb_slot": 254,
+      "fitb_fine": 0.594488188976378,
+      "mrr_fine": 0.7637795275590551,
+      "ndcg_fine": 0.8238359341485965,
+      "n_fitb_fine": 254,
+      "fitb_color": 0.5866141732283464,
+      "mrr_color": 0.7637795275590551,
+      "ndcg_color": 0.8241138452486632,
+      "n_fitb_color": 254
+    },
+    "chosen#seed0 (clean outfits scored in the same pool)": {
+      "auc_all": NaN,
+      "auc_color_changed": NaN,
+      "n_color_changed": 0,
+      "auc_color_matched": NaN,
+      "n_color_matched": 0,
+      "auc_formality_swap": NaN,
+      "n_formality_swap": 0,
+      "auc_one_swap": NaN,
+      "n_one_swap": 0,
+      "auc_random_all": NaN,
+      "n_random_all": 0,
+      "auc_same_fine": NaN,
+      "n_same_fine": 0,
+      "auc_season_swap": NaN,
+      "n_season_swap": 0,
+      "auc_type_swap": NaN,
+      "n_type_swap": 0,
+      "n_positive": 0,
+      "fitb_slot": NaN,
+      "mrr_slot": NaN,
+      "ndcg_slot": NaN,
+      "n_fitb_slot": 0,
+      "fitb_fine": NaN,
+      "mrr_fine": NaN,
+      "ndcg_fine": NaN,
+      "n_fitb_fine": 0,
+      "fitb_color": NaN,
+      "mrr_color": NaN,
+      "ndcg_color": NaN,
+      "n_fitb_color": 0
+    },
+    "baseline:metadata_pmi_lr": {
+      "auc_all": 0.6099629112625982,
+      "auc_color_changed": 0.5337668175336351,
+      "n_color_changed": 254,
+      "auc_color_matched": 0.5093228346456693,
+      "n_color_matched": 250,
+      "auc_formality_swap": 0.7443243135217235,
+      "n_formality_swap": 197,
+      "auc_one_swap": 0.6333622667245334,
+      "n_one_swap": 254,
+      "auc_random_all": 0.7031899063798127,
+      "n_random_all": 254,
+      "auc_same_fine": 0.5200880401760803,
+      "n_same_fine": 254,
+      "auc_season_swap": 0.7717292549969715,
+      "n_season_swap": 26,
+      "auc_type_swap": 0.6376945253890508,
+      "n_type_swap": 254,
+      "n_positive": 254,
+      "fitb_slot": 0.39763779527559057,
+      "mrr_slot": 0.5948162729658792,
+      "ndcg_slot": 0.6972871342811833,
+      "n_fitb_slot": 254,
+      "fitb_fine": 0.26476377952755903,
+      "mrr_fine": 0.36056430446194226,
+      "ndcg_fine": 0.5169785575401968,
+      "n_fitb_fine": 254,
+      "fitb_color": 0.3156167979002624,
+      "mrr_color": 0.3930446194225722,
+      "ndcg_color": 0.5418818258485741,
+      "n_fitb_color": 254
+    },
+    "baseline:metadata_pmi_lr (clean outfits scored in the same pool)": {
+      "auc_all": NaN,
+      "auc_color_changed": NaN,
+      "n_color_changed": 0,
+      "auc_color_matched": NaN,
+      "n_color_matched": 0,
+      "auc_formality_swap": NaN,
+      "n_formality_swap": 0,
+      "auc_one_swap": NaN,
+      "n_one_swap": 0,
+      "auc_random_all": NaN,
+      "n_random_all": 0,
+      "auc_same_fine": NaN,
+      "n_same_fine": 0,
+      "auc_season_swap": NaN,
+      "n_season_swap": 0,
+      "auc_type_swap": NaN,
+      "n_type_swap": 0,
+      "n_positive": 0,
+      "fitb_slot": NaN,
+      "mrr_slot": NaN,
+      "ndcg_slot": NaN,
+      "n_fitb_slot": 0,
+      "fitb_fine": NaN,
+      "mrr_fine": NaN,
+      "ndcg_fine": NaN,
+      "n_fitb_fine": 0,
+      "fitb_color": NaN,
+      "mrr_color": NaN,
+      "ndcg_color": NaN,
+      "n_fitb_color": 0
+    }
+  },
+  "paired": {
+    "chosen - baseline:metadata_pmi_lr": {
+      "auc_all": {
+        "value": 0.19085954066367328,
+        "ci95": [
+          0.1862505935052139,
+          0.19521293050966898
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_slot": {
+        "value": 0.2786455837725602,
+        "ci95": [
+          0.2672135042325504,
+          0.29069797157003646
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_fine": {
+        "value": 0.3216569163389918,
+        "ci95": [
+          0.3111338210478189,
+          0.33092862921408683
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_color": {
+        "value": 0.3617888131143342,
+        "ci95": [
+          0.3512265243731876,
+          0.37154777012849716
+        ],
+        "share_resamples_a_better": 1.0
+      }
+    },
+    "chosen - ablation:visual_only": {
+      "auc_all": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "share_resamples_a_better": 0.0
+      },
+      "fitb_slot": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "share_resamples_a_better": 0.0
+      },
+      "fitb_fine": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "share_resamples_a_better": 0.0
+      },
+      "fitb_color": {
+        "value": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "share_resamples_a_better": 0.0
+      }
+    },
+    "chosen - text_embedding": {
+      "auc_all": {
+        "value": 0.07293790426192026,
+        "ci95": [
+          0.06753778967968602,
+          0.07745831696417056
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_slot": {
+        "value": 0.12965979875419253,
+        "ci95": [
+          0.1171058936272161,
+          0.14284858648778148
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_fine": {
+        "value": 0.13412295003356672,
+        "ci95": [
+          0.11911973771491155,
+          0.14562935598193227
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_color": {
+        "value": 0.16934012102583806,
+        "ci95": [
+          0.15609213091684568,
+          0.18160472486315182
+        ],
+        "share_resamples_a_better": 1.0
+      }
+    },
+    "chosen - baseline:colour_similarity": {
+      "auc_all": {
+        "value": 0.19492984645556677,
+        "ci95": [
+          0.19001577459450192,
+          0.19999340998778423
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_slot": {
+        "value": 0.26545280306660274,
+        "ci95": [
+          0.2528988979396263,
+          0.2771945376137997
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_fine": {
+        "value": 0.21415555768677474,
+        "ci95": [
+          0.20141761932246968,
+          0.22505494431197912
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb_color": {
+        "value": 0.15896647776390355,
+        "ci95": [
+          0.1476800334118718,
+          0.16944862416309253
+        ],
+        "share_resamples_a_better": 1.0
+      }
+    }
+  },
+  "seed_spread": {
+    "auc_all": [
+      0.7889,
+      0.7839,
+      0.7848
+    ],
+    "fitb_slot": [
+      0.6555,
+      0.6491,
+      0.6573
+    ],
+    "fitb_fine": [
+      0.5992,
+      0.5886,
+      0.6048
+    ],
+    "fitb_color": [
+      0.6385,
+      0.6268,
+      0.6338
+    ],
+    "auc_same_fine": [
+      0.7406,
+      0.7363,
+      0.7369
+    ],
+    "auc_color_changed": [
+      0.7693,
+      0.7641,
+      0.7667
+    ],
+    "auc_type_swap": [
+      0.7979,
+      0.7889,
+      0.7951
+    ]
+  },
+  "fitb_slot_by_blank_slot": {
+    "chosen#seed0": {
+      "bottoms": {
+        "fitb": 0.6137708445400754,
+        "n": 1859
+      },
+      "dresses": {
+        "fitb": 0.6523061327927014,
+        "n": 1973
+      },
+      "outerwear": {
+        "fitb": 0.6358595194085028,
+        "n": 1082
+      },
+      "shoes": {
+        "fitb": 0.6901294498381877,
+        "n": 3708
+      },
+      "tops": {
+        "fitb": 0.6425813568670712,
+        "n": 1813
+      }
+    },
+    "baseline:metadata_pmi_lr": {
+      "bottoms": {
+        "fitb": 0.3897704859243321,
+        "n": 1859
+      },
+      "dresses": {
+        "fitb": 0.3329109646899814,
+        "n": 1973
+      },
+      "outerwear": {
+        "fitb": 0.34057301293900183,
+        "n": 1082
+      },
+      "shoes": {
+        "fitb": 0.3945298453793599,
+        "n": 3708
+      },
+      "tops": {
+        "fitb": 0.39685603971318256,
+        "n": 1813
+      }
+    },
+    "ablation:visual_only": {
+      "bottoms": {
+        "fitb": 0.6137708445400754,
+        "n": 1859
+      },
+      "dresses": {
+        "fitb": 0.6523061327927014,
+        "n": 1973
+      },
+      "outerwear": {
+        "fitb": 0.6358595194085028,
+        "n": 1082
+      },
+      "shoes": {
+        "fitb": 0.6901294498381877,
+        "n": 3708
+      },
+      "tops": {
+        "fitb": 0.6425813568670712,
+        "n": 1813
+      }
+    }
+  },
+  "size_and_speed": {
+    "parameters": 331777,
+    "state_dict_bytes": 1331708,
+    "latency_ms_1_thread": {
+      "1": {
+        "median_ms": 0.614,
+        "p90_ms": 0.691
+      },
+      "100": {
+        "median_ms": 6.797,
+        "p90_ms": 7.137
+      },
+      "1000": {
+        "median_ms": 70.309,
+        "p90_ms": 71.977
+      }
+    },
+    "note": "head only on cached embeddings and colour vectors, PyTorch CPU"
+  },
+  "seconds": 1071.0
+}
