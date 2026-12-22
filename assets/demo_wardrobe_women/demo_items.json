@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "women_001",
+    "name": "Ivory Satin Blouse",
+    "category": "tops",
+    "subcategory": "Blouse",
+    "color": "Ivory",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "001_ivory_satin_blouse.png"
+  },
+  {
+    "id": "women_002",
+    "name": "White Fitted T-Shirt",
+    "category": "tops",
+    "subcategory": "T-Shirt",
+    "color": "White",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "002_white_fitted_t_shirt.png"
+  },
+  {
+    "id": "women_003",
+    "name": "Cream Cable Knit Sweater",
+    "category": "tops",
+    "subcategory": "Sweater",
+    "color": "Cream",
+    "style": "Casual",
+    "season": "winter",
+    "image": "003_cream_cable_knit_sweater.png"
+  },
+  {
+    "id": "women_004",
+    "name": "Mid Blue Straight Jeans",
+    "category": "bottoms",
+    "subcategory": "Jeans",
+    "color": "Mid Blue",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "004_mid_blue_straight_jeans.png"
+  },
+  {
+    "id": "women_005",
+    "name": "Charcoal Tailored Trousers",
+    "category": "bottoms",
+    "subcategory": "Trousers",
+    "color": "Charcoal",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "005_charcoal_tailored_trousers.png"
+  },
+  {
+    "id": "women_006",
+    "name": "Black Pleated Midi Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "006_black_pleated_midi_skirt.png"
+  },
+  {
+    "id": "women_007",
+    "name": "Sage Cotton Shirt Dress",
+    "category": "dresses",
+    "subcategory": "Shirt Dress",
+    "color": "Sage",
+    "style": "Casual",
+    "season": "summer",
+    "image": "007_sage_cotton_shirt_dress.png"
+  },
+  {
+    "id": "women_008",
+    "name": "Burgundy Satin Evening Dress",
+    "category": "dresses",
+    "subcategory": "Evening Dress",
+    "color": "Burgundy",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "008_burgundy_satin_evening_dress.png"
+  },
+  {
+    "id": "women_009",
+    "name": "Black Tailored Blazer",
+    "category": "outerwear",
+    "subcategory": "Blazer",
+    "color": "Black",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "009_black_tailored_blazer.png"
+  },
+  {
+    "id": "women_010",
+    "name": "Sand Belted Trench Coat",
+    "category": "outerwear",
+    "subcategory": "Trench Coat",
+    "color": "Sand",
+    "style": "Business",
+    "season": "spring",
+    "image": "010_sand_belted_trench_coat.png"
+  },
+  {
+    "id": "women_011",
+    "name": "White Leather Sneakers",
+    "category": "shoes",
+    "subcategory": "Sneakers",
+    "color": "White",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "011_white_leather_sneakers.png"
+  },
+  {
+    "id": "women_012",
+    "name": "Black Leather Ankle Boots",
+    "category": "shoes",
+    "subcategory": "Ankle Boots",
+    "color": "Black",
+    "style": "Business",
+    "season": "autumn",
+    "image": "012_black_leather_ankle_boots.png"
+  },
+  {
+    "id": "women_013",
+    "name": "Pale Blue Oversized Poplin Shirt",
+    "category": "tops",
+    "subcategory": "Shirt",
+    "color": "Pale Blue",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "013_pale_blue_oversized_poplin_shirt.png"
+  },
+  {
+    "id": "women_014",
+    "name": "Black Cropped Ribbed Tank",
+    "category": "tops",
+    "subcategory": "Tank Top",
+    "color": "Black",
+    "style": "Streetwear",
+    "season": "summer",
+    "image": "014_black_cropped_ribbed_tank.png"
+  },
+  {
+    "id": "women_015",
+    "name": "Lavender Baby Tee",
+    "category": "tops",
+    "subcategory": "T-Shirt",
+    "color": "Lavender",
+    "style": "Casual",
+    "season": "summer",
+    "image": "015_lavender_baby_tee.png"
+  },
+  {
+    "id": "women_016",
+    "name": "Chocolate Knit Polo",
+    "category": "tops",
+    "subcategory": "Polo",
+    "color": "Chocolate",
+    "style": "Smart Casual",
+    "season": "autumn",
+    "image": "016_chocolate_knit_polo.png"
+  },
+  {
+    "id": "women_017",
+    "name": "Red Striped Breton Top",
+    "category": "tops",
+    "subcategory": "Long Sleeve Top",
+    "color": "Red and White",
+    "style": "Casual",
+    "season": "spring",
+    "image": "017_red_striped_breton_top.png"
+  },
+  {
+    "id": "women_018",
+    "name": "Olive Utility Shirt",
+    "category": "tops",
+    "subcategory": "Shirt",
+    "color": "Olive",
+    "style": "Streetwear",
+    "season": "autumn",
+    "image": "018_olive_utility_shirt.png"
+  },
+  {
+    "id": "women_019",
+    "name": "Butter Yellow Linen Blouse",
+    "category": "tops",
+    "subcategory": "Blouse",
+    "color": "Butter Yellow",
+    "style": "Casual",
+    "season": "summer",
+    "image": "019_butter_yellow_linen_blouse.png"
+  },
+  {
+    "id": "women_020",
+    "name": "Navy Cropped Cardigan",
+    "category": "tops",
+    "subcategory": "Cardigan",
+    "color": "Navy",
+    "style": "Smart Casual",
+    "season": "spring",
+    "image": "020_navy_cropped_cardigan.png"
+  },
+  {
+    "id": "women_021",
+    "name": "Heather Grey Zip Hoodie",
+    "category": "tops",
+    "subcategory": "Hoodie",
+    "color": "Heather Grey",
+    "style": "Streetwear",
+    "season": "autumn",
+    "image": "021_heather_grey_zip_hoodie.png"
+  },
+  {
+    "id": "women_022",
+    "name": "Soft Pink Wrap Top",
+    "category": "tops",
+    "subcategory": "Wrap Top",
+    "color": "Soft Pink",
+    "style": "Smart Casual",
+    "season": "spring",
+    "image": "022_soft_pink_wrap_top.png"
+  },
+  {
+    "id": "women_023",
+    "name": "White Puff Sleeve Blouse",
+    "category": "tops",
+    "subcategory": "Blouse",
+    "color": "White",
+    "style": "Smart Casual",
+    "season": "spring",
+    "image": "023_white_puff_sleeve_blouse.png"
+  },
+  {
+    "id": "women_024",
+    "name": "Cobalt Blue Boxy T-Shirt",
+    "category": "tops",
+    "subcategory": "T-Shirt",
+    "color": "Cobalt Blue",
+    "style": "Streetwear",
+    "season": "summer",
+    "image": "024_cobalt_blue_boxy_t_shirt.png"
+  },
+  {
+    "id": "women_025",
+    "name": "Espresso Turtleneck",
+    "category": "tops",
+    "subcategory": "Turtleneck",
+    "color": "Espresso",
+    "style": "Business",
+    "season": "winter",
+    "image": "025_espresso_turtleneck.png"
+  },
+  {
+    "id": "women_026",
+    "name": "Sage Ribbed Long Sleeve Top",
+    "category": "tops",
+    "subcategory": "Long Sleeve Top",
+    "color": "Sage",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "026_sage_ribbed_long_sleeve_top.png"
+  },
+  {
+    "id": "women_027",
+    "name": "Black Mesh Layering Top",
+    "category": "tops",
+    "subcategory": "Layering Top",
+    "color": "Black",
+    "style": "Streetwear",
+    "season": "allSeasons",
+    "image": "027_black_mesh_layering_top.png"
+  },
+  {
+    "id": "women_028",
+    "name": "Rust Cropped Sweater",
+    "category": "tops",
+    "subcategory": "Sweater",
+    "color": "Rust",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "028_rust_cropped_sweater.png"
+  },
+  {
+    "id": "women_029",
+    "name": "Sky Blue Oxford Shirt",
+    "category": "tops",
+    "subcategory": "Shirt",
+    "color": "Sky Blue",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "029_sky_blue_oxford_shirt.png"
+  },
+  {
+    "id": "women_030",
+    "name": "Ecru Crewneck Sweatshirt",
+    "category": "tops",
+    "subcategory": "Sweatshirt",
+    "color": "Ecru",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "030_ecru_crewneck_sweatshirt.png"
+  },
+  {
+    "id": "women_031",
+    "name": "Forest Green Satin Camisole",
+    "category": "tops",
+    "subcategory": "Camisole",
+    "color": "Forest Green",
+    "style": "Elegant",
+    "season": "summer",
+    "image": "031_forest_green_satin_camisole.png"
+  },
+  {
+    "id": "women_032",
+    "name": "Coral Linen Shirt",
+    "category": "tops",
+    "subcategory": "Shirt",
+    "color": "Coral",
+    "style": "Casual",
+    "season": "summer",
+    "image": "032_coral_linen_shirt.png"
+  },
+  {
+    "id": "women_033",
+    "name": "Black Asymmetric Knit Top",
+    "category": "tops",
+    "subcategory": "Knit Top",
+    "color": "Black",
+    "style": "Elegant",
+    "season": "allSeasons",
+    "image": "033_black_asymmetric_knit_top.png"
+  },
+  {
+    "id": "women_034",
+    "name": "Oatmeal V-Neck Cardigan",
+    "category": "tops",
+    "subcategory": "Cardigan",
+    "color": "Oatmeal",
+    "style": "Smart Casual",
+    "season": "winter",
+    "image": "034_oatmeal_v_neck_cardigan.png"
+  },
+  {
+    "id": "women_035",
+    "name": "Plum Mock Neck Top",
+    "category": "tops",
+    "subcategory": "Mock Neck Top",
+    "color": "Plum",
+    "style": "Smart Casual",
+    "season": "autumn",
+    "image": "035_plum_mock_neck_top.png"
+  },
+  {
+    "id": "women_036",
+    "name": "White Cotton Peplum Top",
+    "category": "tops",
+    "subcategory": "Peplum Top",
+    "color": "White",
+    "style": "Smart Casual",
+    "season": "summer",
+    "image": "036_white_cotton_peplum_top.png"
+  },
+  {
+    "id": "women_037",
+    "name": "Denim Blue Chambray Shirt",
+    "category": "tops",
+    "subcategory": "Shirt",
+    "color": "Denim Blue",
+    "style": "Casual",
+    "season": "spring",
+    "image": "037_denim_blue_chambray_shirt.png"
+  },
+  {
+    "id": "women_038",
+    "name": "Washed Black Wide Leg Jeans",
+    "category": "bottoms",
+    "subcategory": "Jeans",
+    "color": "Washed Black",
+    "style": "Streetwear",
+    "season": "allSeasons",
+    "image": "038_washed_black_wide_leg_jeans.png"
+  },
+  {
+    "id": "women_039",
+    "name": "Ecru Barrel Leg Jeans",
+    "category": "bottoms",
+    "subcategory": "Jeans",
+    "color": "Ecru",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "039_ecru_barrel_leg_jeans.png"
+  },
+  {
+    "id": "women_040",
+    "name": "Light Blue Denim Shorts",
+    "category": "bottoms",
+    "subcategory": "Shorts",
+    "color": "Light Blue",
+    "style": "Casual",
+    "season": "summer",
+    "image": "040_light_blue_denim_shorts.png"
+  },
+  {
+    "id": "women_041",
+    "name": "Chocolate Satin Bias Midi Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "Chocolate",
+    "style": "Elegant",
+    "season": "allSeasons",
+    "image": "041_chocolate_satin_bias_midi_skirt.png"
+  },
+  {
+    "id": "women_042",
+    "name": "Olive Cargo Trousers",
+    "category": "bottoms",
+    "subcategory": "Cargo Trousers",
+    "color": "Olive",
+    "style": "Streetwear",
+    "season": "allSeasons",
+    "image": "042_olive_cargo_trousers.png"
+  },
+  {
+    "id": "women_043",
+    "name": "Beige Linen Wide Leg Pants",
+    "category": "bottoms",
+    "subcategory": "Trousers",
+    "color": "Beige",
+    "style": "Casual",
+    "season": "summer",
+    "image": "043_beige_linen_wide_leg_pants.png"
+  },
+  {
+    "id": "women_044",
+    "name": "Navy Tailored Shorts",
+    "category": "bottoms",
+    "subcategory": "Shorts",
+    "color": "Navy",
+    "style": "Smart Casual",
+    "season": "summer",
+    "image": "044_navy_tailored_shorts.png"
+  },
+  {
+    "id": "women_045",
+    "name": "Cream Pleated Mini Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "Cream",
+    "style": "Streetwear",
+    "season": "spring",
+    "image": "045_cream_pleated_mini_skirt.png"
+  },
+  {
+    "id": "women_046",
+    "name": "Dark Indigo Flared Jeans",
+    "category": "bottoms",
+    "subcategory": "Jeans",
+    "color": "Dark Indigo",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "046_dark_indigo_flared_jeans.png"
+  },
+  {
+    "id": "women_047",
+    "name": "Black Faux Leather Mini Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "Black",
+    "style": "Streetwear",
+    "season": "autumn",
+    "image": "047_black_faux_leather_mini_skirt.png"
+  },
+  {
+    "id": "women_048",
+    "name": "Stone Straight Cargo Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "Stone",
+    "style": "Streetwear",
+    "season": "spring",
+    "image": "048_stone_straight_cargo_skirt.png"
+  },
+  {
+    "id": "women_049",
+    "name": "Camel Wool Tailored Trousers",
+    "category": "bottoms",
+    "subcategory": "Trousers",
+    "color": "Camel",
+    "style": "Business",
+    "season": "winter",
+    "image": "049_camel_wool_tailored_trousers.png"
+  },
+  {
+    "id": "women_050",
+    "name": "White Cotton Poplin Maxi Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "White",
+    "style": "Casual",
+    "season": "summer",
+    "image": "050_white_cotton_poplin_maxi_skirt.png"
+  },
+  {
+    "id": "women_051",
+    "name": "Burgundy Corduroy Pants",
+    "category": "bottoms",
+    "subcategory": "Trousers",
+    "color": "Burgundy",
+    "style": "Casual",
+    "season": "winter",
+    "image": "051_burgundy_corduroy_pants.png"
+  },
+  {
+    "id": "women_052",
+    "name": "Grey Pinstripe Wide Leg Trousers",
+    "category": "bottoms",
+    "subcategory": "Trousers",
+    "color": "Grey",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "052_grey_pinstripe_wide_leg_trousers.png"
+  },
+  {
+    "id": "women_053",
+    "name": "Mid Blue Denim Maxi Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "Mid Blue",
+    "style": "Casual",
+    "season": "spring",
+    "image": "053_mid_blue_denim_maxi_skirt.png"
+  },
+  {
+    "id": "women_054",
+    "name": "Black Cycling Shorts",
+    "category": "bottoms",
+    "subcategory": "Shorts",
+    "color": "Black",
+    "style": "Sport",
+    "season": "summer",
+    "image": "054_black_cycling_shorts.png"
+  },
+  {
+    "id": "women_055",
+    "name": "Khaki Utility Shorts",
+    "category": "bottoms",
+    "subcategory": "Shorts",
+    "color": "Khaki",
+    "style": "Casual",
+    "season": "summer",
+    "image": "055_khaki_utility_shorts.png"
+  },
+  {
+    "id": "women_056",
+    "name": "Dark Brown Pleated Midi Skirt",
+    "category": "bottoms",
+    "subcategory": "Skirt",
+    "color": "Dark Brown",
+    "style": "Smart Casual",
+    "season": "autumn",
+    "image": "056_dark_brown_pleated_midi_skirt.png"
+  },
+  {
+    "id": "women_057",
+    "name": "Blue Denim Bermuda Shorts",
+    "category": "bottoms",
+    "subcategory": "Shorts",
+    "color": "Blue",
+    "style": "Streetwear",
+    "season": "summer",
+    "image": "057_blue_denim_bermuda_shorts.png"
+  },
+  {
+    "id": "women_058",
+    "name": "Black Stretch Leggings",
+    "category": "bottoms",
+    "subcategory": "Leggings",
+    "color": "Black",
+    "style": "Sport",
+    "season": "allSeasons",
+    "image": "058_black_stretch_leggings.png"
+  },
+  {
+    "id": "women_059",
+    "name": "Black Ribbed Knit Midi Dress",
+    "category": "dresses",
+    "subcategory": "Knit Dress",
+    "color": "Black",
+    "style": "Smart Casual",
+    "season": "autumn",
+    "image": "059_black_ribbed_knit_midi_dress.png"
+  },
+  {
+    "id": "women_060",
+    "name": "White Linen Summer Dress",
+    "category": "dresses",
+    "subcategory": "Summer Dress",
+    "color": "White",
+    "style": "Casual",
+    "season": "summer",
+    "image": "060_white_linen_summer_dress.png"
+  },
+  {
+    "id": "women_061",
+    "name": "Blue Floral Midi Dress",
+    "category": "dresses",
+    "subcategory": "Floral Dress",
+    "color": "Blue",
+    "style": "Casual",
+    "season": "spring",
+    "image": "061_blue_floral_midi_dress.png"
+  },
+  {
+    "id": "women_062",
+    "name": "Chocolate Slip Dress",
+    "category": "dresses",
+    "subcategory": "Slip Dress",
+    "color": "Chocolate",
+    "style": "Elegant",
+    "season": "summer",
+    "image": "062_chocolate_slip_dress.png"
+  },
+  {
+    "id": "women_063",
+    "name": "Red Cotton Mini Dress",
+    "category": "dresses",
+    "subcategory": "Mini Dress",
+    "color": "Red",
+    "style": "Casual",
+    "season": "summer",
+    "image": "063_red_cotton_mini_dress.png"
+  },
+  {
+    "id": "women_064",
+    "name": "Navy Tailored Shirt Dress",
+    "category": "dresses",
+    "subcategory": "Shirt Dress",
+    "color": "Navy",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "064_navy_tailored_shirt_dress.png"
+  },
+  {
+    "id": "women_065",
+    "name": "Cream Knit Sweater Dress",
+    "category": "dresses",
+    "subcategory": "Sweater Dress",
+    "color": "Cream",
+    "style": "Casual",
+    "season": "winter",
+    "image": "065_cream_knit_sweater_dress.png"
+  },
+  {
+    "id": "women_066",
+    "name": "Black One-Shoulder Evening Dress",
+    "category": "dresses",
+    "subcategory": "Evening Dress",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "066_black_one_shoulder_evening_dress.png"
+  },
+  {
+    "id": "women_067",
+    "name": "Terracotta Wrap Midi Dress",
+    "category": "dresses",
+    "subcategory": "Wrap Dress",
+    "color": "Terracotta",
+    "style": "Smart Casual",
+    "season": "summer",
+    "image": "067_terracotta_wrap_midi_dress.png"
+  },
+  {
+    "id": "women_068",
+    "name": "Pale Pink Pleated Occasion Dress",
+    "category": "dresses",
+    "subcategory": "Occasion Dress",
+    "color": "Pale Pink",
+    "style": "Formal",
+    "season": "spring",
+    "image": "068_pale_pink_pleated_occasion_dress.png"
+  },
+  {
+    "id": "women_069",
+    "name": "Washed Blue Cropped Denim Jacket",
+    "category": "outerwear",
+    "subcategory": "Denim Jacket",
+    "color": "Washed Blue",
+    "style": "Casual",
+    "season": "spring",
+    "image": "069_washed_blue_cropped_denim_jacket.png"
+  },
+  {
+    "id": "women_070",
+    "name": "Chocolate Leather Biker Jacket",
+    "category": "outerwear",
+    "subcategory": "Biker Jacket",
+    "color": "Chocolate",
+    "style": "Streetwear",
+    "season": "autumn",
+    "image": "070_chocolate_leather_biker_jacket.png"
+  },
+  {
+    "id": "women_071",
+    "name": "Olive Quilted Jacket",
+    "category": "outerwear",
+    "subcategory": "Quilted Jacket",
+    "color": "Olive",
+    "style": "Casual",
+    "season": "winter",
+    "image": "071_olive_quilted_jacket.png"
+  },
+  {
+    "id": "women_072",
+    "name": "Cream Oversized Wool Coat",
+    "category": "outerwear",
+    "subcategory": "Wool Coat",
+    "color": "Cream",
+    "style": "Smart Casual",
+    "season": "winter",
+    "image": "072_cream_oversized_wool_coat.png"
+  },
+  {
+    "id": "women_073",
+    "name": "Navy Cropped Blazer",
+    "category": "outerwear",
+    "subcategory": "Blazer",
+    "color": "Navy",
+    "style": "Smart Casual",
+    "season": "allSeasons",
+    "image": "073_navy_cropped_blazer.png"
+  },
+  {
+    "id": "women_074",
+    "name": "Grey Pinstripe Relaxed Blazer",
+    "category": "outerwear",
+    "subcategory": "Blazer",
+    "color": "Grey",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "074_grey_pinstripe_relaxed_blazer.png"
+  },
+  {
+    "id": "women_075",
+    "name": "Black Puffer Jacket",
+    "category": "outerwear",
+    "subcategory": "Puffer Jacket",
+    "color": "Black",
+    "style": "Streetwear",
+    "season": "winter",
+    "image": "075_black_puffer_jacket.png"
+  },
+  {
+    "id": "women_076",
+    "name": "Burgundy Bomber Jacket",
+    "category": "outerwear",
+    "subcategory": "Bomber Jacket",
+    "color": "Burgundy",
+    "style": "Streetwear",
+    "season": "autumn",
+    "image": "076_burgundy_bomber_jacket.png"
+  },
+  {
+    "id": "women_077",
+    "name": "Tan Suede Jacket",
+    "category": "outerwear",
+    "subcategory": "Suede Jacket",
+    "color": "Tan",
+    "style": "Smart Casual",
+    "season": "autumn",
+    "image": "077_tan_suede_jacket.png"
+  },
+  {
+    "id": "women_078",
+    "name": "Ecru Boucle Jacket",
+    "category": "outerwear",
+    "subcategory": "Boucle Jacket",
+    "color": "Ecru",
+    "style": "Elegant",
+    "season": "winter",
+    "image": "078_ecru_boucle_jacket.png"
+  },
+  {
+    "id": "women_079",
+    "name": "Dark Green Parka",
+    "category": "outerwear",
+    "subcategory": "Parka",
+    "color": "Dark Green",
+    "style": "Casual",
+    "season": "winter",
+    "image": "079_dark_green_parka.png"
+  },
+  {
+    "id": "women_080",
+    "name": "Camel Long Wool Coat",
+    "category": "outerwear",
+    "subcategory": "Wool Coat",
+    "color": "Camel",
+    "style": "Business",
+    "season": "winter",
+    "image": "080_camel_long_wool_coat.png"
+  },
+  {
+    "id": "women_081",
+    "name": "Black Lightweight Rain Jacket",
+    "category": "outerwear",
+    "subcategory": "Rain Jacket",
+    "color": "Black",
+    "style": "Sport",
+    "season": "spring",
+    "image": "081_black_lightweight_rain_jacket.png"
+  },
+  {
+    "id": "women_082",
+    "name": "Stone Utility Overshirt",
+    "category": "outerwear",
+    "subcategory": "Overshirt",
+    "color": "Stone",
+    "style": "Streetwear",
+    "season": "spring",
+    "image": "082_stone_utility_overshirt.png"
+  },
+  {
+    "id": "women_083",
+    "name": "Cream Retro Runner Sneakers",
+    "category": "shoes",
+    "subcategory": "Sneakers",
+    "color": "Cream",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "083_cream_retro_runner_sneakers.png"
+  },
+  {
+    "id": "women_084",
+    "name": "Black Chunky Loafers",
+    "category": "shoes",
+    "subcategory": "Loafers",
+    "color": "Black",
+    "style": "Streetwear",
+    "season": "allSeasons",
+    "image": "084_black_chunky_loafers.png"
+  },
+  {
+    "id": "women_085",
+    "name": "Tan Leather Loafers",
+    "category": "shoes",
+    "subcategory": "Loafers",
+    "color": "Tan",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "085_tan_leather_loafers.png"
+  },
+  {
+    "id": "women_086",
+    "name": "Silver Ballet Flats",
+    "category": "shoes",
+    "subcategory": "Ballet Flats",
+    "color": "Silver",
+    "style": "Elegant",
+    "season": "spring",
+    "image": "086_silver_ballet_flats.png"
+  },
+  {
+    "id": "women_087",
+    "name": "Red Mary Jane Flats",
+    "category": "shoes",
+    "subcategory": "Mary Jane Flats",
+    "color": "Red",
+    "style": "Smart Casual",
+    "season": "spring",
+    "image": "087_red_mary_jane_flats.png"
+  },
+  {
+    "id": "women_088",
+    "name": "Brown Knee-High Boots",
+    "category": "shoes",
+    "subcategory": "Knee-High Boots",
+    "color": "Brown",
+    "style": "Elegant",
+    "season": "winter",
+    "image": "088_brown_knee_high_boots.png"
+  },
+  {
+    "id": "women_089",
+    "name": "Sand Suede Ankle Boots",
+    "category": "shoes",
+    "subcategory": "Ankle Boots",
+    "color": "Sand",
+    "style": "Casual",
+    "season": "autumn",
+    "image": "089_sand_suede_ankle_boots.png"
+  },
+  {
+    "id": "women_090",
+    "name": "Black Strappy Heels",
+    "category": "shoes",
+    "subcategory": "Heels",
+    "color": "Black",
+    "style": "Formal",
+    "season": "allSeasons",
+    "image": "090_black_strappy_heels.png"
+  },
+  {
+    "id": "women_091",
+    "name": "Nude Block Heel Pumps",
+    "category": "shoes",
+    "subcategory": "Pumps",
+    "color": "Nude",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "091_nude_block_heel_pumps.png"
+  },
+  {
+    "id": "women_092",
+    "name": "Chocolate Leather Sandals",
+    "category": "shoes",
+    "subcategory": "Sandals",
+    "color": "Chocolate",
+    "style": "Casual",
+    "season": "summer",
+    "image": "092_chocolate_leather_sandals.png"
+  },
+  {
+    "id": "women_093",
+    "name": "White Canvas Low-Top Sneakers",
+    "category": "shoes",
+    "subcategory": "Sneakers",
+    "color": "White",
+    "style": "Streetwear",
+    "season": "summer",
+    "image": "093_white_canvas_low_top_sneakers.png"
+  },
+  {
+    "id": "women_094",
+    "name": "Olive Hiking-Inspired Boots",
+    "category": "shoes",
+    "subcategory": "Boots",
+    "color": "Olive",
+    "style": "Streetwear",
+    "season": "winter",
+    "image": "094_olive_hiking_inspired_boots.png"
+  },
+  {
+    "id": "women_095",
+    "name": "Burgundy Kitten Heels",
+    "category": "shoes",
+    "subcategory": "Heels",
+    "color": "Burgundy",
+    "style": "Elegant",
+    "season": "allSeasons",
+    "image": "095_burgundy_kitten_heels.png"
+  },
+  {
+    "id": "women_096",
+    "name": "Tan Leather Slides",
+    "category": "shoes",
+    "subcategory": "Slides",
+    "color": "Tan",
+    "style": "Casual",
+    "season": "summer",
+    "image": "096_tan_leather_slides.png"
+  },
+  {
+    "id": "women_097",
+    "name": "Black Structured Tote Bag",
+    "category": "accessories",
+    "subcategory": "Tote Bag",
+    "color": "Black",
+    "style": "Business",
+    "season": "allSeasons",
+    "image": "097_black_structured_tote_bag.png"
+  },
+  {
+    "id": "women_098",
+    "name": "Tan Crossbody Bag",
+    "category": "accessories",
+    "subcategory": "Crossbody Bag",
+    "color": "Tan",
+    "style": "Casual",
+    "season": "allSeasons",
+    "image": "098_tan_crossbody_bag.png"
+  },
+  {
+    "id": "women_099",
+    "name": "Brown Leather Belt",
+    "category": "accessories",
+    "subcategory": "Belt",
+    "color": "Brown",
+    "style": "Smart Casual",
+    "season": "allSeasons",
+    "image": "099_brown_leather_belt.png"
+  },
+  {
+    "id": "women_100",
+    "name": "Cream Wool Scarf",
+    "category": "accessories",
+    "subcategory": "Scarf",
+    "color": "Cream",
+    "style": "Casual",
+    "season": "winter",
+    "image": "100_cream_wool_scarf.png"
+  }
+]

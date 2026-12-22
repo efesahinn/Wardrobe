@@ -62,6 +62,10 @@ class _AppShellState extends State<AppShell> {
   late final DemoWardrobeImporter _demoImporter = DemoWardrobeImporter(
     repository: _wardrobeRepository,
   );
+  late final DemoWardrobeImporter _womenswearImporter = DemoWardrobeImporter(
+    repository: _wardrobeRepository,
+    collection: DemoWardrobeCollection.womenswear,
+  );
   late final ClothingAnalysisService _clothingAnalysisService =
       widget.clothingAnalysisService ?? configuredClothingAnalysisService();
   late final WeatherService _weatherService =
@@ -141,6 +145,7 @@ class _AppShellState extends State<AppShell> {
               store: _profileStore,
               items: items,
               demoImporter: _demoImporter,
+              womenswearImporter: _womenswearImporter,
               onWardrobeChanged: _refreshWardrobe,
               journal: widget.outfitJournal,
               journalVersion: _journalVersion,
