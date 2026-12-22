@@ -159,7 +159,9 @@ class SmartGenerateV3 {
     required List<ClothingItem> wardrobe,
     required List<OutfitRecommendation> Function(List<OutfitRecommendation>)
     diversify,
+    Duration? timeBudget,
   }) async {
+    final budget = timeBudget ?? this.timeBudget;
     final watch = Stopwatch()..start();
     SmartGenerateV3Outcome fallback(String reason, {int embedded = 0}) =>
         SmartGenerateV3Outcome(
@@ -199,7 +201,7 @@ class SmartGenerateV3 {
     );
     _embedding = job.then<void>((_) {}, onError: (Object _) {});
     final race = Completer<_EmbeddingBatch?>();
-    final timer = Timer(timeBudget, () {
+    final timer = Timer(budget, () {
       if (!race.isCompleted) race.complete(null);
     });
     job.then(
@@ -347,17 +349,22 @@ class SmartGenerateV3 {
     return (embeddings: embeddings, computed: computed);
   }
 
+  /// Completes when no background embedding job is running.
+  @visibleForTesting
+  Future<void> whenIdle() => _embedding;
+
   Future<void> dispose() async {
-    // Let a background embedding job finish before closing the cache.
-    try {
-      await _embedding.timeout(const Duration(seconds: 30));
-    } catch (_) {}
+    // Let a background embedding job finish before closing the cache. The
+    // chained future never completes with an error.
+    await _embedding;
     final ready = _ready;
     _ready = null;
     if (ready != null) {
       try {
         await (await ready).runtime.close();
-      } catch (_) {}
+      } catch (_) {
+        // A model that never opened has nothing to close.
+      }
     }
     await _cache.close();
   }

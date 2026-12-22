@@ -35,8 +35,12 @@ class VisualImagePreprocessor {
     final decoded = img.decodeImage(encoded);
     if (decoded == null) throw const FormatException('Unreadable image.');
     final oriented = img.bakeOrientation(decoded);
+    // Never pass `alpha:` here: for an image that already has 4 channels,
+    // `convert(alpha: ...)` overwrites the existing alpha channel, which
+    // turns transparent backgrounds black. A missing alpha channel is
+    // filled with the format maximum (opaque) by default.
     final rgba = oriented
-        .convert(format: img.Format.uint8, numChannels: 4, alpha: 255)
+        .convert(format: img.Format.uint8, numChannels: 4)
         .getBytes(order: img.ChannelOrder.rgba);
     final rgb = flattenOnWhite(rgba, oriented.width, oriented.height);
     final square = padToSquare(rgb);

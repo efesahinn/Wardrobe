@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
@@ -67,6 +68,10 @@ class FakeVisualRuntime implements VisualRuntime {
   bool failEmbed;
   bool failScore;
   Duration? embedDelay;
+
+  /// When set, every embed call waits for it, so a test controls exactly
+  /// when embeddings become available.
+  Completer<void>? gate;
   int embedCalls = 0;
   int embeddedImages = 0;
   int scoreCalls = 0;
@@ -75,6 +80,7 @@ class FakeVisualRuntime implements VisualRuntime {
   @override
   Future<Float32List> embed(Float32List images, int count) async {
     embedCalls++;
+    if (gate != null) await gate!.future;
     if (embedDelay != null) await Future<void>.delayed(embedDelay!);
     if (failEmbed) throw StateError('embed failed');
     embeddedImages += count;

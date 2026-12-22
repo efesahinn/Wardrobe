@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -29,11 +30,12 @@ class _Harness {
   final List<OutfitRecommendation> v2;
   final OutfitEngine engine;
 
-  Future<SmartGenerateV3Outcome> run() => service.rerank(
+  Future<SmartGenerateV3Outcome> run({Duration? timeBudget}) => service.rerank(
     v2Candidates: candidates,
     v2Result: v2,
     wardrobe: wardrobe,
     diversify: engine.diversify,
+    timeBudget: timeBudget,
   );
 }
 
@@ -126,7 +128,7 @@ void main() {
 
   group('falls back to the unchanged v2 result', () {
     Future<void> expectV2(_Harness h, String reason) async {
-      final outcome = await h.run();
+      final outcome = await h.run(timeBudget: const Duration(seconds: 30));
       expect(outcome.usedVisual, isFalse);
       expect(outcome.fallbackReason, contains(reason));
       expect(identical(outcome.outfits, h.v2), isTrue);
@@ -164,19 +166,26 @@ void main() {
     });
 
     test('when embeddings are not ready in time', () async {
-      final runtime = FakeVisualRuntime(
-        embedDelay: const Duration(milliseconds: 400),
-      );
-      final h = await _harness(
-        runtime: runtime,
-        timeBudget: const Duration(milliseconds: 20),
-      );
-      await expectV2(h, 'still being prepared');
-      // The work continues in the background and later runs use it.
-      await Future<void>.delayed(const Duration(seconds: 3));
-      runtime.embedDelay = null;
-      final later = await h.run();
-      expect(later.usedVisual, isTrue);
+      // The encoder is held until the test releases it, so the time budget
+      // always expires first: the fallback does not depend on machine speed.
+      final gate = Completer<void>();
+      final runtime = FakeVisualRuntime()..gate = gate;
+      final h = await _harness(runtime: runtime);
+      final outcome = await h.run(timeBudget: const Duration(milliseconds: 50));
+      expect(outcome.usedVisual, isFalse);
+      expect(outcome.fallbackReason, contains('still being prepared'));
+      expect(identical(outcome.outfits, h.v2), isTrue);
+
+      // The job continues in the background; once it is done, the next run
+      // uses the cached embeddings and embeds nothing new.
+      gate.complete();
+      await h.service.whenIdle();
+      final embedded = runtime.embeddedImages;
+      expect(embedded, greaterThan(0));
+      final later = await h.run(timeBudget: const Duration(seconds: 30));
+      expect(later.usedVisual, isTrue, reason: later.fallbackReason);
+      expect(later.embeddedNow, 0);
+      expect(runtime.embeddedImages, embedded);
     });
 
     test('when no garment has a usable photo', () async {

@@ -11,13 +11,15 @@ import 'package:sqflite/sqflite.dart' as sqflite;
 /// (`image_sha256`) and the same encoder + preprocessing (`model_key`).
 /// Rows of garments that no longer exist are purged; nothing else is touched.
 class EmbeddingCache {
+  /// [databaseFactory] defaults to sqflite's platform factory, resolved only
+  /// when the cache is first used (tests inject `databaseFactoryFfi`).
   EmbeddingCache({sqflite.DatabaseFactory? databaseFactory, String? path})
-    : _factory = databaseFactory ?? sqflite.databaseFactory,
+    : _factory = databaseFactory,
       _path = path;
 
   static const fileName = 'smart_generate_v3_embeddings.db';
 
-  final sqflite.DatabaseFactory _factory;
+  final sqflite.DatabaseFactory? _factory;
   final String? _path;
   Future<sqflite.Database>? _database;
 
@@ -25,7 +27,7 @@ class EmbeddingCache {
     final path =
         _path ??
         '${await sqflite.getDatabasesPath()}${Platform.pathSeparator}$fileName';
-    return _factory.openDatabase(
+    return (_factory ?? sqflite.databaseFactory).openDatabase(
       path,
       options: sqflite.OpenDatabaseOptions(
         version: 1,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:wardrobe_plus/features/smart_generate_v3/data/embedding_cache.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/smart_generate_v3/data/onnx_visual_runtime.dart';
 import 'package:wardrobe_plus/features/smart_generate_v3/data/v3_settings_store.dart';
@@ -39,6 +41,11 @@ class _MemorySettings extends SmartGenerateV3SettingsStore {
     saves++;
   }
 }
+
+/// These tests never reach the embedding step (v3 off, or no model), so the
+/// cache is never opened; it is injected so no platform database is needed.
+EmbeddingCache _unusedCache() =>
+    EmbeddingCache(databaseFactory: databaseFactoryFfi, path: inMemoryDatabasePath);
 
 List<String> _garmentTexts(WidgetTester tester, List<ClothingItem> wardrobe) {
   final names = wardrobe.map((item) => item.name).toSet();
@@ -82,6 +89,7 @@ Future<List<String>> _generate(
 }
 
 void main() {
+  setUpAll(sqfliteFfiInit);
   final wardrobe = sampleWardrobe();
 
   testWidgets('without v3 the screen has no experimental switch', (
@@ -99,6 +107,7 @@ void main() {
 
     var opened = 0;
     final v3 = SmartGenerateV3(
+      cache: _unusedCache(),
       settings: _MemorySettings(),
       manifestLoader: () async => committedManifest(),
       runtimeOpener: (_) async {
@@ -118,6 +127,7 @@ void main() {
   testWidgets('turning the switch on is saved', (tester) async {
     final settings = _MemorySettings();
     final v3 = SmartGenerateV3(
+      cache: _unusedCache(),
       settings: settings,
       manifestLoader: () async => committedManifest(),
       runtimeOpener: (_) async =>
@@ -136,6 +146,7 @@ void main() {
   ) async {
     final v2 = await _generate(tester, wardrobe: wardrobe);
     final v3 = SmartGenerateV3(
+      cache: _unusedCache(),
       settings: _MemorySettings(true),
       manifestLoader: () async => committedManifest(),
       runtimeOpener: (_) async =>

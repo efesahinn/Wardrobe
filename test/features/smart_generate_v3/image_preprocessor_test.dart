@@ -100,6 +100,21 @@ void main() {
     }
   });
 
+  test('keeps the alpha channel of RGBA photos (transparent becomes white)',
+      () {
+    // Fully transparent black pixels: if the decoder's alpha were dropped
+    // or overwritten, these would come out black instead of white.
+    final transparent = img.Image(width: 16, height: 12, numChannels: 4);
+    final half = img.Image(width: 16, height: 12, numChannels: 4)
+      ..clear(img.ColorRgba8(0, 0, 0, 128));
+    final square = pre.squareRgb(img.encodePng(transparent));
+    expect(square.pixels, everyElement(255));
+    final grey = pre.squareRgb(img.encodePng(half));
+    // Pillow: alpha 128 over white -> 127; padding stays white.
+    expect(grey.pixels.sublist((112 * 224 + 112) * 3, (112 * 224 + 113) * 3),
+        everyElement(127));
+  });
+
   test('pads the short side with white, centred like Pillow paste', () {
     final wide = RgbImage(4, 1, Uint8List.fromList(List.filled(12, 0)));
     final square = padToSquare(wide);

@@ -21,7 +21,7 @@ class _MapBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async {
     final data = assets[key];
-    if (data == null) throw FlutterError('Unable to load asset: $key');
+    if (data == null) throw StateError('Unable to load asset: $key');
     return ByteData.sublistView(data);
   }
 }
@@ -138,6 +138,13 @@ void main() {
   });
 
   group('embedding cache', () {
+    test('creating a cache touches no database', () {
+      // No platform database factory exists in unit tests; the default
+      // factory must only be resolved when the cache is first used.
+      expect(EmbeddingCache.new, returnsNormally);
+      expect(() => EmbeddingCache().close(), returnsNormally);
+    });
+
     test('stores vectors per garment, photo and model', () async {
       final directory = await _temp('sgv3-cache-');
       final cache = EmbeddingCache(
