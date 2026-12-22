@@ -1,0 +1,150 @@
+{
+  "dataset": "clothing-dataset (CC0 1.0), adult items of 13 types",
+  "protocol": "5-fold StratifiedGroupKFold by contributor, logistic regression C=0.01 on standardized embeddings, class-balanced",
+  "encoders": {
+    "colorhist-v1|pad": {
+      "dim": 64,
+      "type_balanced_accuracy": 0.147,
+      "encode_ms_per_image": 0.24
+    },
+    "tinyclip-vit40m32-laion400m|pad": {
+      "dim": 512,
+      "type_balanced_accuracy": 0.8888,
+      "encode_ms_per_image": 22.58
+    },
+    "tinyclip-vit40m32-laion400m|crop": {
+      "dim": 512,
+      "type_balanced_accuracy": 0.9024,
+      "encode_ms_per_image": 22.51
+    },
+    "mobilenetv3-large-imagenet": {
+      "skipped": "UnpicklingError: Cannot use ``weights_only=True`` with a checkpoint that is not in the zipfile format, such as one saved before PyTorch 1.6 or with ``_use_new_zipfile_serializat"
+    },
+    "tinyclip-vit40m32-laion400m|pad|onnx-int8": {
+      "dim": 512,
+      "type_balanced_accuracy": 0.8885,
+      "encode_ms_per_image": 6.93,
+      "cosine_to_fp32": {
+        "mean": 0.9835,
+        "min": 0.916
+      }
+    }
+  },
+  "images": 4433,
+  "contributors": 321,
+  "class_counts": {
+    "Blazer": 107,
+    "Dress": 309,
+    "Hoodie": 97,
+    "Longsleeve": 661,
+    "Outwear": 277,
+    "Pants": 605,
+    "Polo": 115,
+    "Shirt": 372,
+    "Shoes": 371,
+    "Shorts": 284,
+    "Skirt": 148,
+    "T-Shirt": 984,
+    "Undershirt": 103
+  },
+  "zero_shot_type_balanced_accuracy": 0.8419,
+  "fine_distinctions": {
+    "T-Shirt vs Shirt, all colours": {
+      "n": [
+        984,
+        372
+      ],
+      "tinyclip-vit40m32-laion400m|pad": {
+        "auc_mean": 0.999,
+        "auc_sd": 0.0017
+      },
+      "colorhist-v1|pad": {
+        "auc_mean": 0.6437,
+        "auc_sd": 0.0669
+      }
+    },
+    "T-Shirt vs Shirt, white only (zero-shot colour)": {
+      "n": [
+        158,
+        62
+      ],
+      "tinyclip-vit40m32-laion400m|pad": {
+        "auc_mean": 1.0,
+        "auc_sd": 0.0
+      },
+      "colorhist-v1|pad": {
+        "auc_mean": 0.4958,
+        "auc_sd": 0.1263
+      }
+    },
+    "Blazer vs Hoodie, all colours": {
+      "n": [
+        107,
+        97
+      ],
+      "tinyclip-vit40m32-laion400m|pad": {
+        "auc_mean": 0.9994,
+        "auc_sd": 0.0012
+      },
+      "colorhist-v1|pad": {
+        "auc_mean": 0.6722,
+        "auc_sd": 0.0853
+      }
+    },
+    "T-Shirt vs Longsleeve, all colours": {
+      "n": [
+        984,
+        661
+      ],
+      "tinyclip-vit40m32-laion400m|pad": {
+        "auc_mean": 0.9976,
+        "auc_sd": 0.0018
+      },
+      "colorhist-v1|pad": {
+        "auc_mean": 0.5793,
+        "auc_sd": 0.0246
+      }
+    },
+    "T-Shirt vs Longsleeve, white only (zero-shot colour)": {
+      "n": [
+        158,
+        39
+      ],
+      "tinyclip-vit40m32-laion400m|pad": {
+        "auc_mean": 0.9968,
+        "auc_sd": 0.0065
+      },
+      "colorhist-v1|pad": {
+        "auc_mean": 0.4224,
+        "auc_sd": 0.0783
+      }
+    }
+  },
+  "demo_wardrobe_zero_shot": {
+    "items": 88,
+    "pad": {
+      "category_accuracy": 0.9545,
+      "colour_accuracy_on_items_with_basic_colour": 0.9655,
+      "items_with_basic_colour": 87,
+      "category_errors": [
+        "Silver Watch: dresses",
+        "Black Cardigan: outerwear",
+        "White Tank Top: dresses",
+        "Gold Wristwatch: dresses"
+      ]
+    },
+    "crop": {
+      "category_accuracy": 0.9432,
+      "colour_accuracy_on_items_with_basic_colour": 0.9655,
+      "items_with_basic_colour": 87,
+      "category_errors": [
+        "Silver Watch: dresses",
+        "Black Cardigan: outerwear",
+        "White Tank Top: dresses",
+        "Black Leather Belt: bottoms",
+        "Gold Wristwatch: dresses"
+      ]
+    }
+  },
+  "seconds": 280.5
+}

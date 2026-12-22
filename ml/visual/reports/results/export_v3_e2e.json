@@ -1,0 +1,60 @@
+{
+  "tuples": 9741,
+  "items": 8839,
+  "outfits": 1000,
+  "pipeline": "Polyvore test photo bytes -> pad-white-224-bicubic-v1 -> int8 encoder ONNX -> pairwise head ONNX (ONNX Runtime 1.20.1, no PyTorch)",
+  "reference": "PyTorch head on cached fp32-encoder embeddings",
+  "logit_pearson": 0.9674853243917532,
+  "logit_spearman": 0.9602057663397495,
+  "logit_mean_abs_diff": 0.47460105504281724,
+  "logit_max_abs_diff": 4.042862182281494,
+  "encoder_ms_per_image_batch32_vm": 8.025999724326997,
+  "auc": {
+    "all": {
+      "fp32_reference": 0.8045604302889686,
+      "int8_e2e": 0.7968776629403079,
+      "difference_int8_minus_fp32": {
+        "value": -0.007682767348660691,
+        "ci95": [
+          -0.011864740209436175,
+          -0.0037606871259866117
+        ],
+        "share_resamples_a_better": 0.0
+      }
+    },
+    "color_changed": {
+      "fp32_reference": 0.790462,
+      "int8_e2e": 0.783578
+    },
+    "formality_swap": {
+      "fp32_reference": 0.895195681511471,
+      "int8_e2e": 0.8939568151147098
+    },
+    "one_swap": {
+      "fp32_reference": 0.804627,
+      "int8_e2e": 0.79663
+    },
+    "same_fine": {
+      "fp32_reference": 0.744863,
+      "int8_e2e": 0.733746
+    },
+    "type_swap": {
+      "fp32_reference": 0.811129,
+      "int8_e2e": 0.801621
+    }
+  },
+  "fitb_slot": {
+    "questions": 1000,
+    "fp32_reference": 0.659,
+    "int8_e2e": 0.646,
+    "same_top_choice": 0.874,
+    "difference_int8_minus_fp32": {
+      "value": -0.013000000000000012,
+      "ci95": [
+        -0.03,
+        0.007524999999999977
+      ],
+      "share_resamples_a_better": 0.092
+    }
+  }
+}

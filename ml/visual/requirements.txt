@@ -1,0 +1,19 @@
+# Experimental visual pipeline (offline only; nothing here ships in the app).
+# Versions are the ones this prototype was built and tested with (Python 3.13, CPU).
+# Install PyTorch first from https://pytorch.org for your platform (CPU or CUDA build).
+torch==2.16.0
+torchvision==0.29.2
+open_clip_torch==4.3.0
+timm==1.0.32
+numpy==2.5.5
+scikit-learn==1.10.0
+scipy==1.18.1
+pillow==13.0.0
+pyarrow==26.0.1
+onnx==1.24.0
+onnxruntime==1.32.0
+onnxscript==0.7.2
+huggingface_hub==2.8.0
+pytest==9.2.0
+# Optional, only for the FashionCLIP encoder (needs Hugging Face access):
+# transformers

@@ -1,0 +1,1795 @@
+{
+  "experiment": "fashionstylist_text_proxy",
+  "notes": {
+    "modality": "TEXT embeddings of item annotations (no images available for FashionStylist)",
+    "encoder": "tinyclip-vit40m32-laion400m",
+    "baselines": {
+      "lr_selected": {
+        "feature_set": "full",
+        "C": 3.0,
+        "val_auc": 0.6846503496503497,
+        "val_fitb": 0.5012919896640827,
+        "n_features": 17
+      },
+      "hybrid_lambda": 16,
+      "engine_source": "python_port (Dart SDK not available here)"
+    },
+    "splits": {
+      "train": 484,
+      "val": 104,
+      "test": 104
+    },
+    "test_negative_types": "legacy: random_all, one_swap, hard_style (same examples as ml/src)",
+    "head_training_negatives": "this package: random_all, one_swap, one_swap_same_fine (fine = subtype), training split only"
+  },
+  "embedding_dim": 512,
+  "train_outfits": 484,
+  "val_examples": 379,
+  "val_fitb_questions": 387,
+  "test_examples": 386,
+  "test_fitb_questions": 383,
+  "heads": {
+    "set_pool": {
+      "parameters": 331777,
+      "val_auc_by_seed": [
+        0.7784,
+        0.7311,
+        0.7526
+      ],
+      "val_fitb_by_seed": [
+        0.6176,
+        0.5607,
+        0.5711
+      ],
+      "val_auc_mean": 0.7540209790209791,
+      "val_fitb_mean": 0.5831180017226528,
+      "best_epoch_by_seed": [
+        60,
+        40,
+        39
+      ],
+      "train_seconds_by_seed": [
+        15.7,
+        10.7,
+        11.2
+      ]
+    },
+    "pairwise": {
+      "parameters": 331777,
+      "val_auc_by_seed": [
+        0.7613,
+        0.7252,
+        0.7365
+      ],
+      "val_fitb_by_seed": [
+        0.5995,
+        0.5452,
+        0.5297
+      ],
+      "val_auc_mean": 0.741013986013986,
+      "val_fitb_mean": 0.5581395348837209,
+      "best_epoch_by_seed": [
+        39,
+        18,
+        20
+      ],
+      "train_seconds_by_seed": [
+        31.4,
+        18.1,
+        20.2
+      ]
+    },
+    "set_transformer": {
+      "parameters": 1254913,
+      "val_auc_by_seed": [
+        0.7146,
+        0.6176,
+        0.7304
+      ],
+      "val_fitb_by_seed": [
+        0.4935,
+        0.3928,
+        0.4755
+      ],
+      "val_auc_mean": 0.6875291375291375,
+      "val_fitb_mean": 0.4539190353143842,
+      "best_epoch_by_seed": [
+        41,
+        30,
+        34
+      ],
+      "train_seconds_by_seed": [
+        64.2,
+        46.6,
+        49.3
+      ]
+    }
+  },
+  "chosen_head": "set_pool",
+  "selection_rule": "highest mean validation AUC; within 0.005 of it the least complex head wins (order ['set_pool', 'pairwise', 'set_transformer']: per-outfit cost O(N), O(N^2), attention)",
+  "controls_val_auc": {
+    "category_only": 0.5042307692307693,
+    "shuffled_labels": 0.5274125874125875
+  },
+  "test": {
+    "head": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.7832105837424986,
+        "ci95": [
+          0.7484486607142856,
+          0.8213240778614567
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.747051282051282,
+          "ci95": [
+            0.6899586055836057,
+            0.8090796703296702
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.729462285287528,
+          "ci95": [
+            0.6735366429453667,
+            0.7827797348401646
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.8625184911242604,
+          "ci95": [
+            0.8128628883136095,
+            0.9078240569526627
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.7425213675213675,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.7346153846153847,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.7078163771712159,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.7389423076923077,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.566579634464752,
+        "mrr": 0.7534812880765881,
+        "ndcg": 0.8164290815549359,
+        "questions": 383,
+        "fitb_ci95": [
+          0.5107470288624788,
+          0.617423917998591
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.5436893203883495,
+          "mrr": 0.75,
+          "ndcg": 0.8143162237788464,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.589041095890411,
+          "mrr": 0.7694063926940639,
+          "ndcg": 0.8284924409256978,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.5480769230769231,
+          "mrr": 0.7435897435897437,
+          "ndcg": 0.8090661702803418,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.5922330097087378,
+          "mrr": 0.7556634304207119,
+          "ndcg": 0.8174265756270656,
+          "questions": 103
+        }
+      }
+    },
+    "baseline:lr": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.7050941080196399,
+        "ci95": [
+          0.6625870541803055,
+          0.7458616471867355
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.7626923076923077,
+          "ci95": [
+            0.7102268518518519,
+            0.8151881666127989
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.6442307692307693,
+          "ci95": [
+            0.5913869501310607,
+            0.6985985343539955
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.7238350591715976,
+          "ci95": [
+            0.6498543823964497,
+            0.7956037352071005
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.6777065527065527,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.5665384615384615,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.6622208436724566,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.6682692307692307,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.5065274151436031,
+        "mrr": 0.7051784160139251,
+        "ndcg": 0.7797868671958021,
+        "questions": 383,
+        "fitb_ci95": [
+          0.44295553295738194,
+          0.5737423523750602
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.5728155339805825,
+          "mrr": 0.7475728155339805,
+          "ndcg": 0.8115313257310887,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.5068493150684932,
+          "mrr": 0.7077625570776256,
+          "ndcg": 0.7819101615969838,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.49038461538461536,
+          "mrr": 0.6850961538461539,
+          "ndcg": 0.764297759267384,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.4563106796116505,
+          "mrr": 0.6812297734627831,
+          "ndcg": 0.7621770371388574,
+          "questions": 103
+        }
+      }
+    },
+    "fusion:lr": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.79930441898527,
+        "ci95": [
+          0.7656753988149178,
+          0.8370922291010504
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.7792307692307693,
+          "ci95": [
+            0.7243996497682678,
+            0.837665595274291
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.7369305451829724,
+          "ci95": [
+            0.6829816088787586,
+            0.789684854991287
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.8755547337278107,
+          "ci95": [
+            0.8246879622781065,
+            0.9215051775147929
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.7492877492877493,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.7176923076923077,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.7270471464019851,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.7596153846153846,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.577023498694517,
+        "mrr": 0.7595735422106178,
+        "ndcg": 0.8209874565500763,
+        "questions": 383,
+        "fitb_ci95": [
+          0.5210498759988977,
+          0.6285860431128973
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.5825242718446602,
+          "mrr": 0.7669902912621358,
+          "ndcg": 0.8267797666963014,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.589041095890411,
+          "mrr": 0.7716894977168949,
+          "ndcg": 0.8302859991938,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.5384615384615384,
+          "mrr": 0.7435897435897437,
+          "ndcg": 0.8092942377253979,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.6019417475728155,
+          "mrr": 0.7597087378640777,
+          "ndcg": 0.8204116623725383,
+          "questions": 103
+        }
+      }
+    },
+    "baseline:hybrid": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.6645526459356247,
+        "ci95": [
+          0.6196294147409019,
+          0.7045280484592131
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.716025641025641,
+          "ci95": [
+            0.6624320324283559,
+            0.7698425875767425
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.6096433905899925,
+          "ci95": [
+            0.5612797653242948,
+            0.6654158418174961
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.6818139792899408,
+          "ci95": [
+            0.6067769970414201,
+            0.7560130824704142
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.6171652421652422,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.5238461538461539,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.6263957816377171,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.6807692307692308,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.4751958224543081,
+        "mrr": 0.667319408181027,
+        "ndcg": 0.7514931365039488,
+        "questions": 383,
+        "fitb_ci95": [
+          0.4162024345335516,
+          0.5359024064171123
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.5145631067961165,
+          "mrr": 0.6885113268608414,
+          "ndcg": 0.7673243203143648,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.5,
+          "mrr": 0.680365296803653,
+          "ndcg": 0.7612565022780555,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.4519230769230769,
+          "mrr": 0.6442307692307693,
+          "ndcg": 0.7341360930854386,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.441747572815534,
+          "mrr": 0.6601941747572814,
+          "ndcg": 0.7462678440917389,
+          "questions": 103
+        }
+      }
+    },
+    "fusion:hybrid": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.7876091107474086,
+        "ci95": [
+          0.7526908165847311,
+          0.825201851932087
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.7692307692307693,
+          "ci95": [
+            0.7146097392191142,
+            0.8290940890039448
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.7234876773711725,
+          "ci95": [
+            0.6697618951426724,
+            0.7762749811463047
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.8643676035502958,
+          "ci95": [
+            0.8128605769230769,
+            0.9108797152366863
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.7254273504273504,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.7103846153846154,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.7121588089330024,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.7548076923076923,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.5691906005221932,
+        "mrr": 0.7554395126196692,
+        "ndcg": 0.8179357149027384,
+        "questions": 383,
+        "fitb_ci95": [
+          0.5148150702860256,
+          0.6230451485687089
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.5436893203883495,
+          "mrr": 0.7516181229773462,
+          "ndcg": 0.8156623100298482,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.589041095890411,
+          "mrr": 0.7694063926940639,
+          "ndcg": 0.8284924409256978,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.5673076923076923,
+          "mrr": 0.7548076923076923,
+          "ndcg": 0.8174226149575394,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.5825242718446602,
+          "mrr": 0.7499999999999999,
+          "ndcg": 0.8132452498205277,
+          "questions": 103
+        }
+      }
+    },
+    "baseline:rules_engine": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.49815875613747956,
+        "ci95": [
+          0.47067482769178653,
+          0.5244946985466804
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.4962820512820513,
+          "ci95": [
+            0.45297490801452067,
+            0.539093740460928
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.49355862584017923,
+          "ci95": [
+            0.46819935447614963,
+            0.5196999815088756
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.5040680473372781,
+          "ci95": [
+            0.4484467455621302,
+            0.5567839312130177
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.49554843304843305,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.3867307692307692,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.5096153846153846,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.5995192307692307,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.2558746736292428,
+        "mrr": 0.35857267188859876,
+        "ndcg": 0.5155688812745678,
+        "questions": 383,
+        "fitb_ci95": [
+          0.22266623931623927,
+          0.29045405307817296
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.2904530744336569,
+          "mrr": 0.40129449838187703,
+          "ndcg": 0.5491324902560843,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.2568493150684932,
+          "mrr": 0.3595890410958904,
+          "ndcg": 0.516614986847432,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.23958333333333331,
+          "mrr": 0.3589743589743589,
+          "ndcg": 0.5154136597594909,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.23705501618122976,
+          "mrr": 0.3147249190938511,
+          "ndcg": 0.4814205861838176,
+          "questions": 103
+        }
+      }
+    },
+    "fusion:rules_engine": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.7832105837424986,
+        "ci95": [
+          0.7484486607142856,
+          0.8213240778614567
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.747051282051282,
+          "ci95": [
+            0.6899586055836057,
+            0.8090796703296702
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.729462285287528,
+          "ci95": [
+            0.6735366429453667,
+            0.7827797348401646
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.8625184911242604,
+          "ci95": [
+            0.8128628883136095,
+            0.9078240569526627
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.7425213675213675,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.7346153846153847,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.7078163771712159,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.7389423076923077,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.566579634464752,
+        "mrr": 0.7534812880765881,
+        "ndcg": 0.8164290815549359,
+        "questions": 383,
+        "fitb_ci95": [
+          0.5107470288624788,
+          0.617423917998591
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.5436893203883495,
+          "mrr": 0.75,
+          "ndcg": 0.8143162237788464,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.589041095890411,
+          "mrr": 0.7694063926940639,
+          "ndcg": 0.8284924409256978,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.5480769230769231,
+          "mrr": 0.7435897435897437,
+          "ndcg": 0.8090661702803418,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.5922330097087378,
+          "mrr": 0.7556634304207119,
+          "ndcg": 0.8174265756270656,
+          "questions": 103
+        }
+      }
+    },
+    "reference:mean_pairwise_cosine": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.5886524822695035,
+        "ci95": [
+          0.5431561332788126,
+          0.6343154722051229
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.5648717948717948,
+          "ci95": [
+            0.5154133938244854,
+            0.6151527434148049
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.565160567587752,
+          "ci95": [
+            0.515957891278244,
+            0.6159394837565346
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.6290680473372781,
+          "ci95": [
+            0.5509245562130177,
+            0.706589774408284
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.5292022792022792,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.5965384615384616,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.5732009925558312,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.5620192307692308,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.391644908616188,
+        "mrr": 0.6248912097476066,
+        "ndcg": 0.7191678484904207,
+        "questions": 383,
+        "fitb_ci95": [
+          0.3377650802784483,
+          0.4399106184487762
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.4563106796116505,
+          "mrr": 0.6674757281553396,
+          "ndcg": 0.7510349983852137,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.3561643835616438,
+          "mrr": 0.6095890410958904,
+          "ndcg": 0.7081498258847637,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.36538461538461536,
+          "mrr": 0.6001602564102563,
+          "ndcg": 0.7002420066260525,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.3786407766990291,
+          "mrr": 0.6181229773462784,
+          "ndcg": 0.7142191763054062,
+          "questions": 103
+        }
+      }
+    },
+    "control:category_only": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.5002727768685216,
+        "ci95": [
+          0.49183653212857664,
+          0.5107892621847765
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.4944230769230769,
+          "ci95": [
+            0.46474105404089583,
+            0.5230699299058674
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.5048076923076923,
+          "ci95": [
+            0.5,
+            0.5144230769230769
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.5024928774928775,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.3557692307692308,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.5634305210918115,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.6033653846153846,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.25,
+        "mrr": 0.25,
+        "ndcg": 0.430676558073393,
+        "questions": 383,
+        "fitb_ci95": [
+          0.25,
+          0.25
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.25,
+          "mrr": 0.25,
+          "ndcg": 0.430676558073393,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.25,
+          "mrr": 0.25,
+          "ndcg": 0.430676558073393,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.25,
+          "mrr": 0.25,
+          "ndcg": 0.43067655807339295,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.25,
+          "mrr": 0.25,
+          "ndcg": 0.430676558073393,
+          "questions": 103
+        }
+      }
+    },
+    "control:shuffled_labels": {
+      "n_examples": 386,
+      "n_positive": 104,
+      "auc_all": {
+        "value": 0.5115930169121659,
+        "ci95": [
+          0.4692725089914048,
+          0.5522042792616636
+        ]
+      },
+      "auc_by_negative": {
+        "hard_style": {
+          "value": 0.5594871794871795,
+          "ci95": [
+            0.5069505295429209,
+            0.6163633983387504
+          ],
+          "n_negative": 75
+        },
+        "one_swap": {
+          "value": 0.5105489171023152,
+          "ci95": [
+            0.47294408610337624,
+            0.548924378377191
+          ],
+          "n_negative": 103
+        },
+        "random_all": {
+          "value": 0.4780880177514793,
+          "ci95": [
+            0.39788970044378696,
+            0.5530787721893491
+          ],
+          "n_negative": 104
+        }
+      },
+      "one_swap_auc_by_slot": {
+        "bottoms": {
+          "value": 0.5705128205128205,
+          "n_negative": 27
+        },
+        "outerwear": {
+          "value": 0.41,
+          "n_negative": 25
+        },
+        "shoes": {
+          "value": 0.5620347394540943,
+          "n_negative": 31
+        },
+        "tops": {
+          "value": 0.4754807692307692,
+          "n_negative": 20
+        }
+      },
+      "fitb": {
+        "fitb": 0.23237597911227154,
+        "mrr": 0.5174064403829417,
+        "ndcg": 0.6382257359978385,
+        "questions": 383,
+        "fitb_ci95": [
+          0.19096268061342078,
+          0.28
+        ],
+        "chance": 0.25
+      },
+      "fitb_by_blank_slot": {
+        "bottoms": {
+          "fitb": 0.20388349514563106,
+          "mrr": 0.5,
+          "ndcg": 0.6252696784927998,
+          "questions": 103
+        },
+        "outerwear": {
+          "fitb": 0.2328767123287671,
+          "mrr": 0.523972602739726,
+          "ndcg": 0.6435513675825504,
+          "questions": 73
+        },
+        "shoes": {
+          "fitb": 0.25,
+          "mrr": 0.5256410256410255,
+          "ndcg": 0.644178397725774,
+          "questions": 104
+        },
+        "tops": {
+          "fitb": 0.24271844660194175,
+          "mrr": 0.5218446601941749,
+          "ndcg": 0.6413968621884184,
+          "questions": 103
+        }
+      }
+    }
+  },
+  "test_headline": {
+    "head": {
+      "auc": 0.7832,
+      "auc_ci95": [
+        0.7484,
+        0.8213
+      ],
+      "fitb": 0.5666,
+      "fitb_ci95": [
+        0.5107,
+        0.6174
+      ],
+      "mrr": 0.7535
+    },
+    "baseline:lr": {
+      "auc": 0.7051,
+      "auc_ci95": [
+        0.6626,
+        0.7459
+      ],
+      "fitb": 0.5065,
+      "fitb_ci95": [
+        0.443,
+        0.5737
+      ],
+      "mrr": 0.7052
+    },
+    "fusion:lr": {
+      "auc": 0.7993,
+      "auc_ci95": [
+        0.7657,
+        0.8371
+      ],
+      "fitb": 0.577,
+      "fitb_ci95": [
+        0.521,
+        0.6286
+      ],
+      "mrr": 0.7596
+    },
+    "baseline:hybrid": {
+      "auc": 0.6646,
+      "auc_ci95": [
+        0.6196,
+        0.7045
+      ],
+      "fitb": 0.4752,
+      "fitb_ci95": [
+        0.4162,
+        0.5359
+      ],
+      "mrr": 0.6673
+    },
+    "fusion:hybrid": {
+      "auc": 0.7876,
+      "auc_ci95": [
+        0.7527,
+        0.8252
+      ],
+      "fitb": 0.5692,
+      "fitb_ci95": [
+        0.5148,
+        0.623
+      ],
+      "mrr": 0.7554
+    },
+    "baseline:rules_engine": {
+      "auc": 0.4982,
+      "auc_ci95": [
+        0.4707,
+        0.5245
+      ],
+      "fitb": 0.2559,
+      "fitb_ci95": [
+        0.2227,
+        0.2905
+      ],
+      "mrr": 0.3586
+    },
+    "fusion:rules_engine": {
+      "auc": 0.7832,
+      "auc_ci95": [
+        0.7484,
+        0.8213
+      ],
+      "fitb": 0.5666,
+      "fitb_ci95": [
+        0.5107,
+        0.6174
+      ],
+      "mrr": 0.7535
+    },
+    "reference:mean_pairwise_cosine": {
+      "auc": 0.5887,
+      "auc_ci95": [
+        0.5432,
+        0.6343
+      ],
+      "fitb": 0.3916,
+      "fitb_ci95": [
+        0.3378,
+        0.4399
+      ],
+      "mrr": 0.6249
+    },
+    "control:category_only": {
+      "auc": 0.5003,
+      "auc_ci95": [
+        0.4918,
+        0.5108
+      ],
+      "fitb": 0.25,
+      "fitb_ci95": [
+        0.25,
+        0.25
+      ],
+      "mrr": 0.25
+    },
+    "control:shuffled_labels": {
+      "auc": 0.5116,
+      "auc_ci95": [
+        0.4693,
+        0.5522
+      ],
+      "fitb": 0.2324,
+      "fitb_ci95": [
+        0.191,
+        0.28
+      ],
+      "mrr": 0.5174
+    }
+  },
+  "test_by_head_and_seed": {
+    "set_pool": {
+      "auc": [
+        0.7832,
+        0.7606,
+        0.758
+      ],
+      "fitb": [
+        0.5666,
+        0.5196,
+        0.5483
+      ],
+      "auc_mean": 0.7672666666666667,
+      "auc_sd": 0.011316458024586227,
+      "fitb_mean": 0.5448333333333333
+    },
+    "pairwise": {
+      "auc": [
+        0.7844,
+        0.7436,
+        0.7521
+      ],
+      "fitb": [
+        0.6084,
+        0.5379,
+        0.5431
+      ],
+      "auc_mean": 0.7600333333333333,
+      "auc_sd": 0.017575804075173583,
+      "fitb_mean": 0.5631333333333334
+    },
+    "set_transformer": {
+      "auc": [
+        0.741,
+        0.6283,
+        0.7548
+      ],
+      "fitb": [
+        0.4935,
+        0.3499,
+        0.5405
+      ],
+      "auc_mean": 0.7080333333333333,
+      "auc_sd": 0.05666076439849911,
+      "fitb_mean": 0.4613
+    }
+  },
+  "fusion": {
+    "lr": {
+      "alpha_head": 0.8,
+      "val_auc_curve": [
+        [
+          0.0,
+          0.6847
+        ],
+        [
+          0.1,
+          0.7051
+        ],
+        [
+          0.2,
+          0.7267
+        ],
+        [
+          0.3,
+          0.7466
+        ],
+        [
+          0.4,
+          0.7659
+        ],
+        [
+          0.5,
+          0.7802
+        ],
+        [
+          0.6,
+          0.7872
+        ],
+        [
+          0.7,
+          0.7932
+        ],
+        [
+          0.8,
+          0.7941
+        ],
+        [
+          0.9,
+          0.7858
+        ],
+        [
+          1.0,
+          0.7784
+        ]
+      ]
+    },
+    "hybrid": {
+      "alpha_head": 0.8,
+      "val_auc_curve": [
+        [
+          0.0,
+          0.6733
+        ],
+        [
+          0.1,
+          0.6978
+        ],
+        [
+          0.2,
+          0.7181
+        ],
+        [
+          0.3,
+          0.7383
+        ],
+        [
+          0.4,
+          0.759
+        ],
+        [
+          0.5,
+          0.7734
+        ],
+        [
+          0.6,
+          0.7851
+        ],
+        [
+          0.7,
+          0.7908
+        ],
+        [
+          0.8,
+          0.7924
+        ],
+        [
+          0.9,
+          0.7855
+        ],
+        [
+          1.0,
+          0.7784
+        ]
+      ]
+    },
+    "rules_engine": {
+      "alpha_head": 1.0,
+      "val_auc_curve": [
+        [
+          0.0,
+          0.5287
+        ],
+        [
+          0.1,
+          0.5773
+        ],
+        [
+          0.2,
+          0.6006
+        ],
+        [
+          0.3,
+          0.6339
+        ],
+        [
+          0.4,
+          0.6724
+        ],
+        [
+          0.5,
+          0.7066
+        ],
+        [
+          0.6,
+          0.7344
+        ],
+        [
+          0.7,
+          0.756
+        ],
+        [
+          0.8,
+          0.7704
+        ],
+        [
+          0.9,
+          0.7775
+        ],
+        [
+          1.0,
+          0.7784
+        ]
+      ]
+    }
+  },
+  "paired_differences": {
+    "head vs baseline:lr": {
+      "auc": {
+        "value": 0.07811647572285874,
+        "ci95": [
+          0.028694483919700912,
+          0.12878903048530613
+        ],
+        "share_resamples_a_better": 0.999
+      },
+      "fitb": {
+        "value": 0.0600522193211489,
+        "ci95": [
+          -0.010556194913826979,
+          0.12953367875647667
+        ],
+        "share_resamples_a_better": 0.944
+      }
+    },
+    "fusion:lr vs baseline:lr": {
+      "auc": {
+        "value": 0.09421031096563015,
+        "ci95": [
+          0.05298976633122974,
+          0.13648264608445188
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb": {
+        "value": 0.07049608355091386,
+        "ci95": [
+          0.005277044854881266,
+          0.13385826771653545
+        ],
+        "share_resamples_a_better": 0.985
+      }
+    },
+    "head vs baseline:hybrid": {
+      "auc": {
+        "value": 0.11865793780687395,
+        "ci95": [
+          0.07277338286713289,
+          0.1630163413593039
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb": {
+        "value": 0.09138381201044393,
+        "ci95": [
+          0.02218606161341552,
+          0.15718563988095233
+        ],
+        "share_resamples_a_better": 0.993
+      }
+    },
+    "fusion:hybrid vs baseline:hybrid": {
+      "auc": {
+        "value": 0.1230564648117839,
+        "ci95": [
+          0.08450697619687998,
+          0.16139249175120643
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb": {
+        "value": 0.09399477806788509,
+        "ci95": [
+          0.03401183031828712,
+          0.15354587024278216
+        ],
+        "share_resamples_a_better": 0.997
+      }
+    },
+    "head vs baseline:rules_engine": {
+      "auc": {
+        "value": 0.28505182760501907,
+        "ci95": [
+          0.2394359124392745,
+          0.33245455502526666
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb": {
+        "value": 0.3107049608355092,
+        "ci95": [
+          0.2504363627010025,
+          0.3691409738195102
+        ],
+        "share_resamples_a_better": 1.0
+      }
+    },
+    "fusion:rules_engine vs baseline:rules_engine": {
+      "auc": {
+        "value": 0.28505182760501907,
+        "ci95": [
+          0.2394359124392745,
+          0.33245455502526666
+        ],
+        "share_resamples_a_better": 1.0
+      },
+      "fitb": {
+        "value": 0.3107049608355092,
+        "ci95": [
+          0.2504363627010025,
+          0.3691409738195102
+        ],
+        "share_resamples_a_better": 1.0
+      }
+    }
+  },
+  "test_subsets": {
+    "menswear (Male subset)": {
+      "head": {
+        "auc": 0.6844,
+        "auc_ci95": [],
+        "fitb": 0.5235,
+        "fitb_ci95": [],
+        "mrr": 0.7192
+      },
+      "baseline:lr": {
+        "auc": 0.6829,
+        "auc_ci95": [],
+        "fitb": 0.4497,
+        "fitb_ci95": [],
+        "mrr": 0.6605
+      },
+      "baseline:hybrid": {
+        "auc": 0.6097,
+        "auc_ci95": [],
+        "fitb": 0.3725,
+        "fitb_ci95": [],
+        "mrr": 0.6001
+      },
+      "baseline:rules_engine": {
+        "auc": 0.4959,
+        "auc_ci95": [],
+        "fitb": 0.2377,
+        "fitb_ci95": [],
+        "mrr": 0.4077
+      },
+      "fusion:lr": {
+        "auc": 0.7021,
+        "auc_ci95": [],
+        "fitb": 0.5168,
+        "fitb_ci95": [],
+        "mrr": 0.7176
+      },
+      "fusion:hybrid": {
+        "auc": 0.6896,
+        "auc_ci95": [],
+        "fitb": 0.5034,
+        "fitb_ci95": [],
+        "mrr": 0.7081
+      },
+      "fusion:rules_engine": {
+        "auc": 0.6844,
+        "auc_ci95": [],
+        "fitb": 0.5235,
+        "fitb_ci95": [],
+        "mrr": 0.7192
+      },
+      "outfits": 40
+    },
+    "womenswear (Female subset)": {
+      "head": {
+        "auc": 0.8477,
+        "auc_ci95": [],
+        "fitb": 0.594,
+        "fitb_ci95": [],
+        "mrr": 0.7753
+      },
+      "baseline:lr": {
+        "auc": 0.7287,
+        "auc_ci95": [],
+        "fitb": 0.5427,
+        "fitb_ci95": [],
+        "mrr": 0.7336
+      },
+      "baseline:hybrid": {
+        "auc": 0.7045,
+        "auc_ci95": [],
+        "fitb": 0.5406,
+        "fitb_ci95": [],
+        "mrr": 0.7101
+      },
+      "baseline:rules_engine": {
+        "auc": 0.5041,
+        "auc_ci95": [],
+        "fitb": 0.2675,
+        "fitb_ci95": [],
+        "mrr": 0.3273
+      },
+      "fusion:lr": {
+        "auc": 0.8554,
+        "auc_ci95": [],
+        "fitb": 0.6154,
+        "fitb_ci95": [],
+        "mrr": 0.7863
+      },
+      "fusion:hybrid": {
+        "auc": 0.8526,
+        "auc_ci95": [],
+        "fitb": 0.6111,
+        "fitb_ci95": [],
+        "mrr": 0.7856
+      },
+      "fusion:rules_engine": {
+        "auc": 0.8477,
+        "auc_ci95": [],
+        "fitb": 0.594,
+        "fitb_ci95": [],
+        "mrr": 0.7753
+      },
+      "outfits": 64
+    }
+  },
+  "size_and_speed": {
+    "parameters": 331777,
+    "state_dict_bytes_fp32": 1331708,
+    "cpu_threads": 1,
+    "latency_ms_for_n_outfits_of_4_items": {
+      "1": {
+        "median_ms": 0.44,
+        "p90_ms": 0.491
+      },
+      "100": {
+        "median_ms": 4.045,
+        "p90_ms": 4.24
+      },
+      "1000": {
+        "median_ms": 35.092,
+        "p90_ms": 36.853
+      }
+    },
+    "note": "head only; item embeddings come from the cache. Includes Python batching overhead."
+  },
+  "qualitative": {
+    "highest_scoring_real_outfits": [
+      {
+        "score": 2.927,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: minimalist relaxed premium casual trousers",
+          "shoes: blue pocket Birkenstock-style clogs",
+          "tops: letter print half-zip hooded sweatshirt"
+        ]
+      },
+      {
+        "score": 2.535,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: white loose wide-leg trousers",
+          "outerwear: black long wool coat",
+          "shoes: black loafers",
+          "tops: white shirt"
+        ]
+      },
+      {
+        "score": 2.49,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: brown high-waisted maxi skirt",
+          "outerwear: brown and white patterned knit cardigan",
+          "shoes: brown loafers",
+          "tops: beige camisole"
+        ]
+      },
+      {
+        "score": 2.313,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: black shorts",
+          "outerwear: white cropped jacket",
+          "shoes: black platform combat boots",
+          "tops: white short-sleeve top"
+        ]
+      },
+      {
+        "score": 2.015,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: black casual trousers",
+          "outerwear: black double-breasted coat",
+          "shoes: platform derby shoes",
+          "tops: gray collared knit sweater"
+        ]
+      }
+    ],
+    "lowest_scoring_real_outfits": [
+      {
+        "score": -9.359,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: off-white wide-leg trousers",
+          "shoes: black metal-embellished thong sandals",
+          "tops: black base ethnic pattern fleece vest"
+        ]
+      },
+      {
+        "score": -7.947,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: white tiered asymmetric skirt",
+          "outerwear: olive green utility jacket",
+          "shoes: gray and silver colorblock dad sneakers",
+          "tops: light yellow slim-fit long-sleeve top"
+        ]
+      },
+      {
+        "score": -7.865,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: dark gray cargo jeans",
+          "outerwear: black cropped blazer",
+          "shoes: black slip-on loafers",
+          "tops: dark green hooded sweatshirt"
+        ]
+      },
+      {
+        "score": -7.43,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: caramel corduroy slit skirt",
+          "outerwear: black animal print cardigan with faux fur collar",
+          "shoes: off-white leather lace-up sneakers",
+          "tops: white cropped slim-fit T-shirt"
+        ]
+      },
+      {
+        "score": -7.192,
+        "label": 1,
+        "kind": "positive",
+        "items": [
+          "bottoms: black casual wide-leg trousers",
+          "outerwear: dark brown stand-collar jacket",
+          "shoes: black transparent loafers",
+          "tops: black turtleneck knit sweater"
+        ]
+      }
+    ],
+    "highest_scoring_negatives": [
+      {
+        "score": 2.895,
+        "label": 0,
+        "kind": "one_swap",
+        "items": [
+          "bottoms: minimalist relaxed premium casual trousers",
+          "shoes: blue pocket Birkenstock-style clogs",
+          "tops: minimalist denim shirt"
+        ]
+      },
+      {
+        "score": 2.697,
+        "label": 0,
+        "kind": "one_swap",
+        "items": [
+          "bottoms: dark green casual wide-leg trousers",
+          "outerwear: white and gray distressed leather jacket",
+          "shoes: black platform tech sneakers",
+          "tops: black graphic mock-neck T-shirt"
+        ]
+      },
+      {
+        "score": 2.605,
+        "label": 0,
+        "kind": "hard_style",
+        "items": [
+          "bottoms: draped loose-fit casual trousers",
+          "outerwear: minimalist casual jacket",
+          "shoes: business casual leather shoes",
+          "tops: minimalist long-sleeve shirt"
+        ]
+      },
+      {
+        "score": 2.394,
+        "label": 0,
+        "kind": "hard_style",
+        "items": [
+          "bottoms: off-white wide-leg casual trousers",
+          "outerwear: V-neck knit cardigan",
+          "shoes: white and gray colorblock casual sneakers",
+          "tops: white mock-neck long-sleeve T-shirt"
+        ]
+      },
+      {
+        "score": 2.21,
+        "label": 0,
+        "kind": "one_swap",
+        "items": [
+          "bottoms: minimalist relaxed premium casual trousers",
+          "outerwear: argyle knit cardigan",
+          "shoes: platform square-toe derby shoes",
+          "tops: minimalist solid color versatile long-sleeve T-shirt"
+        ]
+      }
+    ]
+  },
+  "seconds": 281.2,
+  "artifacts": {
+    "folder": "ml/visual/artifacts/fashionstylist_text_proxy (git-ignored)",
+    "head_config": {
+      "head": "set_pool",
+      "encoder_id": "tinyclip-vit40m32-laion400m",
+      "slot_vocab": [
+        "tops",
+        "bottoms",
+        "dresses",
+        "outerwear",
+        "shoes"
+      ],
+      "n_slots": 5,
+      "embedding_dim": 512,
+      "max_items": 5,
+      "head_state_sha256": "f5b3d54c20fb81e1d2c62ce20beccecba55eb4cfa3ac10ea3ed2cc5830cc25ed"
+    },
+    "onnx_head": {
+      "file": "head_set_pool.onnx",
+      "bytes": 1331999,
+      "sha256": "6d4fb58c9952bbdf3a626907c5f045b5c64bc61adc6e43a929ab1daffd5343ec",
+      "max_abs_logit_difference_vs_pytorch_for_2_to_5_items": 6.67572021484375e-06
+    }
+  }
+}

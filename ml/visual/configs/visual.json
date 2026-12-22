@@ -1,0 +1,57 @@
+{
+  "_comment": "Experimental visual compatibility pipeline. Seeds and choices are fixed before any test evaluation.",
+  "seed": 2026,
+  "polyvore": {
+    "repo_id": "mvasil/polyvore-outfits",
+    "revision": null,
+    "variant": "disjoint",
+    "splits": {"train": "train", "val": "valid", "test": "test"},
+    "parquet_split_names": {"train": "train", "valid": "validation", "test": "test"},
+    "download_patterns": {
+      "metadata": ["README.md", "categories.csv", "polyvore_item_metadata.json", "polyvore_outfit_titles.json"],
+      "disjoint_questions": ["disjoint/*.json", "disjoint/*.txt"],
+      "disjoint_images": ["data/disjoint/*.parquet"]
+    },
+    "never_download": ["*.p", "*.pkl", "*.pickle"],
+    "expected_bytes": {
+      "metadata": 112119873,
+      "disjoint_questions": 30040306,
+      "disjoint_images": 1478538926,
+      "nondisjoint_all": 2663315049
+    }
+  },
+  "app_slots": ["tops", "bottoms", "dresses", "outerwear", "shoes"],
+  "negatives": {
+    "train_per_positive": 4,
+    "train_mix": {"random_all": 1, "one_swap": 2, "one_swap_same_fine": 1},
+    "eval_types": ["random_all", "one_swap", "one_swap_same_fine"],
+    "eval_per_type": 1,
+    "fitb_distractors": 3,
+    "max_attempts": 50
+  },
+  "head": {
+    "d_model": 256,
+    "dropout": 0.1,
+    "learning_rate": 0.0003,
+    "weight_decay": 0.01,
+    "batch_size": 256,
+    "max_epochs": 80,
+    "patience": 8,
+    "rank_loss_weight": 0.5,
+    "seeds": [0, 1, 2],
+    "max_items": 5,
+    "transformer_layers": 2,
+    "transformer_heads": 4
+  },
+  "selection": {
+    "metric": "val_auc",
+    "prefer_simpler_within_auc": 0.005,
+    "complexity_order": ["set_pool", "pairwise", "set_transformer"]
+  },
+  "bootstrap_resamples": 1000,
+  "pass_bars": {
+    "auc_gain_over_metadata": 0.05,
+    "fitb_gain_over_metadata_points": 5.0,
+    "small_encoder_max_auc_loss": 0.02
+  }
+}

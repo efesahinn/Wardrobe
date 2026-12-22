@@ -1,0 +1,19 @@
+[project]
+name = "wardrobe-visualml"
+version = "0.1.0"
+description = "Experimental visual outfit-compatibility pipeline for Wardrobe+ (offline research code)"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::FutureWarning",
+]

@@ -1,0 +1,37 @@
+# Third-party data, images, weights and caches never go into git.
+data/
+cache/
+artifacts/*
+!artifacts/README.md
+!artifacts/*.json
+*.onnx
+*.pt
+*.pth
+*.safetensors
+*.npy
+*.npz
+*.parquet
+*.p
+*.pkl
+*.pickle
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Secrets
+.env
+.env.*
+*token*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+
+# Synthetic test inputs drawn by our own code may be committed.
+!tests/fixtures/*.png

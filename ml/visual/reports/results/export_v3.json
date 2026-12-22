@@ -1,0 +1,256 @@
+{
+  "date": "2026-12-22",
+  "head_checkpoint_sha256": "34adf51a76cd260abcf7b900519b9e8738784398e24f4815fb98ee82abcef48e",
+  "parity_real_test": {
+    "examples": 80980,
+    "max_abs_logit_diff_examples": 1.1444091796875e-05,
+    "mean_abs_logit_diff_examples": 4.6408223397520487e-07,
+    "max_abs_logit_diff_fitb_slot": 1.049041748046875e-05,
+    "max_abs_logit_diff_fitb_fine": 9.5367431640625e-06,
+    "max_abs_logit_diff_fitb_color": 7.62939453125e-06,
+    "fitb_questions": 31273,
+    "fitb_top_choice_agreement": 1.0,
+    "womenswear_metrics_pytorch": {
+      "auc_all": 0.78906,
+      "auc_same_fine": 0.74092,
+      "auc_color_changed": 0.769864,
+      "auc_type_swap": 0.798166,
+      "fitb_slot": 0.65523,
+      "fitb_fine": 0.598922,
+      "fitb_color": 0.637175
+    },
+    "womenswear_metrics_onnx": {
+      "auc_all": 0.78906,
+      "auc_same_fine": 0.74092,
+      "auc_color_changed": 0.769864,
+      "auc_type_swap": 0.798166,
+      "fitb_slot": 0.65523,
+      "fitb_fine": 0.598922,
+      "fitb_color": 0.637175
+    },
+    "metric_max_abs_diff": 9.60980350850349e-09,
+    "max_abs_logit_diff_by_item_count_and_padding": 5.7220458984375e-06,
+    "order_invariance_max_abs_diff": 7.152557373046875e-07
+  },
+  "operators": {
+    "head_pairwise_v3.onnx": {
+      "opset": [
+        {
+          "domain": "ai.onnx",
+          "version": 17
+        }
+      ],
+      "operators": [
+        "ai.onnx:Abs",
+        "ai.onnx:Add",
+        "ai.onnx:And",
+        "ai.onnx:Cast",
+        "ai.onnx:Clip",
+        "ai.onnx:Concat",
+        "ai.onnx:Constant",
+        "ai.onnx:ConstantOfShape",
+        "ai.onnx:Div",
+        "ai.onnx:Equal",
+        "ai.onnx:Erf",
+        "ai.onnx:Expand",
+        "ai.onnx:Gather",
+        "ai.onnx:LayerNormalization",
+        "ai.onnx:MatMul",
+        "ai.onnx:Mul",
+        "ai.onnx:ReduceSum",
+        "ai.onnx:Reshape",
+        "ai.onnx:Shape",
+        "ai.onnx:Squeeze",
+        "ai.onnx:Sub",
+        "ai.onnx:Trilu",
+        "ai.onnx:Unsqueeze",
+        "ai.onnx:Where"
+      ],
+      "inputs": [
+        {
+          "name": "items",
+          "type": "float32",
+          "shape": [
+            "batch",
+            "n_items",
+            512
+          ]
+        },
+        {
+          "name": "slots",
+          "type": "int64",
+          "shape": [
+            "batch",
+            "n_items"
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "bool",
+          "shape": [
+            "batch",
+            "n_items"
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "logit",
+          "shape": [
+            "batch"
+          ]
+        }
+      ]
+    },
+    "encoder_tinyclip-vit40m32-laion400m.int8.onnx": {
+      "opset": [
+        {
+          "domain": "ai.onnx",
+          "version": 17
+        }
+      ],
+      "operators": [
+        "ai.onnx:Add",
+        "ai.onnx:Cast",
+        "ai.onnx:Concat",
+        "ai.onnx:Constant",
+        "ai.onnx:ConstantOfShape",
+        "ai.onnx:Conv",
+        "ai.onnx:Div",
+        "ai.onnx:DynamicQuantizeLinear",
+        "ai.onnx:Equal",
+        "ai.onnx:Erf",
+        "ai.onnx:Expand",
+        "ai.onnx:Gather",
+        "ai.onnx:LayerNormalization",
+        "ai.onnx:MatMul",
+        "ai.onnx:MatMulInteger",
+        "ai.onnx:Mul",
+        "ai.onnx:ReduceL2",
+        "ai.onnx:Reshape",
+        "ai.onnx:Shape",
+        "ai.onnx:Softmax",
+        "ai.onnx:Transpose",
+        "ai.onnx:Unsqueeze",
+        "ai.onnx:Where"
+      ],
+      "inputs": [
+        {
+          "name": "image",
+          "type": "float32",
+          "shape": [
+            "n",
+            3,
+            224,
+            224
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "embedding",
+          "shape": [
+            "n",
+            512
+          ]
+        }
+      ]
+    },
+    "encoder_tinyclip-vit40m32-laion400m.onnx": {
+      "opset": [
+        {
+          "domain": "ai.onnx",
+          "version": 17
+        }
+      ],
+      "operators": [
+        "ai.onnx:Add",
+        "ai.onnx:Cast",
+        "ai.onnx:Concat",
+        "ai.onnx:Constant",
+        "ai.onnx:ConstantOfShape",
+        "ai.onnx:Conv",
+        "ai.onnx:Div",
+        "ai.onnx:Equal",
+        "ai.onnx:Erf",
+        "ai.onnx:Expand",
+        "ai.onnx:Gather",
+        "ai.onnx:LayerNormalization",
+        "ai.onnx:MatMul",
+        "ai.onnx:Mul",
+        "ai.onnx:ReduceL2",
+        "ai.onnx:Reshape",
+        "ai.onnx:Shape",
+        "ai.onnx:Softmax",
+        "ai.onnx:Transpose",
+        "ai.onnx:Unsqueeze",
+        "ai.onnx:Where"
+      ],
+      "inputs": [
+        {
+          "name": "image",
+          "type": "float32",
+          "shape": [
+            "n",
+            3,
+            224,
+            224
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "embedding",
+          "shape": [
+            "n",
+            512
+          ]
+        }
+      ]
+    }
+  },
+  "ort_mobile_conversion": {
+    "ok": true,
+    "log_tail": "Converting models with optimization style 'Fixed' and level 'all'\nConverting optimized ONNX model artifacts/onnx/v3/mobile_src/head_pairwise_v3.onnx to ORT format model artifacts/onnx/v3/ort/head_pairwise_v3.ort\nConverting optimized ONNX model artifacts/onnx/v3/mobile_src/encoder_tinyclip-vit40m32-laion400m.int8.onnx to ORT format model artifacts/onnx/v3/ort/encoder_tinyclip-vit40m32-laion400m.int8.ort\nConverted 2/2 models successfully.\nGenerating config file from ORT format models with optimization style 'Fixed' and level 'all'\n2026-12-22 09:50:22,963 ort_format_model.utils [INFO] - Created config in artifacts/onnx/v3/ort/required_operators_and_types.config\n",
+    "files": {
+      "encoder_tinyclip-vit40m32-laion400m.int8.ort": 45126904,
+      "head_pairwise_v3.ort": 1356040
+    },
+    "required_operators_config": "ai.onnx;7;And\nai.onnx;9;ConstantOfShape{\"outputs\": {\"0\": [\"bool\"]}}\nai.onnx;11;Conv{\"inputs\": {\"0\": [\"float\"]}},DynamicQuantizeLinear{\"outputs\": {\"0\": [\"uint8_t\"]}}\nai.onnx;13;Abs{\"inputs\": {\"0\": [\"float\"]}},Cast{\"inputs\": {\"0\": [\"bool\"]}, \"outputs\": {\"0\": [\"float\"]}},Clip{\"inputs\": {\"0\": [\"float\"]}},Concat{\"inputs\": {\"0\": [\"float\", \"int64_t\"]}},Equal{\"inputs\": {\"0\": [\"int64_t\"]}},Expand{\"inputs\": {\"0\": [\"float\"]}},Gather{\"inputs\": {\"0\": [\"float\", \"int64_t\"], \"1\": [\"int64_t\"]}},MatMul{\"inputs\": {\"0\": [\"float\"]}},ReduceL2{\"inputs\": {\"0\": [\"float\"]}},ReduceSum{\"inputs\": {\"0\": [\"float\"]}},Softmax{\"inputs\": {\"0\": [\"float\"]}},Squeeze,Transpose{\"inputs\": {\"0\": [\"float\"]}},Unsqueeze\nai.onnx;14;Add{\"inputs\": {\"0\": [\"float\"]}},Div{\"inputs\": {\"0\": [\"float\"]}},Mul{\"inputs\": {\"0\": [\"float\"]}},Reshape,Sub{\"inputs\": {\"0\": [\"float\"]}},Trilu\nai.onnx;15;Shape\nai.onnx;16;Where{\"inputs\": {\"1\": [\"int64_t\"]}}\nai.onnx;17;LayerNormalization\ncom.microsoft;1;BiasGelu,DynamicQuantizeMatMul,FusedMatMul,Gelu,MatMulIntegerToFloat,SkipLayerNormalization"
+  },
+  "latency_head_ms_1_thread": {
+    "1": {
+      "median_ms": 0.09,
+      "p90_ms": 0.196
+    },
+    "100": {
+      "median_ms": 5.771,
+      "p90_ms": 6.176
+    },
+    "1000": {
+      "median_ms": 79.086,
+      "p90_ms": 84.915
+    },
+    "5000": {
+      "median_ms": 404.234,
+      "p90_ms": 426.285
+    }
+  },
+  "latency_note": "head.run only, inputs already gathered from the embedding cache; ONNX Runtime CPU, 1 thread",
+  "latency_encoder_ms_1_thread_1_image": {
+    "encoder_tinyclip-vit40m32-laion400m.int8.onnx": {
+      "median_ms": 10.829,
+      "p90_ms": 11.151
+    },
+    "encoder_tinyclip-vit40m32-laion400m.onnx": {
+      "median_ms": 39.698,
+      "p90_ms": 41.262
+    }
+  },
+  "sizes_bytes": {
+    "head_pairwise_v3.onnx": 1338316,
+    "encoder_tinyclip-vit40m32-laion400m.int8.onnx": 45069026,
+    "encoder_tinyclip-vit40m32-laion400m.onnx": 158942363
+  },
+  "cpu": "2-core Intel Xeon 2.1 GHz cloud workspace; phone numbers must be measured on device"
+}
