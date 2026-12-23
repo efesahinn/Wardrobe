@@ -1,0 +1,57 @@
+{
+ "preprocess_id": "pad-white-224-bicubic-v1",
+ "cases": {
+  "rgba_tall": {
+   "input": "rgba_tall.png",
+   "expected_square": "rgba_tall_expected_224.png",
+   "tensor_samples": {
+    "0": 1.9303361177444458,
+    "1": 1.9303361177444458,
+    "777": 1.9303361177444458,
+    "50176": 2.0748836994171143,
+    "100352": 2.1458969116210938,
+    "150527": 2.1458969116210938
+   },
+   "exact_decode": true
+  },
+  "rgb_wide": {
+   "input": "rgb_wide.png",
+   "expected_square": "rgb_wide_expected_224.png",
+   "tensor_samples": {
+    "0": 1.9303361177444458,
+    "1": 1.9303361177444458,
+    "777": 1.9303361177444458,
+    "50176": 2.0748836994171143,
+    "100352": 2.1458969116210938,
+    "150527": 2.1458969116210938
+   },
+   "exact_decode": true
+  },
+  "small_upscale": {
+   "input": "small_upscale.png",
+   "expected_square": "small_upscale_expected_224.png",
+   "tensor_samples": {
+    "0": 1.9303361177444458,
+    "1": 1.9303361177444458,
+    "777": 1.9303361177444458,
+    "50176": 2.0748836994171143,
+    "100352": 2.1458969116210938,
+    "150527": 2.1458969116210938
+   },
+   "exact_decode": true
+  },
+  "jpeg_exif6": {
+   "input": "jpeg_exif6.jpg",
+   "expected_square": "jpeg_exif6_expected_224.png",
+   "tensor_samples": {
+    "0": 1.9303361177444458,
+    "1": 1.9303361177444458,
+    "777": 1.8573440313339233,
+    "50176": 2.0748836994171143,
+    "100352": 2.1458969116210938,
+    "150527": 2.1458969116210938
+   },
+   "exact_decode": false
+  }
+ }
+}

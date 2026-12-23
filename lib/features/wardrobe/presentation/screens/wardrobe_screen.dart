@@ -24,6 +24,7 @@ class WardrobeScreen extends StatefulWidget {
     this.onPhotoRecovered,
     this.checkImageQuality = checkLocalImageQuality,
     this.analysisService = const UnavailableClothingAnalysisService(),
+    this.readOnlyTestMode = false,
   });
 
   final WardrobeRepository repository;
@@ -34,6 +35,7 @@ class WardrobeScreen extends StatefulWidget {
   final VoidCallback? onPhotoRecovered;
   final CheckClothingImageQuality checkImageQuality;
   final ClothingAnalysisService analysisService;
+  final bool readOnlyTestMode;
 
   @override
   State<WardrobeScreen> createState() => _WardrobeScreenState();
@@ -151,7 +153,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                         Semantics(
                           header: true,
                           child: Text(
-                            'My Wardrobe',
+                            widget.readOnlyTestMode
+                                ? "Women's Demo Wardrobe"
+                                : 'My Wardrobe',
                             style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.bold,
@@ -159,11 +163,12 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                                 ),
                           ),
                         ),
-                        FilledButton.icon(
-                          onPressed: () => _open(null),
-                          icon: const Icon(Icons.add),
-                          label: const Text('Add clothing'),
-                        ),
+                        if (!widget.readOnlyTestMode)
+                          FilledButton.icon(
+                            onPressed: () => _open(null),
+                            icon: const Icon(Icons.add),
+                            label: const Text('Add clothing'),
+                          ),
                       ],
                     ),
                     Text(
@@ -171,13 +176,16 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (_recoveredPhotoPath case final path?) ...[
-                      const Text(
-                        'A photo from your last session was recovered. You can review it and add it as a new item.',
-                      ),
-                      OutlinedButton(
-                        onPressed: () => _open(null, recoveredPhotoPath: path),
-                        child: const Text('Review recovered photo'),
-                      ),
+                      if (!widget.readOnlyTestMode) ...[
+                        const Text(
+                          'A photo from your last session was recovered. You can review it and add it as a new item.',
+                        ),
+                        OutlinedButton(
+                          onPressed: () =>
+                              _open(null, recoveredPhotoPath: path),
+                          child: const Text('Review recovered photo'),
+                        ),
+                      ],
                     ],
                     if (_photoRecoveryFailed)
                       const Text(
@@ -362,7 +370,9 @@ class _WardrobeScreenState extends State<WardrobeScreen> {
                       margin: EdgeInsets.zero,
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
-                        onTap: () => _open(item),
+                        onTap: widget.readOnlyTestMode
+                            ? null
+                            : () => _open(item),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [

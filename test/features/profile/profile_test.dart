@@ -70,6 +70,32 @@ void main() {
     expect(importer.calls, 2);
   });
 
+  testWidgets('Profile offers a separate optional womenswear import', (
+    tester,
+  ) async {
+    final men = _FakeDemoImporter();
+    final women = _FakeDemoImporter();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProfileScreen(
+            store: _MemoryProfileStore(),
+            items: InMemoryWardrobeRepository().getAll(),
+            demoImporter: men,
+            womenswearImporter: women,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Import Demo Wardrobe'), findsOneWidget);
+    expect(find.text("Import Women's Demo Wardrobe"), findsOneWidget);
+    await tester.tap(find.text("Import Women's Demo Wardrobe"));
+    await tester.pumpAndSettle();
+    expect(women.calls, 1);
+    expect(men.calls, 0);
+  });
+
   testWidgets('saved style preferences reach local outfit ranking', (
     tester,
   ) async {

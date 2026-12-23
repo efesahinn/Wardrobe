@@ -51,3 +51,8 @@ app.*.map.json
 worker/.dev.vars
 worker/.dev.vars.*
 worker/.wrangler/
+
+# Smart Generate v3 model files are installed locally (tool/install_v3_models.dart), never committed
+/assets/ml/v3/*.onnx
+/assets/ml/v3/*.ort
+/assets/ml/v3/*.part

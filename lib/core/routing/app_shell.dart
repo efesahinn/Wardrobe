@@ -14,6 +14,7 @@ import '../../features/outfit_recommendations/data/http_stylist_service.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/data/file_profile_store.dart';
 import '../../features/profile/domain/profile_preferences.dart';
+import '../../features/smart_generate_v3/smart_generate_v3.dart';
 import '../../features/wardrobe/data/http_clothing_analysis_service.dart';
 import '../../features/wardrobe/data/sqlite_wardrobe_repository.dart';
 import '../../features/wardrobe/data/demo_wardrobe_importer.dart';
@@ -36,6 +37,8 @@ class AppShell extends StatefulWidget {
     this.profileStore,
     this.outfitJournal,
     this.stylistService,
+    this.smartGenerateV3,
+    this.enableSmartGenerateV3 = false,
   });
 
   final WardrobeRepository? wardrobeRepository;
@@ -46,12 +49,19 @@ class AppShell extends StatefulWidget {
   final OutfitJournal? outfitJournal;
   final StylistService? stylistService;
 
+  /// Experimental visual re-ranker. When null and [enableSmartGenerateV3] is
+  /// true, one is created here. Its switch is off by default, so Smart
+  /// Generate stays v2 until a user turns it on.
+  final SmartGenerateV3? smartGenerateV3;
+  final bool enableSmartGenerateV3;
+
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
   static const _titles = ['Home', 'Outfits', 'Wardrobe', 'Profile'];
+  static final _womenDemoSource = RegExp(r'^demo:women_\d{3}$');
   int _selectedIndex = 0;
   int _reuseRequest = 0;
   OutfitEntry? _reusedOutfit;
@@ -61,6 +71,10 @@ class _AppShellState extends State<AppShell> {
       widget.wardrobeRepository ?? SqliteWardrobeRepository();
   late final DemoWardrobeImporter _demoImporter = DemoWardrobeImporter(
     repository: _wardrobeRepository,
+  );
+  late final DemoWardrobeImporter _womenswearImporter = DemoWardrobeImporter(
+    repository: _wardrobeRepository,
+    collection: DemoWardrobeCollection.womenswear,
   );
   late final ClothingAnalysisService _clothingAnalysisService =
       widget.clothingAnalysisService ?? configuredClothingAnalysisService();
@@ -74,7 +88,14 @@ class _AppShellState extends State<AppShell> {
       widget.profileStore ?? FileProfileStore();
   late final Future<LearnedCompatibility?>? _compatibility =
       learnedCompatibilityEnabled ? loadLearnedCompatibility() : null;
+  late final SmartGenerateV3? _smartGenerateV3 =
+      widget.smartGenerateV3 ??
+      (widget.enableSmartGenerateV3 && smartGenerateV3Available
+          ? SmartGenerateV3()
+          : null);
   Future<List<ClothingItem>>? _wardrobeItems;
+  Future<List<ClothingItem>>? _womenTestItems;
+  bool _womenTestMode = false;
   int _journalVersion = 0;
   Set<OutfitOccasion> _profileStyles = const {};
 
@@ -82,6 +103,7 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     _weatherState.dispose();
     _calendarState.dispose();
+    if (widget.smartGenerateV3 == null) _smartGenerateV3?.dispose();
     super.dispose();
   }
 
@@ -94,12 +116,24 @@ class _AppShellState extends State<AppShell> {
   });
 
   void _refreshWardrobe() {
-    setState(() => _wardrobeItems = null);
+    setState(() {
+      _wardrobeItems = null;
+      _womenTestItems = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final items = _wardrobeItems ??= Future.sync(_wardrobeRepository.getAll);
+    final selectedItems = _womenTestMode
+        ? (_womenTestItems ??= items.then(
+            (all) => List.unmodifiable(
+              all.where(
+                (item) => _womenDemoSource.hasMatch(item.sourceId ?? ''),
+              ),
+            ),
+          ))
+        : items;
     return Scaffold(
       appBar: _selectedIndex == 0 || _selectedIndex == 1
           ? null
@@ -113,7 +147,8 @@ class _AppShellState extends State<AppShell> {
               calendarState: _calendarState,
             ),
             OutfitsScreen(
-              items: items,
+              items: selectedItems,
+              readOnlyTestMode: _womenTestMode,
               weatherState: _weatherState,
               calendarState: _calendarState,
               preferredStyles: _profileStyles,
@@ -124,10 +159,12 @@ class _AppShellState extends State<AppShell> {
               journal: widget.outfitJournal,
               onJournalChanged: () => setState(() => _journalVersion++),
               compatibility: _compatibility,
+              smartGenerateV3: _smartGenerateV3,
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,
-              items: items,
+              items: selectedItems,
+              readOnlyTestMode: _womenTestMode,
               onRefresh: _refreshWardrobe,
               analysisService: _clothingAnalysisService,
               onPhotoRecovered: () {
@@ -139,8 +176,13 @@ class _AppShellState extends State<AppShell> {
             ),
             ProfileScreen(
               store: _profileStore,
-              items: items,
+              items: selectedItems,
               demoImporter: _demoImporter,
+              womenswearImporter: _womenswearImporter,
+              womenTestMode: _womenTestMode,
+              onWomenTestModeChanged: (enabled) => setState(() {
+                _womenTestMode = enabled;
+              }),
               onWardrobeChanged: _refreshWardrobe,
               journal: widget.outfitJournal,
               journalVersion: _journalVersion,
