@@ -71,6 +71,7 @@ flutter:
   assets:
     - assets/demo_wardrobe/
     - assets/demo_wardrobe_women/
+    - assets/demo_wardrobe_women/
     - assets/ml/model_v1.json
     # Smart Generate v3: manifest is committed; the .onnx model files are
     # installed locally with tool/install_v3_models.dart (not in git).

@@ -15,6 +15,8 @@ class ProfileScreen extends StatefulWidget {
     required this.items,
     this.demoImporter,
     this.womenswearImporter,
+    this.womenTestMode = false,
+    this.onWomenTestModeChanged,
     this.onWardrobeChanged,
     this.journal,
     this.journalVersion = 0,
@@ -27,6 +29,8 @@ class ProfileScreen extends StatefulWidget {
   final Future<List<ClothingItem>> items;
   final DemoWardrobeImporter? demoImporter;
   final DemoWardrobeImporter? womenswearImporter;
+  final bool womenTestMode;
+  final ValueChanged<bool>? onWomenTestModeChanged;
   final VoidCallback? onWardrobeChanged;
   final OutfitJournal? journal;
   final int journalVersion;
@@ -256,16 +260,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                OutlinedButton.icon(
-                  onPressed: () => _openJournal(favoritesRoute),
-                  icon: const Icon(Icons.favorite_outline),
-                  label: const Text('Favorites'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => _openJournal(wearHistoryRoute),
-                  icon: const Icon(Icons.history),
-                  label: const Text('Wear History'),
-                ),
+                if (!widget.womenTestMode)
+                  OutlinedButton.icon(
+                    onPressed: () => _openJournal(favoritesRoute),
+                    icon: const Icon(Icons.favorite_outline),
+                    label: const Text('Favorites'),
+                  ),
+                if (!widget.womenTestMode)
+                  OutlinedButton.icon(
+                    onPressed: () => _openJournal(wearHistoryRoute),
+                    icon: const Icon(Icons.history),
+                    label: const Text('Wear History'),
+                  ),
                 if (widget.demoImporter != null)
                   OutlinedButton.icon(
                     onPressed: _importing
@@ -290,7 +296,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             if (_importMessage != null)
               Semantics(liveRegion: true, child: Text(_importMessage!)),
-            if (_history != null)
+            if (widget.onWomenTestModeChanged != null)
+              SwitchListTile.adaptive(
+                title: const Text("Women's demo test wardrobe"),
+                subtitle: const Text(
+                  'Show only imported women’s demo items in Wardrobe and Outfits. '
+                  'Testing is read-only; your clothing and journal stay untouched.',
+                ),
+                value: widget.womenTestMode,
+                onChanged: widget.onWomenTestModeChanged,
+              ),
+            if (!widget.womenTestMode && _history != null)
               FutureBuilder<List<OutfitEntry>>(
                 future: _history,
                 builder: (context, history) =>

@@ -61,6 +61,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   static const _titles = ['Home', 'Outfits', 'Wardrobe', 'Profile'];
+  static final _womenDemoSource = RegExp(r'^demo:women_\d{3}$');
   int _selectedIndex = 0;
   int _reuseRequest = 0;
   OutfitEntry? _reusedOutfit;
@@ -93,6 +94,8 @@ class _AppShellState extends State<AppShell> {
           ? SmartGenerateV3()
           : null);
   Future<List<ClothingItem>>? _wardrobeItems;
+  Future<List<ClothingItem>>? _womenTestItems;
+  bool _womenTestMode = false;
   int _journalVersion = 0;
   Set<OutfitOccasion> _profileStyles = const {};
 
@@ -113,12 +116,24 @@ class _AppShellState extends State<AppShell> {
   });
 
   void _refreshWardrobe() {
-    setState(() => _wardrobeItems = null);
+    setState(() {
+      _wardrobeItems = null;
+      _womenTestItems = null;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final items = _wardrobeItems ??= Future.sync(_wardrobeRepository.getAll);
+    final selectedItems = _womenTestMode
+        ? (_womenTestItems ??= items.then(
+            (all) => List.unmodifiable(
+              all.where(
+                (item) => _womenDemoSource.hasMatch(item.sourceId ?? ''),
+              ),
+            ),
+          ))
+        : items;
     return Scaffold(
       appBar: _selectedIndex == 0 || _selectedIndex == 1
           ? null
@@ -132,7 +147,8 @@ class _AppShellState extends State<AppShell> {
               calendarState: _calendarState,
             ),
             OutfitsScreen(
-              items: items,
+              items: selectedItems,
+              readOnlyTestMode: _womenTestMode,
               weatherState: _weatherState,
               calendarState: _calendarState,
               preferredStyles: _profileStyles,
@@ -147,7 +163,8 @@ class _AppShellState extends State<AppShell> {
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,
-              items: items,
+              items: selectedItems,
+              readOnlyTestMode: _womenTestMode,
               onRefresh: _refreshWardrobe,
               analysisService: _clothingAnalysisService,
               onPhotoRecovered: () {
@@ -159,9 +176,13 @@ class _AppShellState extends State<AppShell> {
             ),
             ProfileScreen(
               store: _profileStore,
-              items: items,
+              items: selectedItems,
               demoImporter: _demoImporter,
               womenswearImporter: _womenswearImporter,
+              womenTestMode: _womenTestMode,
+              onWomenTestModeChanged: (enabled) => setState(() {
+                _womenTestMode = enabled;
+              }),
               onWardrobeChanged: _refreshWardrobe,
               journal: widget.outfitJournal,
               journalVersion: _journalVersion,

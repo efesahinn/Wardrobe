@@ -46,6 +46,7 @@ class OutfitsScreen extends StatefulWidget {
     this.journalVersion = 0,
     this.compatibility,
     this.smartGenerateV3,
+    this.readOnlyTestMode = false,
   });
 
   final Future<List<ClothingItem>> items;
@@ -70,6 +71,7 @@ class OutfitsScreen extends StatefulWidget {
   /// Experimental visual re-ranker. Null hides the switch and keeps
   /// Smart Generate exactly as v2.
   final SmartGenerateV3? smartGenerateV3;
+  final bool readOnlyTestMode;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -201,6 +203,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   }
 
   Future<void> _saveFavorite(OutfitRecommendation outfit) async {
+    if (widget.readOnlyTestMode) return;
     final key = _favoriteKey(_occasion, outfit.items.map((item) => item.id));
     if (_savingFavorites.contains(key) || _favoriteKeys.contains(key)) return;
     setState(() => _savingFavorites.add(key));
@@ -231,6 +234,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   }
 
   Future<void> _logWear(OutfitRecommendation outfit) async {
+    if (widget.readOnlyTestMode) return;
     final key = _wearKey(outfit);
     if (_pending.contains(key) || _worn.contains(key)) return;
     setState(() => _pending.add(key));
@@ -389,6 +393,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   }
 
   Future<void> _openFavorites() async {
+    if (widget.readOnlyTestMode) return;
     final entry = await Navigator.of(context)
         .pushNamed<OutfitEntry>(favoritesRoute);
     if (mounted) await _refreshFavorites();
@@ -930,36 +935,42 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 ),
               ),
             ),
-            Text(
-              'AI STYLIST',
-              style: Theme.of(context).textTheme.labelLarge
-                  ?.copyWith(letterSpacing: 1.4, color: appMuted),
-            ),
-            Card.outlined(
-              margin: EdgeInsets.zero,
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    Text(
-                      'Describe your look',
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    const Text('Ask for an outfit in your own words.'),
-                    OutfitPromptField(
-                      controller: _promptController,
-                      aiOnly: true,
-                    ),
-                    FilledButton(
-                      onPressed: _submitStylist,
-                      child: const Text('Generate with AI'),
-                    ),
-                  ],
+            if (widget.readOnlyTestMode)
+              const Text(
+                "Women's demo test mode · only imported women’s items are used. Results are read-only.",
+              ),
+            if (!widget.readOnlyTestMode) ...[
+              Text(
+                'AI STYLIST',
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(letterSpacing: 1.4, color: appMuted),
+              ),
+              Card.outlined(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: [
+                      Text(
+                        'Describe your look',
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const Text('Ask for an outfit in your own words.'),
+                      OutfitPromptField(
+                        controller: _promptController,
+                        aiOnly: true,
+                      ),
+                      FilledButton(
+                        onPressed: _submitStylist,
+                        child: const Text('Generate with AI'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
             if (_loading)
               const LinearProgressIndicator(
                 semanticsLabel: 'Generating outfits',
@@ -990,11 +1001,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               for (var index = 0; index < results.length; index++)
                 _outfitCard(context, index, results[index]),
             ],
-            OutlinedButton.icon(
-              onPressed: _openFavorites,
-              icon: const Icon(Icons.favorite_outline),
-              label: const Text('Favorites'),
-            ),
+            if (!widget.readOnlyTestMode)
+              OutlinedButton.icon(
+                onPressed: _openFavorites,
+                icon: const Icon(Icons.favorite_outline),
+                label: const Text('Favorites'),
+              ),
           ],
         ),
       ),
@@ -1042,38 +1054,41 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: appMuted),
             ),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                IconButton.outlined(
-                  tooltip: isFavorite ? 'Saved to Favorites' : 'Save Favorite',
-                  constraints: const BoxConstraints.tightFor(
-                    width: 48,
-                    height: 48,
+            if (!widget.readOnlyTestMode)
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  IconButton.outlined(
+                    tooltip: isFavorite
+                        ? 'Saved to Favorites'
+                        : 'Save Favorite',
+                    constraints: const BoxConstraints.tightFor(
+                      width: 48,
+                      height: 48,
+                    ),
+                    onPressed:
+                        isFavorite || _savingFavorites.contains(favoriteKey)
+                        ? null
+                        : () => _saveFavorite(outfit),
+                    icon: Icon(
+                      isFavorite ? Icons.favorite : Icons.favorite_border,
+                    ),
                   ),
-                  onPressed:
-                      isFavorite || _savingFavorites.contains(favoriteKey)
-                      ? null
-                      : () => _saveFavorite(outfit),
-                  icon: Icon(
-                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                  FilledButton.icon(
+                    onPressed:
+                        _pending.contains(_wearKey(outfit)) ||
+                            _worn.contains(_wearKey(outfit))
+                        ? null
+                        : () => _logWear(outfit),
+                    icon: const Icon(Icons.check),
+                    label: Text(
+                      _worn.contains(_wearKey(outfit)) ? 'Worn' : 'I Wore This',
+                    ),
                   ),
-                ),
-                FilledButton.icon(
-                  onPressed:
-                      _pending.contains(_wearKey(outfit)) ||
-                          _worn.contains(_wearKey(outfit))
-                      ? null
-                      : () => _logWear(outfit),
-                  icon: const Icon(Icons.check),
-                  label: Text(
-                    _worn.contains(_wearKey(outfit)) ? 'Worn' : 'I Wore This',
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
             LayoutBuilder(
               builder: (context, constraints) {
                 final scale = MediaQuery.textScalerOf(context).scale(1);
