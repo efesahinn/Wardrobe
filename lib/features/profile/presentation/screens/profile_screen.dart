@@ -14,6 +14,7 @@ class ProfileScreen extends StatefulWidget {
     required this.store,
     required this.items,
     this.demoImporter,
+    this.womenswearImporter,
     this.onWardrobeChanged,
     this.journal,
     this.journalVersion = 0,
@@ -25,6 +26,7 @@ class ProfileScreen extends StatefulWidget {
   final ProfileStore store;
   final Future<List<ClothingItem>> items;
   final DemoWardrobeImporter? demoImporter;
+  final DemoWardrobeImporter? womenswearImporter;
   final VoidCallback? onWardrobeChanged;
   final OutfitJournal? journal;
   final int journalVersion;
@@ -155,14 +157,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _importDemo() async {
+  Future<void> _importDemo(DemoWardrobeImporter importer) async {
     if (_importing) return;
     setState(() {
       _importing = true;
       _importMessage = null;
     });
     try {
-      final result = await widget.demoImporter!.import();
+      final result = await importer.import();
       if (!mounted) return;
       if (result.imported > 0) widget.onWardrobeChanged?.call();
       setState(() {
@@ -266,9 +268,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 if (widget.demoImporter != null)
                   OutlinedButton.icon(
-                    onPressed: _importing ? null : _importDemo,
+                    onPressed: _importing
+                        ? null
+                        : () => _importDemo(widget.demoImporter!),
                     icon: const Icon(Icons.download_outlined),
                     label: const Text('Import Demo Wardrobe'),
+                  ),
+                if (widget.womenswearImporter != null)
+                  OutlinedButton.icon(
+                    onPressed: _importing
+                        ? null
+                        : () => _importDemo(widget.womenswearImporter!),
+                    icon: const Icon(Icons.download_outlined),
+                    label: const Text("Import Women's Demo Wardrobe"),
                   ),
               ],
             ),
