@@ -615,10 +615,21 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             itemsFuture != widget.items) {
           return;
         }
-        if (outcome.usedVisual) ranked = outcome.outfits;
-        v3Notice = outcome.usedVisual
+        var visualUsed = false;
+        if (outcome.usedVisual) {
+          final allowed = local.candidates.map(outfitIdentity).toSet();
+          final valid = outcome.outfits
+              .where((outfit) => allowed.contains(outfitIdentity(outfit)))
+              .toList();
+          if (valid.isNotEmpty) {
+            ranked = valid;
+            visualUsed = true;
+          }
+        }
+        v3Notice = visualUsed
             ? 'Experimental visual ranking (Smart Generate v3).'
-            : 'Visual ranking unavailable: ${outcome.fallbackReason}. '
+            : 'Visual ranking unavailable: '
+                  '${outcome.usedVisual ? 'invalid visual candidates' : outcome.fallbackReason}. '
                   'Showing Smart Generate v2.';
       }
       final recent = _recentSmart.putIfAbsent(_occasion, () => []);
@@ -959,6 +970,23 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     return 'Ranked by ${criteria.join(', ')}.';
   }
 
+  /// Old state can survive a Flutter hot reload. Never render multiple Smart
+  /// cards or a piece that is unsuitable for the current weather/occasion.
+  List<OutfitRecommendation> _visibleResults(
+    List<OutfitRecommendation> results,
+  ) {
+    if (_resultSource != _ResultSource.smart) return results;
+    if (results.isEmpty) return results;
+    final first = results.first;
+    final eligible = eligibleForOutfit(
+      first.items,
+      _occasion,
+      widget.weatherState.current?.temperatureC,
+      _currentSeason,
+    );
+    return eligible.length == first.items.length ? [first] : const [];
+  }
+
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     key: const PageStorageKey('outfits-scroll'),
@@ -1136,6 +1164,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 'Choose a method to generate outfits from your wardrobe.',
               ),
             if (_recommendations case final results?) ...[
+              if (results.isNotEmpty && _visibleResults(results).isEmpty)
+                const Text(
+                  'This outfit no longer suits the current conditions. '
+                  'Generate again.',
+                ),
               if (results.isNotEmpty &&
                   _localResults &&
                   _preferredStyles.isNotEmpty)
@@ -1151,8 +1184,8 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 const Text(
                   'Weather was not considered for these recommendations.',
                 ),
-              for (var index = 0; index < results.length; index++)
-                _outfitCard(context, index, results[index]),
+              for (final (index, outfit) in _visibleResults(results).indexed)
+                _outfitCard(context, index, outfit),
             ],
             if (!widget.readOnlyTestMode)
               OutlinedButton.icon(

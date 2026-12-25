@@ -30,10 +30,54 @@ class _Visual extends SmartGenerateV3 {
   }
 }
 
+class _InjectingVisual extends _Visual {
+  _InjectingVisual(this.shorts);
+  final ClothingItem shorts;
+
+  @override
+  Future<SmartGenerateV3Outcome> rerank({
+    required List<OutfitRecommendation> v2Candidates,
+    required List<OutfitRecommendation> v2Result,
+    required List<ClothingItem> wardrobe,
+    required List<OutfitRecommendation> Function(List<OutfitRecommendation>)
+    diversify,
+    Duration? timeBudget,
+  }) async {
+    calls++;
+    final first = v2Candidates.first;
+    final invalid = OutfitRecommendation(
+      [
+        for (final item in first.items)
+          item.category == ClothingCategory.bottoms ? shorts : item,
+      ],
+      first.score + 1000,
+      true,
+    );
+    return SmartGenerateV3Outcome(
+      outfits: [invalid, ...v2Candidates],
+      usedVisual: true,
+    );
+  }
+}
+
 class _Weather implements WeatherService {
   @override
   Future<CurrentWeather> fetchCurrent(WeatherCity city) =>
       Future.error(StateError('offline'));
+  @override
+  Future<List<WeatherCity>> searchCities(String query) async => const [];
+}
+
+class _CoolWeather implements WeatherService {
+  @override
+  Future<CurrentWeather> fetchCurrent(WeatherCity city) async =>
+      const CurrentWeather(
+        city: WeatherCity.izmir,
+        temperatureC: 15,
+        apparentTemperatureC: 15,
+        precipitationMm: 0,
+        weatherCode: 3,
+      );
   @override
   Future<List<WeatherCity>> searchCities(String query) async => const [];
 }
@@ -47,6 +91,66 @@ ClothingItem _item(String id, ClothingCategory category) => ClothingItem(
 );
 
 void main() {
+  testWidgets(
+    'v3 cannot insert shorts at 15 C in Generate, Regenerate or Swap',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 5000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final weather = WeatherState(_CoolWeather());
+      addTearDown(weather.dispose);
+      await weather.refresh();
+      const shorts = ClothingItem(
+        id: 'shorts',
+        name: 'Khaki Utility Shorts',
+        category: ClothingCategory.bottoms,
+        color: 'Khaki',
+        subcategory: 'Shorts',
+        season: ClothingSeason.summer,
+      );
+      final wardrobe = [
+        _item('top-a', ClothingCategory.tops),
+        _item('top-b', ClothingCategory.tops),
+        _item('pants-a', ClothingCategory.bottoms),
+        _item('pants-b', ClothingCategory.bottoms),
+        shorts,
+        _item('shoes', ClothingCategory.shoes),
+      ];
+      final visual = _InjectingVisual(shorts);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OutfitsScreen(
+              items: Future.value(wardrobe),
+              weatherState: weather,
+              smartGenerateV3: visual,
+              readOnlyTestMode: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Generate Outfits'));
+      await tester.pumpAndSettle();
+      expect(find.text('Outfit 1'), findsOneWidget);
+      expect(find.text('Outfit 2'), findsNothing);
+      expect(find.text('Khaki Utility Shorts'), findsNothing);
+      await tester.tap(find.text('Regenerate Outfit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Outfit 1'), findsOneWidget);
+      expect(find.text('Outfit 2'), findsNothing);
+      expect(find.text('Khaki Utility Shorts'), findsNothing);
+      final selectedPants = ['pants-a', 'pants-b'].firstWhere(
+        (id) => find.byKey(ValueKey('outfit-1-$id')).evaluate().isNotEmpty,
+      );
+      await tester.tap(find.byKey(ValueKey('outfit-1-$selectedPants')));
+      await tester.pumpAndSettle();
+      expect(find.text('Khaki Utility Shorts'), findsNothing);
+      final otherPants = selectedPants == 'pants-a' ? 'pants-b' : 'pants-a';
+      expect(find.widgetWithText(ListTile, otherPants), findsOneWidget);
+    },
+  );
+
   testWidgets('Quick Swap uses visual ranking and leaves other pieces fixed', (
     tester,
   ) async {
