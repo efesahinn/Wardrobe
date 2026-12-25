@@ -349,8 +349,8 @@ class SmartGenerateV3 {
     return (embeddings: embeddings, computed: computed);
   }
 
-  /// Completes when no background embedding job is running.
-  @visibleForTesting
+  /// Completes when no background embedding job is running. The UI uses this
+  /// to keep its first-generation progress state visible during preparation.
   Future<void> whenIdle() => _embedding;
 
   Future<void> dispose() async {
