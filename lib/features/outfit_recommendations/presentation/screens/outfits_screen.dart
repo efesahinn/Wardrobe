@@ -438,10 +438,15 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
 
   Future<void> _openFavorites() async {
     if (widget.readOnlyTestMode) return;
+
     final entry = await Navigator.of(context)
-        .pushNamed<OutfitEntry>(favoritesRoute);
+        .pushNamed(favoritesRoute);
+
     if (mounted) await _refreshFavorites();
-    if (mounted && entry != null) await _reuseSaved(entry);
+
+    if (mounted && entry is OutfitEntry) {
+      await _reuseSaved(entry);
+    }
   }
 
   Future<void> _submitStylist() async {

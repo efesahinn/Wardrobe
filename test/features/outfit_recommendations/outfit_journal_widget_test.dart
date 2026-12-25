@@ -238,6 +238,42 @@ void main() {
     );
   });
 
+  testWidgets('Outfits reuses a favorite returned by the named route', (
+    tester,
+  ) async {
+    final journal = InMemoryOutfitJournal();
+    final items = [shirt, trousers, shoes];
+    await journal.saveFavorite(OutfitOccasion.business, items);
+    await tester.pumpWidget(
+      WardrobeApp(
+        wardrobeRepository: InMemoryWardrobeRepository(initialItems: items),
+        outfitJournal: journal,
+        profileStore: MemoryProfileStore(),
+        weatherService: _Weather(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Outfits'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Favorites'));
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved outfit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use Outfit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Saved outfit ready to edit or wear.'), findsOneWidget);
+    for (final item in items) {
+      expect(find.byKey(ValueKey('outfit-1-${item.id}')), findsOneWidget);
+    }
+    expect(find.byTooltip('Saved to Favorites'), findsOneWidget);
+  });
+
   testWidgets('deleting a wear record restores the worn action', (
     tester,
   ) async {

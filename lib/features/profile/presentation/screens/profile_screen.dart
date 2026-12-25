@@ -88,13 +88,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _openJournal(String route) async {
-    final entry = await Navigator.of(context).pushNamed<OutfitEntry>(route);
+    final entry = await Navigator.of(context).pushNamed(route);
     if (!mounted) return;
+
     setState(() {
       _history = widget.journal?.history();
     });
+
     widget.onJournalChanged?.call();
-    if (entry != null) widget.onReuseOutfit?.call(entry);
+
+    if (entry is OutfitEntry) {
+      widget.onReuseOutfit?.call(entry);
+    }
   }
 
   Future<void> _save(ProfilePreferences value) async {
