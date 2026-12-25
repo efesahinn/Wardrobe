@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engine.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_selection.dart';
@@ -20,6 +23,209 @@ ClothingItem garment(
 );
 
 void main() {
+  test('100-item women catalog offers five distinct 15 C Casual bases', () {
+    final catalog = (jsonDecode(
+      File('assets/demo_wardrobe_women/demo_items.json').readAsStringSync(),
+    ) as List).cast<Map<String, dynamic>>();
+    final wardrobe = [
+      for (final raw in catalog)
+        ClothingItem(
+          id: raw['id'] as String,
+          name: raw['name'] as String,
+          category: ClothingCategory.values.byName(raw['category'] as String),
+          color: raw['color'] as String,
+          subcategory: raw['subcategory'] as String,
+          style: raw['style'] as String,
+          season: ClothingSeason.values.byName(raw['season'] as String),
+        ),
+    ];
+    const weather = CurrentWeather(
+      city: WeatherCity.izmir,
+      temperatureC: 15,
+      apparentTemperatureC: 15,
+      precipitationMm: 0,
+      weatherCode: 3,
+    );
+    List<OutfitRecommendation> ranked = [];
+    const OutfitEngine().recommend(
+      wardrobe: eligibleForOutfit(
+        wardrobe,
+        OutfitOccasion.casual,
+        15,
+        ClothingSeason.autumn,
+        weather,
+      ),
+      occasion: OutfitOccasion.casual,
+      season: ClothingSeason.autumn,
+      weather: weather,
+      onRankedCandidates: (all) => ranked = balancedCandidatePool(all),
+    );
+    final recent = <OutfitRecommendation>[];
+    for (var i = 0; i < 6; i++) {
+      final chosen = nextOutfit(ranked, recent);
+      expect(chosen, isNotNull, reason: 'suggestion $i');
+      recent.add(chosen!);
+    }
+    final bases = recent
+        .map(
+          (outfit) => outfit.items
+              .where(
+                (item) =>
+                    item.category == ClothingCategory.tops ||
+                    item.category == ClothingCategory.bottoms ||
+                    item.category == ClothingCategory.dresses,
+              )
+              .map((item) => item.id)
+              .join('|'),
+        )
+        .toSet();
+    expect(bases, hasLength(6));
+    for (final category in [ClothingCategory.tops, ClothingCategory.bottoms]) {
+      expect(
+        recent
+            .map(
+              (outfit) => outfit.items
+                  .where((item) => item.category == category)
+                  .map((item) => item.id)
+                  .firstOrNull,
+            )
+            .toSet()
+            .length,
+        greaterThanOrEqualTo(4),
+        reason: category.name,
+      );
+    }
+    expect(
+      recent.every(
+        (outfit) => outfit.items.every(
+          (item) => !item.name.toLowerCase().contains('shorts'),
+        ),
+      ),
+      isTrue,
+    );
+  });
+
+  test('balanced pool retains distinct bases beyond a crowded top rank', () {
+    final tops = [
+      for (var i = 0; i < 8; i++) garment('top-$i', ClothingCategory.tops),
+    ];
+    final bottoms = [
+      for (var i = 0; i < 8; i++)
+        garment('bottom-$i', ClothingCategory.bottoms),
+    ];
+    final ranked = <OutfitRecommendation>[
+      for (var i = 0; i < 80; i++)
+        OutfitRecommendation(
+          [tops[0], bottoms[0], garment('shoe-$i', ClothingCategory.shoes)],
+          100 - i ~/ 20,
+          true,
+        ),
+      for (var i = 1; i < 8; i++)
+        OutfitRecommendation(
+          [
+            tops[i],
+            bottoms[i],
+            garment('other-shoe-$i', ClothingCategory.shoes),
+          ],
+          95,
+          true,
+        ),
+    ];
+    final pool = balancedCandidatePool(ranked, limit: 12);
+    expect(pool, hasLength(12));
+    expect(pool.first, ranked.first);
+    expect(pool.map((outfit) => outfit.items.first.id).toSet(), hasLength(8));
+  });
+
+  test('regeneration prioritizes new bases while retaining quality floor', () {
+    final ranked = <OutfitRecommendation>[
+      for (var i = 0; i < 7; i++)
+        OutfitRecommendation(
+          [
+            garment('top-$i', ClothingCategory.tops),
+            garment('bottom-$i', ClothingCategory.bottoms),
+            garment('shoe-$i', ClothingCategory.shoes),
+            garment('coat-$i', ClothingCategory.outerwear),
+          ],
+          100 - i,
+          true,
+        ),
+      OutfitRecommendation(
+        [
+          garment('top-weak', ClothingCategory.tops),
+          garment('bottom-weak', ClothingCategory.bottoms),
+          garment('shoe-weak', ClothingCategory.shoes),
+        ],
+        50,
+        true,
+      ),
+    ];
+    final recent = <OutfitRecommendation>[];
+    for (var i = 0; i < 7; i++) {
+      final next = nextOutfit(ranked, recent)!;
+      expect(next.score, greaterThanOrEqualTo(94));
+      expect(recent.map(outfitIdentity), isNot(contains(outfitIdentity(next))));
+      recent.add(next);
+    }
+    expect(recent.first, ranked.first);
+    expect(recent.map((outfit) => outfit.items.first.id).toSet(), hasLength(7));
+    expect(nextOutfit(ranked, recent), isNull);
+  });
+
+  test('soft styling prefers refined shoes with tailored trousers', () {
+    final wardrobe = [
+      garment('Knit Sweater', ClothingCategory.tops, subcategory: 'Sweater'),
+      garment(
+        'Tailored Trousers',
+        ClothingCategory.bottoms,
+        subcategory: 'Trousers',
+      ),
+      garment('Loafers', ClothingCategory.shoes, subcategory: 'Loafers'),
+      garment(
+        'Running Shoes',
+        ClothingCategory.shoes,
+        subcategory: 'Running Shoes',
+      ),
+    ];
+    List<OutfitRecommendation> candidates = [];
+    const OutfitEngine().recommend(
+      wardrobe: wardrobe,
+      occasion: OutfitOccasion.casual,
+      season: ClothingSeason.spring,
+      onRankedCandidates: (ranked) => candidates = ranked,
+    );
+    expect(candidates, hasLength(2));
+    expect(candidates.first.items.last.id, 'Loafers');
+    expect(candidates.first.score - candidates.last.score, 4);
+  });
+
+  test('monochrome varied textures and oversized wide-leg stay valid', () {
+    ClothingItem item(String id, ClothingCategory category, String name) =>
+        ClothingItem(
+          id: id,
+          name: name,
+          category: category,
+          color: 'Black',
+          season: ClothingSeason.allSeasons,
+        );
+    final wardrobe = [
+      item('oversized', ClothingCategory.tops, 'Oversized Cotton Shirt'),
+      item('plain', ClothingCategory.tops, 'Plain Cotton Shirt'),
+      item('pants', ClothingCategory.bottoms, 'Wide-Leg Denim Trousers'),
+      item('shoes', ClothingCategory.shoes, 'Leather Loafers'),
+    ];
+    List<OutfitRecommendation> candidates = [];
+    const OutfitEngine().recommend(
+      wardrobe: wardrobe,
+      occasion: OutfitOccasion.casual,
+      season: ClothingSeason.spring,
+      onRankedCandidates: (ranked) => candidates = ranked,
+    );
+    expect(candidates, hasLength(2));
+    expect(candidates.first.score, candidates.last.score);
+    expect(candidates.every((outfit) => outfit.score > 0), isTrue);
+  });
+
   test(
     'Regenerate changes every category when a strong alternative exists',
     () {

@@ -106,7 +106,7 @@ class OutfitEngine {
                     _itemScore(a, occasion, season, weather, preferredStyles);
                 return difference != 0 ? difference : a.id.compareTo(b.id);
               }))
-              .take(3)
+              .take(5)
               .toList()
         : <ClothingItem>[];
     final normalized = _normalizeAll(wardrobe);
@@ -231,7 +231,119 @@ class OutfitEngine {
         pieces.any((item) => item.category == ClothingCategory.outerwear)) {
       score += 3;
     }
+    score += _stylingAdjustment(pieces, occasion);
     return score;
+  }
+
+  /// Small cross-garment hints. Missing metadata stays neutral; these never
+  /// replace weather/occasion eligibility or the learned compatibility score.
+  int _stylingAdjustment(List<ClothingItem> pieces, OutfitOccasion occasion) {
+    ClothingItem? piece(ClothingCategory category) {
+      for (final item in pieces) {
+        if (item.category == category) return item;
+      }
+      return null;
+    }
+
+    String type(ClothingItem? item) =>
+        '${item?.subcategory ?? ''} ${item?.name ?? ''}'.toLowerCase();
+    bool has(String value, List<String> terms) => terms.any(value.contains);
+    final top = type(piece(ClothingCategory.tops));
+    final bottom = type(piece(ClothingCategory.bottoms));
+    final dress = type(piece(ClothingCategory.dresses));
+    final shoes = type(piece(ClothingCategory.shoes));
+    final layer = type(piece(ClothingCategory.outerwear));
+    final refinedShoes = has(shoes, ['loafer', 'heel', 'flat', 'ankle boot']);
+    final ruggedShoes = has(shoes, ['hiking', 'trail', 'running']);
+    var points = 0;
+    // Styling hints are intentionally weaker than the existing occasion score.
+    if (has(bottom, ['tailored', 'pinstripe']) && refinedShoes) points += 2;
+    if (has(bottom, ['tailored', 'pinstripe']) && ruggedShoes) points -= 2;
+    if (bottom.contains('skirt') && refinedShoes) points += 1;
+    if (bottom.contains('skirt') && ruggedShoes) points -= 2;
+    if (has('$dress $bottom', ['satin', 'silk']) && ruggedShoes) points -= 2;
+    if (has('$top $bottom $dress', ['linen']) &&
+        has(layer, ['puffer', 'wool coat'])) {
+      points -= 2;
+    }
+    if (has(top, ['sweater', 'cardigan', 'knit']) &&
+        has(bottom, ['tailored', 'trousers'])) {
+      points += 1;
+    }
+    if (has(dress, ['evening', 'gown']) &&
+        has(layer, ['rain jacket', 'utility jacket'])) {
+      points -= 2;
+    }
+    if (occasion == OutfitOccasion.formal &&
+        has(dress, ['evening', 'gown']) &&
+        ruggedShoes) {
+      points -= 2;
+    }
+    if (has(top, ['fitted', 'slim']) &&
+        has(bottom, ['wide leg', 'wide-leg', 'palazzo'])) {
+      points += 1;
+    }
+    String? colorFamily(String color) {
+      final value = color.toLowerCase().trim();
+      if (value.isEmpty) return null;
+      const families = <String, List<String>>{
+        'black': ['black'],
+        'white': ['white', 'ivory', 'cream', 'ecru'],
+        'grey': ['grey', 'gray', 'charcoal'],
+        'beige': ['beige', 'camel', 'sand', 'tan'],
+        'brown': ['brown', 'chocolate'],
+        'blue': ['blue', 'navy', 'denim'],
+        'green': ['green', 'sage', 'olive', 'khaki'],
+        'red': ['red', 'burgundy'],
+        'pink': ['pink'],
+        'purple': ['purple', 'lilac'],
+        'yellow': ['yellow', 'gold'],
+        'orange': ['orange', 'rust'],
+      };
+      for (final entry in families.entries) {
+        if (entry.value.any(value.contains)) return entry.key;
+      }
+      return null;
+    }
+
+    final colors = [
+      for (final item in pieces)
+        if (colorFamily(item.color) case final String family) family,
+    ];
+    if (colors.length >= 3) {
+      const neutrals = {'black', 'white', 'grey', 'beige', 'brown'};
+      final accents = colors
+          .where((color) => !neutrals.contains(color))
+          .toSet();
+      if (accents.length >= 3) points -= 2;
+      if (accents.length == 1 &&
+          colors.length -
+                  colors.where((color) => !neutrals.contains(color)).length >=
+              2) {
+        points += 1;
+      }
+      if (colors.toSet().length == 1) {
+        const textures = [
+          'denim',
+          'knit',
+          'leather',
+          'cotton',
+          'satin',
+          'wool',
+        ];
+        final knownTextures = [
+          for (final item in pieces)
+            for (final texture in textures)
+              if (type(item).contains(texture)) texture,
+        ];
+        if (knownTextures.toSet().length >= 2) points += 1;
+        if (knownTextures.length >= 3 && knownTextures.toSet().length == 1) {
+          points -= 1;
+        }
+      }
+    }
+    // Monochrome and oversized silhouettes are valid; neither is penalized.
+    return points.clamp(-12, 12);
   }
 
   /// Normalizes each item once per ranking pass (keyed by identity, so an

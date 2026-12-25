@@ -5,6 +5,165 @@ import 'outfit_engine.dart';
 String outfitIdentity(OutfitRecommendation outfit) =>
     (outfit.items.map((item) => item.id).toList()..sort()).join('|');
 
+/// Keep strong candidates from different bases before the visual model's
+/// bounded pool. The second pass fills remaining space in quality order.
+List<OutfitRecommendation> balancedCandidatePool(
+  List<OutfitRecommendation> ranked, {
+  int limit = 500,
+}) {
+  if (ranked.isEmpty || limit <= 0) return const [];
+  final best = ranked.first.score;
+  final floor = best - (best.abs() * 0.15).clamp(12.0, 20.0);
+  final strong = ranked.takeWhile((outfit) => outfit.score >= floor).toList();
+  final selected = <OutfitRecommendation>[];
+  final chosen = <String>{};
+  final baseUse = <String, int>{};
+  final primaryUse = <String, int>{};
+  final secondaryUse = <String, int>{};
+  final shoeUse = <String, int>{};
+  final coatUse = <String, int>{};
+  String? idFor(OutfitRecommendation outfit, ClothingCategory category) {
+    for (final item in outfit.items) {
+      if (item.category == category) return item.id;
+    }
+    return null;
+  }
+
+  for (final outfit in strong) {
+    if (selected.length == limit) break;
+    final primary =
+        idFor(outfit, ClothingCategory.tops) ??
+        idFor(outfit, ClothingCategory.dresses);
+    final secondary = idFor(outfit, ClothingCategory.bottoms) ?? primary;
+    final shoe = idFor(outfit, ClothingCategory.shoes);
+    final coat = idFor(outfit, ClothingCategory.outerwear);
+    final base = '$primary|$secondary';
+    if ((baseUse[base] ?? 0) >= 2 ||
+        (primaryUse[primary] ?? 0) >= 16 ||
+        (secondaryUse[secondary] ?? 0) >= 16 ||
+        (shoeUse[shoe] ?? 0) >= 48 ||
+        (coat != null && (coatUse[coat] ?? 0) >= 64)) {
+      continue;
+    }
+    selected.add(outfit);
+    chosen.add(outfitIdentity(outfit));
+    baseUse[base] = (baseUse[base] ?? 0) + 1;
+    if (primary != null) primaryUse[primary] = (primaryUse[primary] ?? 0) + 1;
+    if (secondary != null) {
+      secondaryUse[secondary] = (secondaryUse[secondary] ?? 0) + 1;
+    }
+    if (shoe != null) shoeUse[shoe] = (shoeUse[shoe] ?? 0) + 1;
+    if (coat != null) coatUse[coat] = (coatUse[coat] ?? 0) + 1;
+  }
+  for (final outfit in strong) {
+    if (selected.length == limit) break;
+    if (chosen.add(outfitIdentity(outfit))) selected.add(outfit);
+  }
+  selected.sort((a, b) {
+    final score = b.score.compareTo(a.score);
+    return score != 0 ? score : outfitIdentity(a).compareTo(outfitIdentity(b));
+  });
+  return List.unmodifiable(selected);
+}
+
+String? _colorFamily(String color) {
+  final value = color.toLowerCase().trim();
+  if (value.isEmpty) return null;
+  const families = <String, List<String>>{
+    'white': ['white', 'ivory', 'cream', 'ecru', 'oatmeal'],
+    'beige': ['beige', 'tan', 'camel', 'sand', 'stone'],
+    'brown': ['brown', 'chocolate', 'espresso'],
+    'grey': ['grey', 'gray', 'charcoal', 'silver'],
+    'blue': ['blue', 'navy', 'denim', 'indigo'],
+    'green': ['green', 'olive', 'sage', 'khaki'],
+    'red': ['red', 'burgundy', 'rust'],
+  };
+  for (final entry in families.entries) {
+    if (entry.value.any(value.contains)) return entry.key;
+  }
+  return value;
+}
+
+String? _visualType(ClothingItem item) {
+  final text = '${item.subcategory ?? ''} ${item.name}'.toLowerCase();
+  const types = <String, List<String>>{
+    'knit': ['cardigan', 'sweater', 'turtleneck', 'knit'],
+    'tee': ['t-shirt', 'baby tee', 'boxy tee'],
+    'shirt': ['poplin shirt', 'oxford shirt', 'button-down'],
+    'jeans': ['jeans', 'denim trousers'],
+    'tailored': ['tailored trousers', 'pinstripe trousers'],
+    'skirt': ['skirt'],
+    'sneakers': ['sneakers', 'runner'],
+    'boots': ['boots'],
+    'loafers': ['loafers'],
+    'coat': ['wool coat', 'long coat'],
+    'jacket': ['jacket', 'blazer'],
+  };
+  for (final entry in types.entries) {
+    if (entry.value.any(text.contains)) return entry.key;
+  }
+  return null;
+}
+
+double _pieceSimilarity(ClothingItem? a, ClothingItem? b) {
+  if (a == null || b == null) return 0;
+  if (a.id == b.id) return 1;
+  var similarity = 0.0;
+  final colorA = _colorFamily(a.color);
+  if (colorA != null && colorA == _colorFamily(b.color)) similarity += 0.25;
+  final typeA = _visualType(a);
+  if (typeA != null && typeA == _visualType(b)) similarity += 0.20;
+  return similarity;
+}
+
+ClothingItem? _piece(OutfitRecommendation outfit, ClothingCategory category) {
+  for (final item in outfit.items) {
+    if (item.category == category) return item;
+  }
+  return null;
+}
+
+String _baseIdentity(OutfitRecommendation outfit) =>
+    (outfit.items
+            .where(
+              (item) =>
+                  item.category == ClothingCategory.tops ||
+                  item.category == ClothingCategory.bottoms ||
+                  item.category == ClothingCategory.dresses,
+            )
+            .map((item) => item.id)
+            .toList()
+          ..sort())
+        .join('|');
+
+double _similarity(OutfitRecommendation a, OutfitRecommendation b) {
+  final dressA = _piece(a, ClothingCategory.dresses);
+  final dressB = _piece(b, ClothingCategory.dresses);
+  final base = dressA != null || dressB != null
+      ? 0.70 * _pieceSimilarity(dressA, dressB)
+      : 0.35 *
+                _pieceSimilarity(
+                  _piece(a, ClothingCategory.tops),
+                  _piece(b, ClothingCategory.tops),
+                ) +
+            0.35 *
+                _pieceSimilarity(
+                  _piece(a, ClothingCategory.bottoms),
+                  _piece(b, ClothingCategory.bottoms),
+                );
+  return base +
+      0.15 *
+          _pieceSimilarity(
+            _piece(a, ClothingCategory.shoes),
+            _piece(b, ClothingCategory.shoes),
+          ) +
+      0.15 *
+          _pieceSimilarity(
+            _piece(a, ClothingCategory.outerwear),
+            _piece(b, ClothingCategory.outerwear),
+          );
+}
+
 /// Picks one strong unseen outfit. Recent suggestions affect this session only;
 /// they never change the user's persisted wear history.
 OutfitRecommendation? nextOutfit(
@@ -20,40 +179,33 @@ OutfitRecommendation? nextOutfit(
   if (recent.isEmpty) return available.first;
   final best = ranked.first.score;
   final window = (best.abs() * 0.10).clamp(8.0, 16.0);
-  final pool = available
-      .where((outfit) => best - outfit.score <= window)
-      .take(500);
+  final pool = available.where((outfit) => best - outfit.score <= window);
   OutfitRecommendation? winner;
-  var fewestShared = 1 << 30;
-  var leastRecentUse = 1 << 30;
-  final currentIds = recent.last.items.map((item) => item.id).toSet();
-  final recentCounts = <String, int>{};
-  for (final shown in recent.reversed.take(8)) {
-    for (final item in shown.items) {
-      recentCounts[item.id] = (recentCounts[item.id] ?? 0) + 1;
-    }
-  }
+  var bestValue = double.negativeInfinity;
+  final history = recent.reversed.take(8).toList();
+  final recentBases = history.map(_baseIdentity).toSet();
   for (final candidate in pool) {
-    final shared = candidate.items
-        .where((item) => currentIds.contains(item.id))
-        .length;
-    final recentUse = candidate.items.fold<int>(
-      0,
-      (sum, item) => sum + (recentCounts[item.id] ?? 0),
-    );
+    final quality = 1 - (best - candidate.score) / window;
+    final currentSimilarity = _similarity(candidate, recent.last);
+    final historySimilarity = history
+        .map((shown) => _similarity(candidate, shown))
+        .reduce((a, b) => a > b ? a : b);
+    final repeatedBase = recentBases.contains(_baseIdentity(candidate)) ? 1 : 0;
+    final value =
+        0.18 * quality -
+        0.55 * currentSimilarity -
+        0.30 * historySimilarity -
+        0.25 * repeatedBase;
     if (winner == null ||
-        shared < fewestShared ||
-        (shared == fewestShared && recentUse < leastRecentUse) ||
-        (shared == fewestShared &&
-            recentUse == leastRecentUse &&
+        value > bestValue ||
+        (value == bestValue &&
             (candidate.score > winner.score ||
                 (candidate.score == winner.score &&
                     outfitIdentity(candidate)
                             .compareTo(outfitIdentity(winner)) <
                         0)))) {
       winner = candidate;
-      fewestShared = shared;
-      leastRecentUse = recentUse;
+      bestValue = value;
     }
   }
   return winner;
