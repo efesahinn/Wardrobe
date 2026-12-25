@@ -15,8 +15,10 @@ import '../../../smart_generate_v3/smart_generate_v3.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../../weather/domain/weather_state.dart';
+import '../../../weather/domain/weather.dart';
 import '../../../weather/presentation/weather_condition.dart';
 import '../../domain/outfit_engine.dart';
+import '../../domain/outfit_selection.dart';
 import '../../domain/calendar_occasion.dart';
 import '../../domain/learned_compatibility.dart';
 import '../../domain/outfit_journal.dart';
@@ -26,6 +28,42 @@ import '../widgets/outfit_prompt_field.dart';
 import '../widgets/occasion_row.dart';
 
 enum _ResultSource { smart, ai, fallback, saved }
+
+typedef _LocalRankingInput = (
+  List<ClothingItem>,
+  OutfitOccasion,
+  ClothingSeason,
+  CurrentWeather?,
+  Set<OutfitOccasion>,
+  LearnedCompatibility?,
+);
+
+({
+  List<OutfitRecommendation> result,
+  List<OutfitRecommendation> candidates,
+  int learned,
+  int rules,
+})
+_rankLocally(_LocalRankingInput input) {
+  final (wardrobe, occasion, season, weather, styles, compatibility) = input;
+  final diagnostics = ScoringDiagnostics();
+  List<OutfitRecommendation> candidates = const [];
+  final result = OutfitEngine(compatibility: compatibility).recommend(
+    wardrobe: wardrobe,
+    occasion: occasion,
+    season: season,
+    weather: weather,
+    preferredStyles: styles,
+    diagnostics: diagnostics,
+    onRankedCandidates: (ranked) => candidates = ranked.take(500).toList(),
+  );
+  return (
+    result: result,
+    candidates: candidates,
+    learned: diagnostics.learned,
+    rules: diagnostics.rules,
+  );
+}
 
 class OutfitsScreen extends StatefulWidget {
   const OutfitsScreen({
@@ -102,6 +140,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   );
   LearnedCompatibility? _learned;
   bool _v3Enabled = false;
+  List<OutfitRecommendation>? _rankedSmart;
+  String? _smartRankingNotice;
+  final Map<OutfitOccasion, List<OutfitRecommendation>> _recentSmart = {};
 
   OutfitEngine get _engine => OutfitEngine(compatibility: _learned);
 
@@ -428,6 +469,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
 
   void _invalidate() {
     _generationId++;
+    _rankedSmart = null;
+    _smartRankingNotice = null;
+    _recentSmart.clear();
     _recommendations = null;
     _loading = false;
     _error = false;
@@ -457,11 +501,48 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   }
 
   Future<void> _setV3Enabled(bool enabled) async {
-    setState(() => _v3Enabled = enabled);
+    setState(() {
+      _v3Enabled = enabled;
+      _invalidate();
+    });
     await widget.smartGenerateV3?.setEnabled(enabled);
   }
 
-  Future<void> _generate() async {
+  Future<void> _generate({bool regenerate = false}) async {
+    if (regenerate && _rankedSmart != null) {
+      final recent = _recentSmart.putIfAbsent(_occasion, () => []);
+      final next = nextOutfit(_rankedSmart!, recent);
+      if (next == null) {
+        if (_rankedSmart!.isEmpty) {
+          setState(() => _notice = 'No suitable outfit is available.');
+          return;
+        }
+        final current = _recommendations?.isNotEmpty == true
+            ? outfitIdentity(_recommendations!.first)
+            : null;
+        final recycled = _rankedSmart!.firstWhere(
+          (outfit) => outfitIdentity(outfit) != current,
+          orElse: () => _rankedSmart!.first,
+        );
+        setState(() {
+          _recommendations = [recycled];
+          recent
+            ..clear()
+            ..add(recycled);
+          _notice = outfitIdentity(recycled) == current
+              ? 'Only one suitable outfit is available.'
+              : 'Strong distinct outfits are exhausted. '
+                    'Showing the best available alternative.';
+        });
+      } else {
+        setState(() {
+          _recommendations = [next];
+          recent.add(next);
+          _notice = _smartRankingNotice;
+        });
+      }
+      return;
+    }
     final generation = ++_generationId;
     final itemsFuture = widget.items;
     setState(() {
@@ -481,36 +562,68 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           itemsFuture != widget.items) {
         return;
       }
-      final scoring = ScoringDiagnostics();
-      final v3 = _v3Enabled ? widget.smartGenerateV3 : null;
-      List<OutfitRecommendation>? candidates;
-      final engine = _engine;
-      var result = engine.recommend(
-        wardrobe: wardrobe,
-        occasion: _occasion,
-        season: _currentSeason,
-        weather: widget.weatherState.current,
-        preferredStyles: styles,
-        diagnostics: scoring,
-        onRankedCandidates: v3 == null
-            ? null
-            : (List<OutfitRecommendation> ranked) => candidates = ranked,
+      final eligible = eligibleForOutfit(
+        wardrobe,
+        _occasion,
+        widget.weatherState.current?.temperatureC,
+        _currentSeason,
+        widget.weatherState.current,
       );
+      final v3 = _v3Enabled ? widget.smartGenerateV3 : null;
+      final input = (
+        eligible,
+        _occasion,
+        _currentSeason,
+        widget.weatherState.current,
+        styles,
+        _learned,
+      );
+      final local = eligible.length > 30
+          ? await compute(_rankLocally, input)
+          : _rankLocally(input);
+      if (!mounted ||
+          generation != _generationId ||
+          itemsFuture != widget.items) {
+        return;
+      }
+      final result = local.result;
       if (kDebugMode) {
         debugPrint(
-          'smart_generate scoring=learned:${scoring.learned},rules:${scoring.rules} version=${_learned?.modelVersion ?? 'none'}',
+          'smart_generate scoring=learned:${local.learned},rules:${local.rules} version=${_learned?.modelVersion ?? 'none'}',
         );
       }
       String? v3Notice;
+      var ranked = local.candidates;
       if (v3 != null) {
         SmartGenerateV3Outcome outcome;
         try {
           outcome = await v3.rerank(
-            v2Candidates: candidates ?? const [],
+            v2Candidates: ranked,
             v2Result: result,
-            wardrobe: wardrobe,
-            diversify: engine.diversify,
+            wardrobe: eligible,
+            diversify: (outfits) => outfits,
           );
+          if (!outcome.usedVisual &&
+              outcome.fallbackReason ==
+                  'garment embeddings still being prepared') {
+            if (mounted && generation == _generationId) {
+              setState(
+                () => _notice = 'Preparing visual model and garment photos…',
+              );
+            }
+            try {
+              await v3.whenIdle().timeout(const Duration(seconds: 30));
+              if (!mounted || generation != _generationId) return;
+              outcome = await v3.rerank(
+                v2Candidates: ranked,
+                v2Result: result,
+                wardrobe: eligible,
+                diversify: (outfits) => outfits,
+              );
+            } on TimeoutException {
+              // Keep the existing v2 fallback if initial preparation is slow.
+            }
+          }
         } catch (error) {
           outcome = SmartGenerateV3Outcome(
             outfits: result,
@@ -523,18 +636,36 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             itemsFuture != widget.items) {
           return;
         }
-        result = outcome.outfits;
-        v3Notice = outcome.usedVisual
+        var visualUsed = false;
+        if (outcome.usedVisual) {
+          final allowed = local.candidates.map(outfitIdentity).toSet();
+          final valid = outcome.outfits
+              .where((outfit) => allowed.contains(outfitIdentity(outfit)))
+              .toList();
+          if (valid.isNotEmpty) {
+            ranked = valid;
+            visualUsed = true;
+          }
+        }
+        v3Notice = visualUsed
             ? 'Experimental visual ranking (Smart Generate v3).'
-            : 'Visual ranking unavailable: ${outcome.fallbackReason}. '
+            : 'Visual ranking unavailable: '
+                  '${outcome.usedVisual ? 'invalid visual candidates' : outcome.fallbackReason}. '
                   'Showing Smart Generate v2.';
       }
+      final recent = _recentSmart.putIfAbsent(_occasion, () => []);
+      final chosen = nextOutfit(ranked, recent);
       setState(() {
+        _rankedSmart = ranked;
+        _smartRankingNotice = v3Notice;
+        if (chosen != null) recent.add(chosen);
         _preferredStyles = styles;
         _localResults = true;
         _resultSource = _ResultSource.smart;
-        _recommendations = result;
-        _notice = v3Notice;
+        _recommendations = chosen == null ? const [] : [chosen];
+        _notice = chosen == null && ranked.isNotEmpty
+            ? 'No different suitable outfit is available.'
+            : v3Notice;
         _loading = false;
       });
     } catch (_) {
@@ -698,7 +829,13 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     logAiFallback('stylist', 'rule_based');
     setState(() {
       _recommendations = _engine.recommend(
-        wardrobe: wardrobe,
+        wardrobe: eligibleForOutfit(
+          wardrobe,
+          _occasion,
+          widget.weatherState.current?.temperatureC,
+          _currentSeason,
+          widget.weatherState.current,
+        ),
         occasion: _occasion,
         season: _currentSeason,
         weather: widget.weatherState.current,
@@ -721,10 +858,16 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     if (ready != null) await ready;
     if (!mounted || token != _generationId) return;
     final scoring = ScoringDiagnostics();
-    final alternatives = _engine.rankAlternatives(
+    var alternatives = _engine.rankAlternatives(
       outfit: outfits[outfitIndex],
       selected: selected,
-      wardrobe: wardrobe,
+      wardrobe: eligibleForOutfit(
+        wardrobe,
+        _occasion,
+        widget.weatherState.current?.temperatureC,
+        _currentSeason,
+        widget.weatherState.current,
+      ),
       occasion: _occasion,
       season: _currentSeason,
       weather: widget.weatherState.current,
@@ -735,6 +878,32 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       debugPrint(
         'quick_swap scoring=learned:${scoring.learned},rules:${scoring.rules} version=${_learned?.modelVersion ?? 'none'}',
       );
+    }
+    var swapRanking = 'Ranked by outfit compatibility (v2).';
+    final v3 = _v3Enabled ? widget.smartGenerateV3 : null;
+    if (v3 != null && alternatives.isNotEmpty) {
+      final byKey = {
+        for (final alternative in alternatives)
+          outfitIdentity(alternative.outfit): alternative,
+      };
+      try {
+        final outcome = await v3.rerank(
+          v2Candidates: [for (final entry in alternatives) entry.outfit],
+          v2Result: [for (final entry in alternatives) entry.outfit],
+          wardrobe: wardrobe,
+          diversify: (ranked) => ranked,
+        );
+        if (outcome.usedVisual) {
+          alternatives = [
+            for (final outfit in outcome.outfits)
+              if (byKey.containsKey(outfitIdentity(outfit)))
+                SwapAlternative(byKey[outfitIdentity(outfit)]!.item, outfit),
+          ];
+          swapRanking = 'Ranked with visual compatibility (v3).';
+        }
+      } catch (_) {
+        // Local v2 order remains available when visual ranking fails.
+      }
     }
     if (!mounted) return;
     await showModalBottomSheet<void>(
@@ -765,6 +934,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 ],
               ),
               const SizedBox(height: 8),
+              Text(swapRanking),
               if (alternatives.isEmpty)
                 Text(
                   'No other ${selected.category.label.toLowerCase()} in your wardrobe.',
@@ -791,6 +961,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                       final updated = [..._recommendations!];
                       updated[outfitIndex] = alternative.outfit;
                       _recommendations = updated;
+                      if (_resultSource == _ResultSource.smart) {
+                        _recentSmart
+                            .putIfAbsent(_occasion, () => [])
+                            .add(alternative.outfit);
+                      }
                       if (_aiExplanations.isNotEmpty) {
                         final explanations = [..._aiExplanations];
                         explanations[outfitIndex] = '';
@@ -817,6 +992,24 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       if (outfit.weatherConsidered) 'current weather',
     ];
     return 'Ranked by ${criteria.join(', ')}.';
+  }
+
+  /// Old state can survive a Flutter hot reload. Never render multiple Smart
+  /// cards or a piece that is unsuitable for the current weather/occasion.
+  List<OutfitRecommendation> _visibleResults(
+    List<OutfitRecommendation> results,
+  ) {
+    if (_resultSource != _ResultSource.smart) return results;
+    if (results.isEmpty) return results;
+    final first = results.first;
+    final eligible = eligibleForOutfit(
+      first.items,
+      _occasion,
+      widget.weatherState.current?.temperatureC,
+      _currentSeason,
+      widget.weatherState.current,
+    );
+    return eligible.length == first.items.length ? [first] : const [];
   }
 
   @override
@@ -928,8 +1121,16 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                         onChanged: _setV3Enabled,
                       ),
                     FilledButton(
-                      onPressed: _generate,
-                      child: const Text('Generate Outfits'),
+                      onPressed: _loading
+                          ? null
+                          : () => _generate(
+                              regenerate: _resultSource == _ResultSource.smart,
+                            ),
+                      child: Text(
+                        _resultSource == _ResultSource.smart
+                            ? 'Regenerate Outfit'
+                            : 'Generate Outfits',
+                      ),
                     ),
                   ],
                 ),
@@ -972,8 +1173,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               ),
             ],
             if (_loading)
-              const LinearProgressIndicator(
-                semanticsLabel: 'Generating outfits',
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  LinearProgressIndicator(semanticsLabel: 'Generating outfits'),
+                  Text('Finding your best outfit…'),
+                ],
               ),
             if (_notice != null) Text(_notice!),
             if (_acceptedCalendarReason != null) Text(_acceptedCalendarReason!),
@@ -984,6 +1189,11 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                 'Choose a method to generate outfits from your wardrobe.',
               ),
             if (_recommendations case final results?) ...[
+              if (results.isNotEmpty && _visibleResults(results).isEmpty)
+                const Text(
+                  'This outfit no longer suits the current conditions. '
+                  'Generate again.',
+                ),
               if (results.isNotEmpty &&
                   _localResults &&
                   _preferredStyles.isNotEmpty)
@@ -991,15 +1201,16 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                   'Ranked with your saved style preferences for ${_occasion.label}.',
                 ),
               if (results.isEmpty)
-                const Text(
-                  'Not enough clothing yet. Add a top and bottom or a dress, plus shoes.',
+                Text(
+                  'Not enough suitable clothing for ${_occasion.label}. '
+                  'Add a top and bottom or a dress, plus suitable shoes.',
                 ),
               if (results.isNotEmpty && !results.first.weatherConsidered)
                 const Text(
                   'Weather was not considered for these recommendations.',
                 ),
-              for (var index = 0; index < results.length; index++)
-                _outfitCard(context, index, results[index]),
+              for (final (index, outfit) in _visibleResults(results).indexed)
+                _outfitCard(context, index, outfit),
             ],
             if (!widget.readOnlyTestMode)
               OutlinedButton.icon(

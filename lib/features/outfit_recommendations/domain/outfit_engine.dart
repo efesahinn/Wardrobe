@@ -99,32 +99,42 @@ class OutfitEngine {
 
     final needsOuterwear = _needsOuterwear(season, weather);
     final outerwear = byCategory[ClothingCategory.outerwear] ?? [];
-    final bestOuterwear = needsOuterwear && outerwear.isNotEmpty
+    final outerwearChoices = needsOuterwear && outerwear.isNotEmpty
         ? ([...outerwear]..sort((a, b) {
                 final difference =
                     _itemScore(b, occasion, season, weather, preferredStyles) -
                     _itemScore(a, occasion, season, weather, preferredStyles);
                 return difference != 0 ? difference : a.id.compareTo(b.id);
               }))
-              .first
-        : null;
+              .take(3)
+              .toList()
+        : <ClothingItem>[];
     final normalized = _normalizeAll(wardrobe);
     final candidates = <OutfitRecommendation>[];
     for (final base in bases) {
-      final pieces = [...base];
-      if (bestOuterwear != null) pieces.add(bestOuterwear);
-      final score = _scorePieces(
-        pieces,
-        occasion,
-        season,
-        weather,
-        preferredStyles,
-        normalized,
-        diagnostics,
-      );
-      candidates.add(
-        OutfitRecommendation(List.unmodifiable(pieces), score, weather != null),
-      );
+      for (final coat
+          in outerwearChoices.isEmpty
+              ? <ClothingItem?>[null]
+              : outerwearChoices) {
+        final pieces = [...base];
+        if (coat != null) pieces.add(coat);
+        final score = _scorePieces(
+          pieces,
+          occasion,
+          season,
+          weather,
+          preferredStyles,
+          normalized,
+          diagnostics,
+        );
+        candidates.add(
+          OutfitRecommendation(
+            List.unmodifiable(pieces),
+            score,
+            weather != null,
+          ),
+        );
+      }
     }
     candidates.sort((a, b) {
       final difference = b.score.compareTo(a.score);

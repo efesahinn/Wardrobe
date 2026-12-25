@@ -7,6 +7,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:wardrobe_plus/app.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/data/in_memory_outfit_journal.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engine.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_selection.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/profile/domain/profile_preferences.dart';
 import 'package:wardrobe_plus/features/smart_generate_v3/data/embedding_cache.dart';
@@ -60,6 +61,45 @@ class _Weather implements WeatherService {
 
 void main() {
   setUpAll(sqfliteFfiInit);
+  test('15 C women catalog avoids shorts and keeps all occasions viable', () {
+    final wardrobe = _catalogItems(_catalog());
+    const weather = CurrentWeather(
+      city: WeatherCity.izmir,
+      temperatureC: 15,
+      apparentTemperatureC: 15,
+      precipitationMm: 0,
+      weatherCode: 3,
+    );
+    for (final occasion in OutfitOccasion.values) {
+      final eligible = eligibleForOutfit(
+        wardrobe,
+        occasion,
+        weather.temperatureC,
+        ClothingSeason.autumn,
+      );
+      final results = const OutfitEngine().recommend(
+        wardrobe: eligible,
+        occasion: occasion,
+        season: ClothingSeason.autumn,
+        weather: weather,
+      );
+      expect(results, isNotEmpty, reason: occasion.name);
+      for (final outfit in results) {
+        expect(
+          outfit.items.any(
+            (item) => item.subcategory?.toLowerCase() == 'shorts',
+          ),
+          isFalse,
+        );
+        expect(
+          outfit.items.every(
+            (item) => item.sourceId!.startsWith('demo:women_'),
+          ),
+          isTrue,
+        );
+      }
+    }
+  });
   test('100 women catalog items make complete outfits in all occasions', () {
     final wardrobe = _catalogItems(_catalog());
     expect(wardrobe, hasLength(100));

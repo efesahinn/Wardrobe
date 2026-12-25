@@ -376,6 +376,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Generate Outfits'));
       await tester.tap(find.text('Generate Outfits'));
+      // The larger wardrobe is scored in an isolate; let that real async
+      // computation finish before advancing the widget test clock.
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 500)),
+      );
       await tester.pumpAndSettle();
       for (final id in expected) {
         expect(find.byKey(ValueKey('outfit-1-$id')), findsOneWidget);
