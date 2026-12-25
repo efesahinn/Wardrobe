@@ -141,6 +141,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   LearnedCompatibility? _learned;
   bool _v3Enabled = false;
   List<OutfitRecommendation>? _rankedSmart;
+  String? _smartRankingNotice;
   final Map<OutfitOccasion, List<OutfitRecommendation>> _recentSmart = {};
 
   OutfitEngine get _engine => OutfitEngine(compatibility: _learned);
@@ -469,6 +470,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   void _invalidate() {
     _generationId++;
     _rankedSmart = null;
+    _smartRankingNotice = null;
     _recentSmart.clear();
     _recommendations = null;
     _loading = false;
@@ -511,14 +513,32 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       final recent = _recentSmart.putIfAbsent(_occasion, () => []);
       final next = nextOutfit(_rankedSmart!, recent);
       if (next == null) {
-        setState(() => _notice = 'No different suitable outfit is available.');
+        if (_rankedSmart!.isEmpty) {
+          setState(() => _notice = 'No suitable outfit is available.');
+          return;
+        }
+        final current = _recommendations?.isNotEmpty == true
+            ? outfitIdentity(_recommendations!.first)
+            : null;
+        final recycled = _rankedSmart!.firstWhere(
+          (outfit) => outfitIdentity(outfit) != current,
+          orElse: () => _rankedSmart!.first,
+        );
+        setState(() {
+          _recommendations = [recycled];
+          recent
+            ..clear()
+            ..add(recycled);
+          _notice = outfitIdentity(recycled) == current
+              ? 'Only one suitable outfit is available.'
+              : 'Strong distinct outfits are exhausted. '
+                    'Showing the best available alternative.';
+        });
       } else {
         setState(() {
           _recommendations = [next];
           recent.add(next);
-          _notice = _v3Enabled && widget.smartGenerateV3 != null
-              ? _notice
-              : null;
+          _notice = _smartRankingNotice;
         });
       }
       return;
@@ -547,6 +567,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         _occasion,
         widget.weatherState.current?.temperatureC,
         _currentSeason,
+        widget.weatherState.current,
       );
       final v3 = _v3Enabled ? widget.smartGenerateV3 : null;
       final input = (
@@ -636,6 +657,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       final chosen = nextOutfit(ranked, recent);
       setState(() {
         _rankedSmart = ranked;
+        _smartRankingNotice = v3Notice;
         if (chosen != null) recent.add(chosen);
         _preferredStyles = styles;
         _localResults = true;
@@ -812,6 +834,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
           _occasion,
           widget.weatherState.current?.temperatureC,
           _currentSeason,
+          widget.weatherState.current,
         ),
         occasion: _occasion,
         season: _currentSeason,
@@ -843,6 +866,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         _occasion,
         widget.weatherState.current?.temperatureC,
         _currentSeason,
+        widget.weatherState.current,
       ),
       occasion: _occasion,
       season: _currentSeason,
@@ -983,6 +1007,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       _occasion,
       widget.weatherState.current?.temperatureC,
       _currentSeason,
+      widget.weatherState.current,
     );
     return eligible.length == first.items.length ? [first] : const [];
   }

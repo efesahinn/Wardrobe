@@ -115,6 +115,15 @@ void main() {
         _item('pants-b', ClothingCategory.bottoms),
         shorts,
         _item('shoes', ClothingCategory.shoes),
+        _item('shoes-b', ClothingCategory.shoes),
+        const ClothingItem(
+          id: 'slides',
+          name: 'Tan Leather Slides',
+          category: ClothingCategory.shoes,
+          color: 'Tan',
+          subcategory: 'Slides',
+          season: ClothingSeason.summer,
+        ),
       ];
       final visual = _InjectingVisual(shorts);
       await tester.pumpWidget(
@@ -148,6 +157,16 @@ void main() {
       expect(find.text('Khaki Utility Shorts'), findsNothing);
       final otherPants = selectedPants == 'pants-a' ? 'pants-b' : 'pants-a';
       expect(find.widgetWithText(ListTile, otherPants), findsOneWidget);
+      await tester.tap(find.byTooltip('Close alternatives'));
+      await tester.pumpAndSettle();
+      final selectedShoes = ['shoes', 'shoes-b'].firstWhere(
+        (id) => find.byKey(ValueKey('outfit-1-$id')).evaluate().isNotEmpty,
+      );
+      await tester.tap(find.byKey(ValueKey('outfit-1-$selectedShoes')));
+      await tester.pumpAndSettle();
+      expect(find.text('Tan Leather Slides'), findsNothing);
+      final otherShoes = selectedShoes == 'shoes' ? 'shoes-b' : 'shoes';
+      expect(find.widgetWithText(ListTile, otherShoes), findsOneWidget);
     },
   );
 

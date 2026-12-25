@@ -1,4 +1,5 @@
 import '../../wardrobe/domain/clothing_item.dart';
+import '../../weather/domain/weather.dart';
 import 'outfit_engine.dart';
 
 String outfitIdentity(OutfitRecommendation outfit) =>
@@ -16,30 +17,43 @@ OutfitRecommendation? nextOutfit(
     (outfit) => !seen.contains(outfitIdentity(outfit)),
   );
   if (available.isEmpty) return null;
+  if (recent.isEmpty) return available.first;
   final best = ranked.first.score;
-  final window = (best.abs() * 0.15).clamp(8.0, 24.0);
-  final strong = available.where((outfit) => best - outfit.score <= window);
-  final pool = strong.isEmpty ? available.take(24) : strong.take(160);
+  final window = (best.abs() * 0.10).clamp(8.0, 16.0);
+  final pool = available
+      .where((outfit) => best - outfit.score <= window)
+      .take(500);
   OutfitRecommendation? winner;
-  var winnerValue = double.negativeInfinity;
+  var fewestShared = 1 << 30;
+  var leastRecentUse = 1 << 30;
+  final currentIds = recent.last.items.map((item) => item.id).toSet();
+  final recentCounts = <String, int>{};
+  for (final shown in recent.reversed.take(8)) {
+    for (final item in shown.items) {
+      recentCounts[item.id] = (recentCounts[item.id] ?? 0) + 1;
+    }
+  }
   for (final candidate in pool) {
-    final ids = candidate.items.map((item) => item.id).toSet();
-    final overlap = recent.isEmpty
-        ? 0.0
-        : recent.reversed
-              .take(4)
-              .map((shown) {
-                final other = shown.items.map((item) => item.id).toSet();
-                return ids.intersection(other).length / ids.union(other).length;
-              })
-              .reduce((a, b) => a > b ? a : b);
-    final value = candidate.score - window * 0.6 * overlap;
-    if (value > winnerValue ||
-        (value == winnerValue &&
-            winner != null &&
-            outfitIdentity(candidate).compareTo(outfitIdentity(winner)) < 0)) {
+    final shared = candidate.items
+        .where((item) => currentIds.contains(item.id))
+        .length;
+    final recentUse = candidate.items.fold<int>(
+      0,
+      (sum, item) => sum + (recentCounts[item.id] ?? 0),
+    );
+    if (winner == null ||
+        shared < fewestShared ||
+        (shared == fewestShared && recentUse < leastRecentUse) ||
+        (shared == fewestShared &&
+            recentUse == leastRecentUse &&
+            (candidate.score > winner.score ||
+                (candidate.score == winner.score &&
+                    outfitIdentity(candidate)
+                            .compareTo(outfitIdentity(winner)) <
+                        0)))) {
       winner = candidate;
-      winnerValue = value;
+      fewestShared = shared;
+      leastRecentUse = recentUse;
     }
   }
   return winner;
@@ -53,25 +67,45 @@ List<ClothingItem> eligibleForOutfit(
   OutfitOccasion occasion,
   double? temperatureC, [
   ClothingSeason? season,
+  CurrentWeather? weather,
 ]) {
   return List.unmodifiable(
     wardrobe.where((item) {
       final type = '${item.subcategory ?? ''} ${item.name}'.toLowerCase();
       final style = (item.style ?? '').toLowerCase();
-      if (((temperatureC != null && temperatureC < 20) ||
-              (temperatureC == null && season == ClothingSeason.winter)) &&
+      final temperature = temperatureC ?? weather?.temperatureC;
+      final wet =
+          weather != null &&
+          (weather.precipitationMm > 0.2 ||
+              (weather.weatherCode >= 51 && weather.weatherCode <= 67) ||
+              (weather.weatherCode >= 71 && weather.weatherCode <= 82) ||
+              weather.weatherCode >= 95);
+      if (((temperature != null && temperature < 20) ||
+              (temperature == null && season == ClothingSeason.winter)) &&
           type.contains('shorts')) {
         return false;
       }
-      if (item.category == ClothingCategory.outerwear &&
-          temperatureC != null &&
-          temperatureC >= 24 &&
-          item.season == ClothingSeason.winter) {
+      if (item.category == ClothingCategory.shoes &&
+          (wet || (temperature != null && temperature < 20)) &&
+          (type.contains('slide') ||
+              type.contains('slipper') ||
+              type.contains('sandal') ||
+              type.contains('flip flop') ||
+              type.contains('open toe') ||
+              type.contains('open-toe') ||
+              type.contains('strappy'))) {
         return false;
       }
-      if (temperatureC != null &&
-          temperatureC < 15 &&
-          (type.contains('sandals') || type.contains('flip flop'))) {
+      if (temperature != null &&
+          temperature < 10 &&
+          item.season == ClothingSeason.summer &&
+          (type.contains('linen') || type.contains('sundress'))) {
+        return false;
+      }
+      if (item.category == ClothingCategory.outerwear &&
+          temperature != null &&
+          temperature >= 24 &&
+          item.season == ClothingSeason.winter) {
         return false;
       }
       if (occasion == OutfitOccasion.sport) {
@@ -85,6 +119,8 @@ List<ClothingItem> eligibleForOutfit(
             type.contains('skirt') ||
             type.contains('heels') ||
             type.contains('loafer') ||
+            type.contains('slide') ||
+            type.contains('sandal') ||
             type.contains('blazer') ||
             type.contains('trench') ||
             type.contains('tailored') ||
@@ -100,6 +136,9 @@ List<ClothingItem> eligibleForOutfit(
             type.contains('hoodie') ||
             type.contains('cycling') ||
             type.contains('running') ||
+            type.contains('slide') ||
+            type.contains('slipper') ||
+            type.contains('sandal') ||
             style.contains('sport')) {
           return false;
         }
