@@ -23,6 +23,8 @@ See the full [Project Proposal](docs/PROJECT_PROPOSAL.md) for requirements, user
 
 See [Architecture](docs/ARCHITECTURE.md) for the current app structure, local storage, navigation, and tests. See [Live Clothing Analysis](docs/LIVE_CLOTHING_ANALYSIS.md) for the Worker setup, privacy boundary, and Flutter configuration.
 
+For teammates setting up the presentation build on a second Windows PC, follow the [**Turkish v5 setup guide (Android + ONNX models)**](docs/TEAMMATE_SETUP_V5_TR.md). The ONNX model files are not included in Git and require separately authorized transfer.
+
 ## Run locally
 
 Run these commands from the project root with Flutter installed.
