@@ -8,6 +8,7 @@ import 'package:wardrobe_plus/features/outfit_recommendations/data/asset_compati
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/compatibility_scorer.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/learned_compatibility.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engine.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_selection.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/wardrobe/domain/clothing_item.dart';
 import 'package:wardrobe_plus/features/weather/domain/weather.dart';
@@ -347,16 +348,22 @@ void main() {
       tester,
     ) async {
       final wardrobe = demoWardrobe();
-      List<String> top(OutfitEngine engine) => engine
-          .recommend(
-            wardrobe: wardrobe,
-            occasion: OutfitOccasion.casual,
-            season: currentSeason(),
-          )
-          .first
-          .items
-          .map((item) => item.id)
-          .toList();
+      const occasion = OutfitOccasion.casual;
+      final season = currentSeason();
+      final eligible = eligibleForOutfit(wardrobe, occasion, null, season);
+      List<String> top(OutfitEngine engine) {
+        var pool = <OutfitRecommendation>[];
+        engine.recommend(
+          wardrobe: eligible,
+          occasion: occasion,
+          season: season,
+          onRankedCandidates: (ranked) => pool = balancedCandidatePool(ranked),
+        );
+        final chosen = nextOutfit(pool, const []);
+        expect(chosen, isNotNull);
+        return chosen!.items.map((item) => item.id).toList();
+      }
+
       final expected = top(hybrid);
       expect(expected, isNot(top(rules)));
 
@@ -373,18 +380,33 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Generate Outfits'));
-      await tester.tap(find.text('Generate Outfits'));
-      // The larger wardrobe is scored in an isolate; let that real async
-      // computation finish before advancing the widget test clock.
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 500)),
-      );
-      await tester.pumpAndSettle();
-      for (final id in expected) {
-        expect(find.byKey(ValueKey('outfit-1-$id')), findsOneWidget);
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Generate Outfits'));
+      });
+
+      for (var i = 0; i < 150; i++) {
+        await tester.runAsync(() async {
+          await Future<void>.delayed(
+            const Duration(milliseconds: 200),
+          );
+        });
+
+        await tester.pump(const Duration(milliseconds: 100));
+
+        if (find.text('Regenerate Outfit').evaluate().isNotEmpty) {
+          break;
+        }
       }
+
+      expect(find.text('Regenerate Outfit'), findsOneWidget);
+      final shown = find.byWidgetPredicate((widget) {
+        final key = widget.key;
+        return key is ValueKey<String> && key.value.startsWith('outfit-1-');
+      });
+      expect(
+        shown.evaluate().map((element) => element.widget.key),
+        unorderedEquals([for (final id in expected) ValueKey('outfit-1-$id')]),
+      );
     });
   });
 }

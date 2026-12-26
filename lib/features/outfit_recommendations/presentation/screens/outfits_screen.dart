@@ -55,7 +55,7 @@ _rankLocally(_LocalRankingInput input) {
     weather: weather,
     preferredStyles: styles,
     diagnostics: diagnostics,
-    onRankedCandidates: (ranked) => candidates = ranked.take(500).toList(),
+    onRankedCandidates: (ranked) => candidates = balancedCandidatePool(ranked),
   );
   return (
     result: result,
@@ -142,7 +142,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   bool _v3Enabled = false;
   List<OutfitRecommendation>? _rankedSmart;
   String? _smartRankingNotice;
-  final Map<OutfitOccasion, List<OutfitRecommendation>> _recentSmart = {};
+  final Map<String, List<OutfitRecommendation>> _recentSmart = {};
 
   OutfitEngine get _engine => OutfitEngine(compatibility: _learned);
 
@@ -344,7 +344,10 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       _refreshWorn();
       _refreshFavorites();
     }
-    if (oldWidget.items != widget.items) _invalidate();
+    if (oldWidget.items != widget.items) {
+      _recentSmart.clear();
+      _invalidate();
+    }
     if (oldWidget.generationRequest != widget.generationRequest) {
       _promptController.clear();
       _scheduleGenerate();
@@ -435,10 +438,15 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
 
   Future<void> _openFavorites() async {
     if (widget.readOnlyTestMode) return;
+
     final entry = await Navigator.of(context)
-        .pushNamed<OutfitEntry>(favoritesRoute);
+        .pushNamed(favoritesRoute);
+
     if (mounted) await _refreshFavorites();
-    if (mounted && entry != null) await _reuseSaved(entry);
+
+    if (mounted && entry is OutfitEntry) {
+      await _reuseSaved(entry);
+    }
   }
 
   Future<void> _submitStylist() async {
@@ -471,7 +479,6 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     _generationId++;
     _rankedSmart = null;
     _smartRankingNotice = null;
-    _recentSmart.clear();
     _recommendations = null;
     _loading = false;
     _error = false;
@@ -488,6 +495,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     if (month >= 9 && month <= 11) return ClothingSeason.autumn;
     return ClothingSeason.winter;
   }
+
+  String get _suggestionContext =>
+      '${_occasion.name}:$_weatherSignature:${_currentSeason.name}:$_v3Enabled';
 
   Future<void> _loadV3Setting() async {
     final v3 = widget.smartGenerateV3;
@@ -510,30 +520,17 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
 
   Future<void> _generate({bool regenerate = false}) async {
     if (regenerate && _rankedSmart != null) {
-      final recent = _recentSmart.putIfAbsent(_occasion, () => []);
+      final recent = _recentSmart.putIfAbsent(_suggestionContext, () => []);
       final next = nextOutfit(_rankedSmart!, recent);
       if (next == null) {
         if (_rankedSmart!.isEmpty) {
           setState(() => _notice = 'No suitable outfit is available.');
           return;
         }
-        final current = _recommendations?.isNotEmpty == true
-            ? outfitIdentity(_recommendations!.first)
-            : null;
-        final recycled = _rankedSmart!.firstWhere(
-          (outfit) => outfitIdentity(outfit) != current,
-          orElse: () => _rankedSmart!.first,
+        setState(
+          () => _notice =
+              'No more distinct high-quality outfits for these conditions.',
         );
-        setState(() {
-          _recommendations = [recycled];
-          recent
-            ..clear()
-            ..add(recycled);
-          _notice = outfitIdentity(recycled) == current
-              ? 'Only one suitable outfit is available.'
-              : 'Strong distinct outfits are exhausted. '
-                    'Showing the best available alternative.';
-        });
       } else {
         setState(() {
           _recommendations = [next];
@@ -653,8 +650,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                   '${outcome.usedVisual ? 'invalid visual candidates' : outcome.fallbackReason}. '
                   'Showing Smart Generate v2.';
       }
-      final recent = _recentSmart.putIfAbsent(_occasion, () => []);
+      final recent = _recentSmart.putIfAbsent(_suggestionContext, () => []);
       final chosen = nextOutfit(ranked, recent);
+      final shown = chosen ?? (recent.isEmpty ? null : recent.last);
       setState(() {
         _rankedSmart = ranked;
         _smartRankingNotice = v3Notice;
@@ -662,9 +660,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         _preferredStyles = styles;
         _localResults = true;
         _resultSource = _ResultSource.smart;
-        _recommendations = chosen == null ? const [] : [chosen];
+        _recommendations = shown == null ? const [] : [shown];
         _notice = chosen == null && ranked.isNotEmpty
-            ? 'No different suitable outfit is available.'
+            ? 'No more distinct high-quality outfits for these conditions.'
             : v3Notice;
         _loading = false;
       });
@@ -963,7 +961,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                       _recommendations = updated;
                       if (_resultSource == _ResultSource.smart) {
                         _recentSmart
-                            .putIfAbsent(_occasion, () => [])
+                            .putIfAbsent(_suggestionContext, () => [])
                             .add(alternative.outfit);
                       }
                       if (_aiExplanations.isNotEmpty) {
