@@ -14,6 +14,44 @@ const _analysisUrl = String.fromEnvironment('WARDROBE_ANALYSIS_URL');
 const _stylistUrl = String.fromEnvironment('WARDROBE_STYLIST_URL');
 const _demoToken = String.fromEnvironment('WARDROBE_DEMO_TOKEN');
 
+// The demo Worker accepts at most 100 item *metadata* records, not photos.
+// For larger wardrobes keep a deterministic, category-balanced sample so the
+// service remains usable without increasing the server-side request limit.
+const _maxStylistItems = 100;
+const _stylistCategoryQuotas = <ClothingCategory, int>{
+  ClothingCategory.tops: 30,
+  ClothingCategory.bottoms: 25,
+  ClothingCategory.dresses: 12,
+  ClothingCategory.shoes: 18,
+  ClothingCategory.outerwear: 12,
+  ClothingCategory.accessories: 3,
+};
+
+List<ClothingItem> _selectStylistItems(List<ClothingItem> wardrobe) {
+  if (wardrobe.length <= _maxStylistItems) return wardrobe;
+  final selected = <ClothingItem>[];
+  final used = <String>{};
+
+  // Evenly sample each category, rather than taking the first 100 imported
+  // items (which might all belong to the first demo collection).
+  for (final entry in _stylistCategoryQuotas.entries) {
+    final group = wardrobe
+        .where((item) => item.category == entry.key)
+        .toList();
+    final count = group.length < entry.value ? group.length : entry.value;
+    for (var index = 0; index < count; index++) {
+      final item = group[((index + 0.5) * group.length / count).floor()];
+      if (used.add(item.id)) selected.add(item);
+    }
+  }
+  // If a category has too few items, use the remaining capacity.
+  for (final item in wardrobe) {
+    if (selected.length >= _maxStylistItems) break;
+    if (used.add(item.id)) selected.add(item);
+  }
+  return List.unmodifiable(selected);
+}
+
 StylistService configuredStylistService({
   String analysisUrl = _analysisUrl,
   String stylistUrl = _stylistUrl,
@@ -64,10 +102,10 @@ class HttpStylistService implements StylistService {
     final trimmed = prompt.trim();
     if (trimmed.isEmpty ||
         trimmed.length > 600 ||
-        wardrobe.isEmpty ||
-        wardrobe.length > 100) {
+        wardrobe.isEmpty) {
       throw const FormatException('Invalid stylist request.');
     }
+    final requestWardrobe = _selectStylistItems(wardrobe);
     final requestClient = client ?? http.Client();
     final stopwatch = Stopwatch()..start();
     try {
@@ -83,7 +121,7 @@ class HttpStylistService implements StylistService {
               body: jsonEncode({
                 'prompt': trimmed,
                 'items': [
-                  for (final item in wardrobe)
+                  for (final item in requestWardrobe)
                     {
                       'id': item.id,
                       'category': item.category.name,
@@ -140,7 +178,7 @@ class HttpStylistService implements StylistService {
         throw failure;
       }
       try {
-        final outfits = _parse(response.body, wardrobe);
+        final outfits = _parse(response.body, requestWardrobe);
         logAiCompletion('stylist', stopwatch.elapsedMilliseconds);
         return outfits;
       } on FormatException catch (error) {
