@@ -8,6 +8,7 @@ import 'package:wardrobe_plus/app.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/data/in_memory_outfit_journal.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_engine.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/domain/outfit_selection.dart';
+import 'package:wardrobe_plus/features/outfit_recommendations/domain/stylist_service.dart';
 import 'package:wardrobe_plus/features/outfit_recommendations/presentation/screens/outfits_screen.dart';
 import 'package:wardrobe_plus/features/profile/domain/profile_preferences.dart';
 import 'package:wardrobe_plus/features/smart_generate_v3/data/embedding_cache.dart';
@@ -57,6 +58,23 @@ class _Weather implements WeatherService {
 
   @override
   Future<List<WeatherCity>> searchCities(String query) async => const [];
+}
+
+class _RecordingStylist implements StylistService {
+  List<ClothingItem>? receivedWardrobe;
+
+  @override
+  bool get isAvailable => true;
+
+  @override
+  Future<List<StylistOutfit>> recommend({
+    required String prompt,
+    required List<ClothingItem> wardrobe,
+    CurrentWeather? weather,
+  }) async {
+    receivedWardrobe = wardrobe;
+    return [StylistOutfit(wardrobe, 'Demo outfit from the selected items.')];
+  }
 }
 
 void main() {
@@ -235,12 +253,14 @@ void main() {
         ),
       ],
     );
+    final stylist = _RecordingStylist();
     await tester.pumpWidget(
       WardrobeApp(
         wardrobeRepository: repository,
         outfitJournal: InMemoryOutfitJournal(),
         profileStore: _ProfileStore(),
         weatherService: _Weather(),
+        stylistService: stylist,
       ),
     );
     await tester.pumpAndSettle();
@@ -282,13 +302,31 @@ void main() {
     );
     await tester.tap(tab('Outfits'));
     await tester.pumpAndSettle();
-    expect(find.text('AI STYLIST'), findsNothing);
+    expect(find.text('AI STYLIST'), findsOneWidget);
     await tester.ensureVisible(find.text('Generate Outfits'));
     await tester.tap(find.text('Generate Outfits'));
     await tester.pumpAndSettle();
     expect(find.text('Outfit 1'), findsOneWidget);
     expect(find.text('Save Favorite'), findsNothing);
     expect(find.text('I Wore This'), findsNothing);
+
+    await tester.enterText(
+      find.byType(TextField).last,
+      'A casual outfit for women',
+    );
+    await tester.ensureVisible(find.text('Generate with AI'));
+    await tester.tap(find.text('Generate with AI'));
+    await tester.pumpAndSettle();
+    expect(find.text('Share with AI Stylist?'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(
+      stylist.receivedWardrobe?.map((item) => item.id).toList(),
+      ['1', '2', '3'],
+    );
+    expect(find.text('AI STYLIST · YOUR OUTFIT'), findsOneWidget);
+    expect(find.text('I Wore This'), findsNothing);
+    expect(find.byTooltip('Save Favorite'), findsNothing);
 
     await tester.tap(tab('Profile'));
     await tester.pumpAndSettle();
