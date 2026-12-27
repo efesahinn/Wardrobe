@@ -787,7 +787,12 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       } on AiHttpException catch (error) {
         if (mounted && generation == _generationId) {
           final reason = switch (error.kind) {
-            AiFailureKind.authentication => 'AI Stylist access was denied.',
+            AiFailureKind.authentication =>
+              error.workerCode == 'unauthorized'
+                  ? 'AI Stylist demo token was rejected by the Worker.'
+                  : error.workerCode == 'upstream_authentication_failed'
+                  ? 'Gemini API authentication failed inside the Worker.'
+                  : 'AI Stylist access was denied.',
             AiFailureKind.quota => 'AI Stylist is rate limited.',
             AiFailureKind.timeout => 'AI Stylist timed out.',
             AiFailureKind.network => 'AI Stylist could not connect.',
