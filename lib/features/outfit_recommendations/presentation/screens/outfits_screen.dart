@@ -65,6 +65,18 @@ _rankLocally(_LocalRankingInput input) {
   );
 }
 
+// Large rule-based fallback rankings must not block the Flutter UI isolate.
+List<OutfitRecommendation> _rankRuleFallback(_LocalRankingInput input) {
+  final (wardrobe, occasion, season, weather, styles, compatibility) = input;
+  return OutfitEngine(compatibility: compatibility).recommend(
+    wardrobe: wardrobe,
+    occasion: occasion,
+    season: season,
+    weather: weather,
+    preferredStyles: styles,
+  );
+}
+
 class OutfitsScreen extends StatefulWidget {
   const OutfitsScreen({
     super.key,
@@ -732,10 +744,10 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
       final service = widget.stylistService;
       _preferredStyles = styles;
       if (!consent || service == null || !service.isAvailable) {
-        _showRuleFallback(
+        await _showRuleFallback(
           wardrobe,
           service == null || !service.isAvailable
-              ? 'AI Stylist is unavailable. Showing rule-based outfits.'
+              ? 'AI Stylist is not configured for this build. Supply a Worker URL and demo token. Showing rule-based outfits.'
               : 'AI upload was declined. Showing rule-based outfits.',
         );
         return;
@@ -767,7 +779,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         });
       } on TimeoutException {
         if (mounted && generation == _generationId) {
-          _showRuleFallback(
+          await _showRuleFallback(
             wardrobe,
             'AI Stylist timed out. Showing rule-based outfits.',
           );
@@ -783,32 +795,32 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
               'AI Stylist returned invalid outfits.',
             AiFailureKind.server => 'AI Stylist service is unavailable.',
           };
-          _showRuleFallback(wardrobe, '$reason Showing rule-based outfits.');
+          await _showRuleFallback(wardrobe, '$reason Showing rule-based outfits.');
         }
       } on SocketException {
         if (mounted && generation == _generationId) {
-          _showRuleFallback(
+          await _showRuleFallback(
             wardrobe,
             'AI Stylist could not connect. Showing rule-based outfits.',
           );
         }
       } on http.ClientException {
         if (mounted && generation == _generationId) {
-          _showRuleFallback(
+          await _showRuleFallback(
             wardrobe,
             'AI Stylist could not connect. Showing rule-based outfits.',
           );
         }
       } on FormatException {
         if (mounted && generation == _generationId) {
-          _showRuleFallback(
+          await _showRuleFallback(
             wardrobe,
             'AI Stylist returned invalid outfits. Showing rule-based outfits.',
           );
         }
       } catch (_) {
         if (mounted && generation == _generationId) {
-          _showRuleFallback(
+          await _showRuleFallback(
             wardrobe,
             'AI Stylist is unavailable. Showing rule-based outfits.',
           );
@@ -823,28 +835,58 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     }
   }
 
-  void _showRuleFallback(List<ClothingItem> wardrobe, String message) {
+  Future<void> _showRuleFallback(
+    List<ClothingItem> wardrobe,
+    String message,
+  ) async {
+    final generation = _generationId;
+    final itemsFuture = widget.items;
     logAiFallback('stylist', 'rule_based');
-    setState(() {
-      _recommendations = _engine.recommend(
-        wardrobe: eligibleForOutfit(
-          wardrobe,
-          _occasion,
-          widget.weatherState.current?.temperatureC,
-          _currentSeason,
-          widget.weatherState.current,
-        ),
-        occasion: _occasion,
-        season: _currentSeason,
-        weather: widget.weatherState.current,
-        preferredStyles: _preferredStyles,
+    try {
+      final eligible = eligibleForOutfit(
+        wardrobe,
+        _occasion,
+        widget.weatherState.current?.temperatureC,
+        _currentSeason,
+        widget.weatherState.current,
       );
-      _localResults = true;
-      _resultSource = _ResultSource.fallback;
-      _aiExplanations = const [];
-      _notice = message;
-      _loading = false;
-    });
+      final input = (
+        eligible,
+        _occasion,
+        _currentSeason,
+        widget.weatherState.current,
+        _preferredStyles,
+        _learned,
+      );
+      final recommendations = eligible.length > 30
+          ? await compute(_rankRuleFallback, input)
+          : _rankRuleFallback(input);
+      if (!mounted ||
+          generation != _generationId ||
+          itemsFuture != widget.items) {
+        return;
+      }
+      setState(() {
+        _recommendations = recommendations;
+        _localResults = true;
+        _resultSource = _ResultSource.fallback;
+        _aiExplanations = const [];
+        _notice = message;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted ||
+          generation != _generationId ||
+          itemsFuture != widget.items) {
+        return;
+      }
+      setState(() {
+        _recommendations = null;
+        _loading = false;
+        _error = true;
+        _notice = 'Could not generate fallback outfits.';
+      });
+    }
   }
 
   Future<void> _showSwap(int outfitIndex, ClothingItem selected) async {
@@ -1136,9 +1178,9 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
             ),
             if (widget.readOnlyTestMode)
               const Text(
-                "Women's demo test mode · only imported women’s items are used. Results are read-only.",
+                "Women's demo test mode · only imported women’s items are used. AI Stylist results are read-only.",
               ),
-            if (!widget.readOnlyTestMode) ...[
+            // Test mode still allows AI suggestions; journal actions remain hidden.
               Text(
                 'AI STYLIST',
                 style: Theme.of(context).textTheme.labelLarge
@@ -1169,7 +1211,6 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                   ),
                 ),
               ),
-            ],
             if (_loading)
               const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
