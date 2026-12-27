@@ -197,6 +197,66 @@ void main() {
     },
   );
 
+  test('HTTP stylist samples at most 100 metadata items from 188', () async {
+    final largeWardrobe = <ClothingItem>[
+      ...wardrobe,
+      for (var index = 0; index < 185; index++)
+        ClothingItem(
+          id: 'extra-$index',
+          name: 'Item $index',
+          category: ClothingCategory
+              .values[index % ClothingCategory.values.length],
+          color: 'Blue',
+          season: ClothingSeason.allSeasons,
+        ),
+    ];
+    List<Map<String, dynamic>>? submitted;
+    final client = MockClient((request) async {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      submitted = (body['items'] as List)
+          .cast<Map<String, dynamic>>();
+      String pick(ClothingCategory category) => submitted!.firstWhere(
+        (item) => item['category'] == category.name,
+      )['id'] as String;
+      return http.Response(
+        jsonEncode({
+          'outfits': [
+            {
+              'itemIds': [
+                pick(ClothingCategory.tops),
+                pick(ClothingCategory.bottoms),
+                pick(ClothingCategory.shoes),
+              ],
+              'explanation': 'From the selected owned items.',
+            },
+          ],
+        }),
+        200,
+      );
+    });
+    final service = HttpStylistService(
+      endpoint: Uri.parse('https://worker.example/stylist'),
+      demoToken: 'test-token',
+      client: client,
+    );
+    final outfits = await service.recommend(
+      prompt: 'University outfit',
+      wardrobe: largeWardrobe,
+    );
+    expect(submitted, hasLength(100));
+    expect(
+      submitted!.map((item) => item['id']).toSet(),
+      hasLength(100),
+    );
+    expect(
+      submitted!.map((item) => item['category']).toSet(),
+      containsAll(['tops', 'bottoms', 'shoes']),
+    );
+    expect(outfits.single.items, hasLength(3));
+    expect(submitted!.toString(), isNot(contains('imageReference')));
+    client.close();
+  });
+
   test('HTTP stylist rejects invented and incomplete IDs', () async {
     for (final ids in [
       ['top', 'bottom', 'invented'],
