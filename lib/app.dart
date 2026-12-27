@@ -21,6 +21,7 @@ class WardrobeApp extends StatelessWidget {
     this.profileStore,
     this.outfitJournal,
     this.stylistService,
+    this.enableSmartGenerateV3 = false,
   });
 
   final WardrobeRepository? wardrobeRepository;
@@ -30,6 +31,11 @@ class WardrobeApp extends StatelessWidget {
   final ProfileStore? profileStore;
   final OutfitJournal? outfitJournal;
   final StylistService? stylistService;
+
+  /// Shows the experimental Smart Generate v3 switch (off by default inside
+  /// the screen). Only `main.dart` turns this on, so tests and other
+  /// embeddings of the app keep the v2-only screen.
+  final bool enableSmartGenerateV3;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +52,7 @@ class WardrobeApp extends StatelessWidget {
         profileStore: profileStore,
         outfitJournal: outfitJournal,
         stylistService: stylistService,
+        enableSmartGenerateV3: enableSmartGenerateV3,
       ),
     );
   }

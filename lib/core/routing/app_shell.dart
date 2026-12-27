@@ -14,6 +14,7 @@ import '../../features/outfit_recommendations/data/http_stylist_service.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/data/file_profile_store.dart';
 import '../../features/profile/domain/profile_preferences.dart';
+import '../../features/smart_generate_v3/smart_generate_v3.dart';
 import '../../features/wardrobe/data/http_clothing_analysis_service.dart';
 import '../../features/wardrobe/data/sqlite_wardrobe_repository.dart';
 import '../../features/wardrobe/data/demo_wardrobe_importer.dart';
@@ -36,6 +37,8 @@ class AppShell extends StatefulWidget {
     this.profileStore,
     this.outfitJournal,
     this.stylistService,
+    this.smartGenerateV3,
+    this.enableSmartGenerateV3 = false,
   });
 
   final WardrobeRepository? wardrobeRepository;
@@ -45,6 +48,12 @@ class AppShell extends StatefulWidget {
   final ProfileStore? profileStore;
   final OutfitJournal? outfitJournal;
   final StylistService? stylistService;
+
+  /// Experimental visual re-ranker. When null and [enableSmartGenerateV3] is
+  /// true, one is created here. Its switch is off by default, so Smart
+  /// Generate stays v2 until a user turns it on.
+  final SmartGenerateV3? smartGenerateV3;
+  final bool enableSmartGenerateV3;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -74,6 +83,11 @@ class _AppShellState extends State<AppShell> {
       widget.profileStore ?? FileProfileStore();
   late final Future<LearnedCompatibility?>? _compatibility =
       learnedCompatibilityEnabled ? loadLearnedCompatibility() : null;
+  late final SmartGenerateV3? _smartGenerateV3 =
+      widget.smartGenerateV3 ??
+      (widget.enableSmartGenerateV3 && smartGenerateV3Available
+          ? SmartGenerateV3()
+          : null);
   Future<List<ClothingItem>>? _wardrobeItems;
   int _journalVersion = 0;
   Set<OutfitOccasion> _profileStyles = const {};
@@ -82,6 +96,7 @@ class _AppShellState extends State<AppShell> {
   void dispose() {
     _weatherState.dispose();
     _calendarState.dispose();
+    if (widget.smartGenerateV3 == null) _smartGenerateV3?.dispose();
     super.dispose();
   }
 
@@ -124,6 +139,7 @@ class _AppShellState extends State<AppShell> {
               journal: widget.outfitJournal,
               onJournalChanged: () => setState(() => _journalVersion++),
               compatibility: _compatibility,
+              smartGenerateV3: _smartGenerateV3,
             ),
             WardrobeScreen(
               repository: _wardrobeRepository,

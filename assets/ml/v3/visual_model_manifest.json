@@ -1,0 +1,150 @@
+{
+  "schema": "wardrobe-visual-model-manifest/1",
+  "model_id": "sgv3-tinyclip-vit40m32-laion400m-pad-white-224-bicubic-v1-pairwise-34adf51a",
+  "model_version": "3.0.0-research",
+  "created": "2026-12-22",
+  "status": "research prototype, not for release",
+  "intended_use": "re-rank Smart Generate v2 candidates for womenswear-first release; gender-neutral inputs",
+  "encoder": {
+    "file": "encoder_tinyclip-vit40m32-laion400m.int8.onnx",
+    "sha256": "8c9b788d5872102e68fd41af56b99e3472ab6d4a178abba38543db70e3c741fd",
+    "bytes": 45069026,
+    "encoder_id": "tinyclip-vit40m32-laion400m",
+    "input": {
+      "name": "image",
+      "dtype": "float32",
+      "shape": [
+        "n",
+        3,
+        224,
+        224
+      ]
+    },
+    "output": {
+      "name": "embedding",
+      "dtype": "float32",
+      "shape": [
+        "n",
+        512
+      ],
+      "l2_normalized": true
+    },
+    "reference_fp32": {
+      "file": "encoder_tinyclip-vit40m32-laion400m.onnx",
+      "sha256": "6b4e4b16c35e419590fc0df3b5a21aacc3e5352ccdfb2ba50d18e2f6f3626621"
+    }
+  },
+  "preprocessing": {
+    "id": "pad-white-224-bicubic-v1",
+    "steps": [
+      "decode",
+      "apply EXIF orientation",
+      "flatten alpha onto white",
+      "pad shorter side with white to a centred square",
+      "resize 224x224 bicubic",
+      "scale to [0,1]",
+      "subtract mean, divide by std",
+      "NCHW"
+    ],
+    "mean": [
+      0.48145466,
+      0.4578275,
+      0.40821073
+    ],
+    "std": [
+      0.26862954,
+      0.26130258,
+      0.27577711
+    ],
+    "parity_fixture": "reports/results/preprocess_parity_fixture.json"
+  },
+  "head": {
+    "file": "head_pairwise_v3.onnx",
+    "sha256": "6d868c87c595084c3d16620f1a1649cd31655c380de4bbe51a57390068885114",
+    "bytes": 1338316,
+    "architecture": "pairwise",
+    "parameters": 331777,
+    "opset": 17,
+    "inputs": [
+      {
+        "name": "items",
+        "dtype": "float32",
+        "shape": [
+          "batch",
+          "n_items",
+          512
+        ]
+      },
+      {
+        "name": "slots",
+        "dtype": "int64",
+        "shape": [
+          "batch",
+          "n_items"
+        ],
+        "values": "1-based index into slot_vocab, 0 = padding"
+      },
+      {
+        "name": "mask",
+        "dtype": "bool",
+        "shape": [
+          "batch",
+          "n_items"
+        ]
+      }
+    ],
+    "output": {
+      "name": "logit",
+      "dtype": "float32",
+      "shape": [
+        "batch"
+      ],
+      "meaning": "higher = more compatible; not a probability"
+    },
+    "n_items_supported": [
+      2,
+      5
+    ],
+    "slot_vocab": [
+      "tops",
+      "bottoms",
+      "dresses",
+      "outerwear",
+      "shoes"
+    ],
+    "app_category_to_slot": {
+      "tops": "tops",
+      "bottoms": "bottoms",
+      "dresses": "dresses",
+      "outerwear": "outerwear",
+      "shoes": "shoes",
+      "accessories": null
+    }
+  },
+  "embedding_cache_key": {
+    "encoder_id": "tinyclip-vit40m32-laion400m",
+    "preprocess_id": "pad-white-224-bicubic-v1",
+    "image_sha256": "of the stored photo file"
+  },
+  "calibration": {
+    "source": "womenswear validation examples (real outfits and their swaps)",
+    "n": 8207,
+    "logit_mean": -1.0809051990509033,
+    "logit_std": 2.53393292427063,
+    "positive_logit_median": 1.054931640625,
+    "negative_logit_median": -0.9448224306106567,
+    "val_auc": 0.8015331501076378
+  },
+  "evaluation": {
+    "report": "reports/polyvore_v3_womenswear_report.md",
+    "womenswear_test_auc": 0.789,
+    "womenswear_test_fitb": 0.655,
+    "note": "measured with fp32 encoder embeddings; int8 check in reports/results/export_v3_e2e.json"
+  },
+  "training_data": {
+    "name": "Polyvore Outfits (disjoint), cleaned",
+    "manifest": "reports/splits/polyvore_disjoint_clean_v1.json",
+    "licence": "academic / non-profit research only; do not ship in a commercial release"
+  },
+  "fallback": "Smart Generate v2 (model_v1.json + rules)"
+}

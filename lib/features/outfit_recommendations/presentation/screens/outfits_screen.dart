@@ -11,6 +11,7 @@ import '../../../../core/routing/route_paths.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../calendar/domain/calendar_state.dart';
 import '../../../calendar/domain/calendar_service.dart';
+import '../../../smart_generate_v3/smart_generate_v3.dart';
 import '../../../wardrobe/domain/clothing_item.dart';
 import '../../../wardrobe/presentation/widgets/clothing_image.dart';
 import '../../../weather/domain/weather_state.dart';
@@ -44,6 +45,7 @@ class OutfitsScreen extends StatefulWidget {
     this.preferredStyles = const {},
     this.journalVersion = 0,
     this.compatibility,
+    this.smartGenerateV3,
   });
 
   final Future<List<ClothingItem>> items;
@@ -64,6 +66,10 @@ class OutfitsScreen extends StatefulWidget {
   /// Offline compatibility model for Smart Generate and Quick Swap. Null, or a
   /// future that completes with null, keeps the rule-only engine.
   final Future<LearnedCompatibility?>? compatibility;
+
+  /// Experimental visual re-ranker. Null hides the switch and keeps
+  /// Smart Generate exactly as v2.
+  final SmartGenerateV3? smartGenerateV3;
 
   @override
   State<OutfitsScreen> createState() => _OutfitsScreenState();
@@ -93,6 +99,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     text: widget.stylistPrompt,
   );
   LearnedCompatibility? _learned;
+  bool _v3Enabled = false;
 
   OutfitEngine get _engine => OutfitEngine(compatibility: _learned);
 
@@ -262,6 +269,7 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
   @override
   void initState() {
     super.initState();
+    _loadV3Setting();
     _weatherSignature = _signature(widget.weatherState);
     widget.weatherState.addListener(_onWeatherChanged);
     widget.calendarState?.addListener(_onCalendarChanged);
@@ -432,6 +440,22 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
     return ClothingSeason.winter;
   }
 
+  Future<void> _loadV3Setting() async {
+    final v3 = widget.smartGenerateV3;
+    if (v3 == null) return;
+    try {
+      final enabled = await v3.isEnabled();
+      if (mounted) setState(() => _v3Enabled = enabled);
+    } catch (_) {
+      // Unreadable setting: the switch stays off.
+    }
+  }
+
+  Future<void> _setV3Enabled(bool enabled) async {
+    setState(() => _v3Enabled = enabled);
+    await widget.smartGenerateV3?.setEnabled(enabled);
+  }
+
   Future<void> _generate() async {
     final generation = ++_generationId;
     final itemsFuture = widget.items;
@@ -453,24 +477,59 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
         return;
       }
       final scoring = ScoringDiagnostics();
-      final result = _engine.recommend(
+      final v3 = _v3Enabled ? widget.smartGenerateV3 : null;
+      List<OutfitRecommendation>? candidates;
+      final engine = _engine;
+      var result = engine.recommend(
         wardrobe: wardrobe,
         occasion: _occasion,
         season: _currentSeason,
         weather: widget.weatherState.current,
         preferredStyles: styles,
         diagnostics: scoring,
+        onRankedCandidates: v3 == null
+            ? null
+            : (List<OutfitRecommendation> ranked) => candidates = ranked,
       );
       if (kDebugMode) {
         debugPrint(
           'smart_generate scoring=learned:${scoring.learned},rules:${scoring.rules} version=${_learned?.modelVersion ?? 'none'}',
         );
       }
+      String? v3Notice;
+      if (v3 != null) {
+        SmartGenerateV3Outcome outcome;
+        try {
+          outcome = await v3.rerank(
+            v2Candidates: candidates ?? const [],
+            v2Result: result,
+            wardrobe: wardrobe,
+            diversify: engine.diversify,
+          );
+        } catch (error) {
+          outcome = SmartGenerateV3Outcome(
+            outfits: result,
+            usedVisual: false,
+            fallbackReason: 'unexpected error (${error.runtimeType})',
+          );
+        }
+        if (!mounted ||
+            generation != _generationId ||
+            itemsFuture != widget.items) {
+          return;
+        }
+        result = outcome.outfits;
+        v3Notice = outcome.usedVisual
+            ? 'Experimental visual ranking (Smart Generate v3).'
+            : 'Visual ranking unavailable: ${outcome.fallbackReason}. '
+                  'Showing Smart Generate v2.';
+      }
       setState(() {
         _preferredStyles = styles;
         _localResults = true;
         _resultSource = _ResultSource.smart;
         _recommendations = result;
+        _notice = v3Notice;
         _loading = false;
       });
     } catch (_) {
@@ -851,6 +910,18 @@ class _OutfitsScreenState extends State<OutfitsScreen> {
                       }),
                     ),
                     const SizedBox(height: 8),
+                    if (widget.smartGenerateV3 != null &&
+                        smartGenerateV3Available)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        title: const Text('Experimental: visual ranking (v3)'),
+                        subtitle: const Text(
+                          'Re-ranks Smart Generate outfits from garment photos, on this device. Off uses v2.',
+                        ),
+                        value: _v3Enabled,
+                        onChanged: _setV3Enabled,
+                      ),
                     FilledButton(
                       onPressed: _generate,
                       child: const Text('Generate Outfits'),

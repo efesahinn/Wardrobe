@@ -70,6 +70,8 @@ class OutfitEngine {
     CurrentWeather? weather,
     Set<OutfitOccasion> preferredStyles = const {},
     ScoringDiagnostics? diagnostics,
+    void Function(List<OutfitRecommendation> rankedCandidates)?
+    onRankedCandidates,
   }) {
     final byCategory = <ClothingCategory, List<ClothingItem>>{};
     for (final item in wardrobe) {
@@ -129,8 +131,16 @@ class OutfitEngine {
       if (difference != 0) return difference;
       return _key(a).compareTo(_key(b));
     });
+    // Read-only view for the experimental v3 re-ranker; it does not change
+    // what this method returns.
+    onRankedCandidates?.call(List.unmodifiable(candidates));
     return List.unmodifiable(_rerank(candidates));
   }
+
+  /// v2's diversity step applied to an already ranked candidate list (used
+  /// by the experimental Smart Generate v3 re-ranker).
+  List<OutfitRecommendation> diversify(List<OutfitRecommendation> ranked) =>
+      List.unmodifiable(_rerank(ranked));
 
   /// Same-category, owned replacements; all other pieces retain their IDs.
   List<SwapAlternative> rankAlternatives({
